@@ -92,6 +92,6 @@ final class ApiExceptionRenderer
             ];
         }
 
-        return new JsonResponse($body, $status, $headers);
+        return new JsonResponse($body, $status, $headers, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 }
