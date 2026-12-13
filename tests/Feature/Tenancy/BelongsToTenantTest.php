@@ -187,3 +187,12 @@ it('runs queued jobs for the tenant that dispatched them', function () {
     expect(Illuminate\Support\Facades\Cache::get('recorded_tenant'))->toBe(TENANT_B)
         ->and(Illuminate\Support\Facades\Cache::get('recorded_count'))->toBe(1);
 });
+
+it('run() inside withoutTenancy() acts as that tenant, then restores the bypass', function () {
+    $this->tenancy->withoutTenancy(function () {
+        expect($this->tenancy->run(TENANT_A, fn () => TenantItem::query()->count()))->toBe(2)
+            ->and($this->tenancy->run(TENANT_A, fn () => TenantItem::query()->create(['name' => 'x'])->tenant_id))->toBe(TENANT_A)
+            ->and($this->tenancy->isBypassed())->toBeTrue()
+            ->and(TenantItem::query()->count())->toBe(4);
+    });
+});

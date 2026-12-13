@@ -8,6 +8,7 @@ use App\Enums\StaffRole;
 use App\Models\Concerns\BelongsToTenant;
 use Database\Factories\StaffFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,7 +33,7 @@ class Staff extends Model
 
     protected $table = 'staff';
 
-    protected $fillable = ['branch_id', 'name', 'role', 'active'];
+    protected $fillable = ['branch_id', 'name', 'role', 'active', 'pin'];
 
     protected $hidden = ['pin_hash'];
 
@@ -44,6 +45,19 @@ class Staff extends Model
             'locked_until' => 'datetime',
             'failed_pin_attempts' => 'integer',
         ];
+    }
+
+    /**
+     * Write-only virtual attribute: setting `pin` stores its hash; reading it is always null.
+     *
+     * @return Attribute<null, string|null>
+     */
+    protected function pin(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): null => null,
+            set: fn (?string $value): array => $value === null || $value === '' ? [] : ['pin_hash' => Hash::make($value)],
+        );
     }
 
     public function setPin(string $pin): static

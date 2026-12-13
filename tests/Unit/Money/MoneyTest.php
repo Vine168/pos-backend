@@ -167,3 +167,17 @@ describe('overflow boundaries', function () {
         '− × − large' => [-3_037_000_500, -3_037_000_500],
     ]);
 });
+
+describe('parsing typed USD', function () {
+    it('parses dollars into cents without floats', function (string $input, ?int $cents) {
+        expect(Money::parseUsd($input))->toBe($cents);
+    })->with([
+        ['2.50', 250], ['2.5', 250], ['2', 200], ['0.05', 5], ['$1,250.00', 125_000],
+        ['-1.05', -105], ["\u{2212}1.00", -100], [' 3.10 ', 310], ['0.29', 29], ['1.15', 115],
+        ['2.555', null], ['abc', null], ['', null], ['1.2.3', null],
+    ]);
+
+    it('prints cents as a decimal string', function (int $cents, string $out) {
+        expect(Money::centsToDecimalString($cents))->toBe($out);
+    })->with([[250, '2.50'], [5, '0.05'], [-105, '-1.05'], [0, '0.00']]);
+});

@@ -39,6 +39,8 @@ if [ "$ROLE" = "app" ]; then
 
     wait_for_db
     php artisan migrate --force
+    [ -e public/storage ] || php artisan storage:link
+    [ -d public/js/filament ] || php artisan filament:assets
 
     mkdir -p storage/framework && touch "$READY_FILE"
     echo "[entrypoint] app ready"

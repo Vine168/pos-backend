@@ -26,3 +26,6 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /storage/framework/.docker-ready
+/public/js/filament
+/public/css/filament
+/public/fonts/filament

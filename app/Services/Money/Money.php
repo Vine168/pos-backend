@@ -106,6 +106,34 @@ final class Money
     }
 
     /**
+     * Parse a typed dollar amount ("2.5", "2.50", "-1", "1,250.00") into cents
+     * without floats. Returns null if it is not a valid amount.
+     */
+    public static function parseUsd(string $input): ?int
+    {
+        $clean = str_replace([',', '$', ' ', "\u{2212}"], ['', '', '', '-'], trim($input));
+
+        if (preg_match('/^(-?)(\d{1,12})(?:\.(\d{1,2}))?$/', $clean, $m) !== 1) {
+            return null;
+        }
+
+        $cents = self::add(self::multiply((int) $m[2], 100), (int) str_pad($m[3] ?? '', 2, '0'));
+
+        return $m[1] === '-' ? -$cents : $cents;
+    }
+
+    /**
+     * Cents as a plain decimal string for inputs ("2.50", "-1.05").
+     */
+    public static function centsToDecimalString(int $cents): string
+    {
+        $sign = $cents < 0 ? '-' : '';
+        $absolute = self::absolute($cents);
+
+        return sprintf('%s%d.%02d', $sign, intdiv($absolute, 100), $absolute % 100);
+    }
+
+    /**
      * @param  iterable<int>  $amounts
      */
     public static function sum(iterable $amounts): int

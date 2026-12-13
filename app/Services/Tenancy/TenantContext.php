@@ -61,6 +61,7 @@ final class TenantContext
 
     /**
      * Run a callback as the given tenant, restoring the previous tenant afterwards.
+     * Scoping is on inside the callback even when called from withoutTenancy().
      *
      * @template T
      *
@@ -70,11 +71,14 @@ final class TenantContext
     public function run(int $tenantId, callable $callback): mixed
     {
         $previous = $this->id();
+        $previousBypass = $this->bypassDepth;
         $this->set($tenantId);
+        $this->bypassDepth = 0;
 
         try {
             return $callback();
         } finally {
+            $this->bypassDepth = $previousBypass;
             $previous === null ? $this->forget() : $this->set($previous);
         }
     }
