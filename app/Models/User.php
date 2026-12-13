@@ -4,31 +4,71 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * Someone who signs in to a panel with email + password:
+ * super_admin (platform, tenant_id null) or owner/manager of one tenant.
+ *
+ * @property UserRole $role
+ */
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = ['tenant_id', 'name', 'email', 'password', 'role', 'locale', 'active'];
+
+    protected $hidden = ['password', 'remember_token'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
+            'active' => 'boolean',
         ];
+    }
+
+    /** @return BelongsTo<Tenant, $this> */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === UserRole::SuperAdmin && $this->tenant_id === null;
+    }
+
+    public function isTenantUser(): bool
+    {
+        return $this->tenant_id !== null && in_array($this->role, [UserRole::Owner, UserRole::Manager], true);
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->isTenantUser() && $this->role === UserRole::Owner;
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        if (! $this->active) {
+            return false;
+        }
+
+        return match ($panel->getId()) {
+            'admin' => $this->isSuperAdmin(),
+            'office' => $this->isTenantUser() && $this->tenant?->isActive() === true,
+            default => false,
+        };
     }
 }

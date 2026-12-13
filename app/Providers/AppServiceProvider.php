@@ -4,12 +4,26 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\Branch;
+use App\Models\Category;
+use App\Models\Device;
+use App\Models\ExchangeRate;
+use App\Models\Modifier;
+use App\Models\ModifierGroup;
+use App\Models\PersonalAccessToken;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Staff;
+use App\Models\Tenant;
+use App\Models\User;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +37,23 @@ class AppServiceProvider extends ServiceProvider
     {
         // Fail loudly on lazy loading, silently discarded attributes and missing attributes.
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Short, stable type names in polymorphic columns (audit logs, tokens).
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'tenant' => Tenant::class,
+            'branch' => Branch::class,
+            'staff' => Staff::class,
+            'device' => Device::class,
+            'category' => Category::class,
+            'product' => Product::class,
+            'product_variant' => ProductVariant::class,
+            'modifier_group' => ModifierGroup::class,
+            'modifier' => Modifier::class,
+            'exchange_rate' => ExchangeRate::class,
+        ]);
+
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
 
         $this->configureRateLimiting();
     }
@@ -38,6 +69,16 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by(
                 $user !== null ? $user::class.':'.$user->getAuthIdentifier() : 'ip:'.$request->ip(),
             );
+        });
+
+        // Pairing codes: brute-force protection per IP.
+        RateLimiter::for('pairing', fn (Request $request): Limit => Limit::perMinute(10)->by('pair:'.$request->ip()));
+
+        // PIN login: per device (PIN lockout per staff member is handled in LoginStaffWithPin).
+        RateLimiter::for('pin', function (Request $request): Limit {
+            $user = $request->user();
+
+            return Limit::perMinute(20)->by('pin:'.($user !== null ? $user->getAuthIdentifier() : $request->ip()));
         });
     }
 }

@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+// TODO(i18n): native Khmer review
+return [
+    'BusinessType' => ['cafe' => 'ហាងកាហ្វេ', 'bubble_tea' => 'ហាងតែគុជ', 'restaurant' => 'ភោជនីយដ្ឋាន', 'minimart' => 'ម៉ាតតូច', 'other' => 'ផ្សេងៗ'],
+    'TenantStatus' => ['active' => 'សកម្ម', 'suspended' => 'ផ្អាក'],
+    'Module' => ['core' => 'POS មូលដ្ឋាន', 'cafe' => 'ហាងកាហ្វេ', 'restaurant' => 'ភោជនីយដ្ឋាន', 'retail' => 'លក់រាយ', 'qr_menu' => 'ម៉ឺនុយ QR'],
+    'Currency' => ['usd' => 'ដុល្លារ ($)', 'khr' => 'រៀល (៛)'],
+    'UserRole' => ['super_admin' => 'អ្នកគ្រប់គ្រងប្រព័ន្ធ', 'owner' => 'ម្ចាស់ហាង', 'manager' => 'អ្នកគ្រប់គ្រង'],
+    'StaffRole' => ['manager' => 'អ្នកគ្រប់គ្រង', 'cashier' => 'អ្នកគិតលុយ', 'waiter' => 'អ្នករត់តុ', 'kitchen' => 'ផ្ទះបាយ'],
+    'DeviceType' => ['pos' => 'POS', 'kitchen' => 'អេក្រង់ផ្ទះបាយ', 'customer_display' => 'អេក្រង់អតិថិជន'],
+    'RoundingMode' => ['half_up' => 'ជិតបំផុត (ពាក់កណ្តាលឡើង)', 'up' => 'ឡើងជានិច្ច', 'down' => 'ចុះជានិច្ច'],
+];

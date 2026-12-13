@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Per-branch availability and price override of a product.
+ * No row = available at the normal price.
+ */
+class BranchProduct extends Model
+{
+    use BelongsToTenant;
+
+    protected $table = 'branch_product';
+
+    /**
+     * Bump the parent's updated_at so delta sync picks the change up.
+     *
+     * @var list<string>
+     */
+    protected $touches = ['product'];
+
+    protected $fillable = ['branch_id', 'product_id', 'available', 'sold_out', 'price_usd_cents_override', 'price_khr_override'];
+
+    protected function casts(): array
+    {
+        return [
+            'available' => 'boolean',
+            'sold_out' => 'boolean',
+            'price_usd_cents_override' => 'integer',
+            'price_khr_override' => 'integer',
+        ];
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    /** @return BelongsTo<Product, $this> */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+}

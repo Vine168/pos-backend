@@ -24,6 +24,17 @@ enum ErrorCode: string
     case ServerError = 'SERVER_ERROR';
     case TenantContextMissing = 'TENANT_CONTEXT_MISSING';
 
+    // Devices & staff
+    case InvalidPairingCode = 'INVALID_PAIRING_CODE';
+    case DeviceRevoked = 'DEVICE_REVOKED';
+    case NotADevice = 'NOT_A_DEVICE';
+    case TenantSuspended = 'TENANT_SUSPENDED';
+    case InvalidPin = 'INVALID_PIN';
+    case StaffLocked = 'STAFF_LOCKED';
+    case StaffNotAllowedHere = 'STAFF_NOT_ALLOWED_HERE';
+    case StaffSessionRequired = 'STAFF_SESSION_REQUIRED';
+    case ExchangeRateNotSet = 'EXCHANGE_RATE_NOT_SET';
+
     public function defaultStatus(): int
     {
         return match ($this) {
@@ -38,6 +49,11 @@ enum ErrorCode: string
             self::ServiceUnavailable => 503,
             self::HttpError => 400,
             self::ServerError, self::TenantContextMissing => 500,
+            self::InvalidPairingCode, self::InvalidPin, self::StaffNotAllowedHere => 422,
+            self::DeviceRevoked, self::StaffSessionRequired => 401,
+            self::NotADevice, self::TenantSuspended => 403,
+            self::StaffLocked => 423,
+            self::ExchangeRateNotSet => 409,
         };
     }
 
