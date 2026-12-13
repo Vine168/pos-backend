@@ -1,58 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# pos-backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel backend for a multi-tenant SaaS point-of-sale platform for small businesses in Cambodia
+(cafés, bubble tea shops, restaurants, mini-marts). It serves:
 
-## About Laravel
+- the REST API (`/api/v1`) used by the POS web app (`pos-web`, separate repo)
+- the owner back office (`/office`) and platform admin (`/admin`) — Filament, from Phase 1
+- background jobs (Horizon), realtime events (Reverb) and scheduled reports
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Project rules and the phase plan: [CLAUDE.md](CLAUDE.md). More docs in [docs/](docs).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Quick start (Docker, ~5 minutes)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Requirements: Docker Desktop (or Docker Engine + Compose v2), `git`, `make` (optional).
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+git clone https://github.com/Vine168/pos-backend.git && cd pos-backend
+cp .env.example .env        # optional — the app container creates it if missing
+docker compose up -d --build   # or: make up
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The first start installs Composer dependencies, generates `APP_KEY` and runs migrations.
+Follow it with `docker compose logs -f app` and wait for `app ready`.
 
-## Contributing
+| What | URL |
+| --- | --- |
+| App / API | http://localhost:8000 (health: `/up`, `/api/v1/health`) |
+| API docs (Scramble) | http://localhost:8000/docs/api |
+| Horizon (queues) | http://localhost:8000/horizon |
+| Reverb (websockets) | ws://localhost:8080 |
+| Mailpit (mail catcher) | http://localhost:8025 |
+| PostgreSQL | `localhost:5432` — db `pos`, user `pos`, password `secret` |
+| Redis | `localhost:6379` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Port already taken? Change `APP_PORT`, `FORWARD_DB_PORT`, `FORWARD_REDIS_PORT` or
+`REVERB_FORWARD_PORT` in `.env` and run `docker compose up -d` again (keep `APP_URL` in sync with `APP_PORT`).
+On Linux, set `DOCKER_UID` / `DOCKER_GID` in `.env` to the output of `id -u` / `id -g` before the first build.
 
-## Code of Conduct
+### Services
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Service | Role |
+| --- | --- |
+| `app` | PHP 8.5 FPM — prepares the project, serves PHP to nginx |
+| `nginx` | HTTP on `APP_PORT` |
+| `postgres` | PostgreSQL 18 (`pos` for dev, `pos_testing` for tests) |
+| `redis` | cache, sessions, queues |
+| `horizon` | queue workers |
+| `reverb` | websocket server |
+| `scheduler` | `php artisan schedule:work` |
+| `mailpit` | catches outgoing mail |
 
-## Security Vulnerabilities
+## Everyday commands
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sh
+make test       # Pest suite            (docker compose exec app php artisan test)
+make lint       # fix style with Pint   (./vendor/bin/pint)
+make analyse    # Larastan level 6      (./vendor/bin/phpstan analyse)
+make check      # everything CI runs
+make shell      # bash inside the app container
+make fresh      # migrate:fresh --seed
+```
 
-## License
+Running PHP on the host instead works too (PHP 8.3+ with `pdo_pgsql`): the default `.env` points at
+`127.0.0.1`, so `php artisan test` uses the dockerised Postgres. Tests always use the separate
+`pos_testing` database (forced in `phpunit.xml`), never your dev data.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Quality gates
+
+Every step must pass `./vendor/bin/pint`, `./vendor/bin/phpstan analyse` and `php artisan test`.
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same three checks on
+pull requests and on pushes to `main` and `dev`.
+
+## Layout
+
+```
+app/Actions            one class per use case (CreateOrder, ConfirmPayment, …)
+app/Data               readonly DTOs passed between layers
+app/Enums              statuses, types, ErrorCode, RoundingMode
+app/Exceptions         ApiException + JSON renderer, tenancy exceptions
+app/Http/Controllers/Api/V1   thin controllers (FormRequest → Action → Resource)
+app/Models/Concerns    BelongsToTenant
+app/Services/Money     all money math (integer cents / riel only)
+app/Services/Tenancy   TenantContext
+routes/api/v1.php      API v1 routes
+lang/{en,km}           translations
+docker/                Dockerfile, nginx, postgres init
+docs/                  architecture, error codes, decisions
+```
