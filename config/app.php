@@ -70,6 +70,12 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Storage is always UTC. This is the default zone used to display times and
+    | to compute business days; branches may override it.
+    */
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Asia/Phnom_Penh'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
@@ -85,6 +91,9 @@ return [
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+
+    // Languages the API and panels can respond in (Accept-Language).
+    'supported_locales' => ['en', 'km'],
 
     /*
     |--------------------------------------------------------------------------
