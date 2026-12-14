@@ -36,6 +36,7 @@ class OrderResource extends JsonResource
             'shift_id' => $this->shift_id,
             'source' => $this->source->value,
             'type' => $this->type->value,
+            'table_id' => $this->table_id,
             'status' => $this->status->value,
             'version' => $this->version,
             'subtotal_usd_cents' => $this->subtotal_usd_cents,

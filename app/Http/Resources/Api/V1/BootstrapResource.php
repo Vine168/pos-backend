@@ -34,7 +34,7 @@ class BootstrapResource extends JsonResource
             'categories' => CategoryResource::collection($data->categories),
             'products' => ProductResource::collection($data->products),
             'modifier_groups' => ModifierGroupResource::collection($data->modifierGroups),
-            'tables' => [], // restaurant module (Phase 5)
+            'tables' => DiningTableResource::collection($data->tables),
             'staff' => StaffResource::collection($data->staff),
             'deleted' => (object) $data->deleted,
         ];

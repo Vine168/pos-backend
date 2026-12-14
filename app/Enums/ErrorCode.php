@@ -61,6 +61,10 @@ enum ErrorCode: string
     case PaymentGatewayError = 'PAYMENT_GATEWAY_ERROR';
     case WebhookSignatureInvalid = 'WEBHOOK_SIGNATURE_INVALID';
 
+    // Modules
+    case ModuleNotEnabled = 'MODULE_NOT_ENABLED';
+    case TableNotFound = 'TABLE_NOT_FOUND';
+
     public function defaultStatus(): int
     {
         return match ($this) {
@@ -85,6 +89,8 @@ enum ErrorCode: string
             self::ManagerApprovalRequired => 403,
             self::PaymentGatewayError => 502,
             self::WebhookSignatureInvalid => 401,
+            self::ModuleNotEnabled => 403,
+            self::TableNotFound => 422,
         };
     }
 

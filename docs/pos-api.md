@@ -32,6 +32,11 @@ Field-level docs: Scramble at `/docs/api`. Every request below sends the device 
 Development: the `fake` gateway's codes cannot be paid by a bank app. Settle one with
 `php artisan pos:fake-pay {payment-id}` (or `--fail`).
 
+## Tables (restaurant module)
+
+`GET /api/v1/tables` → tables with `open_orders` (open or sent). Put `table_id` on an order to seat it;
+the table frees up when its orders are paid or voided.
+
 ## Real-time
 
 Connect to Reverb (Pusher protocol) and subscribe to `private-tenant.{tenant_id}.branch.{branch_id}`,

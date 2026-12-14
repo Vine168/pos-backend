@@ -30,6 +30,7 @@ final readonly class OrderInput
         public ?string $discountReason,
         public ?ApprovalInput $approval,
         public array $items,
+        public ?int $tableId = null,
     ) {}
 
     /** @param  array<string, mixed>  $data  validated with rules() */
@@ -52,6 +53,7 @@ final readonly class OrderInput
                 fn (mixed $item): OrderItemInput => OrderItemInput::fromArray(is_array($item) ? $item : []),
                 $items,
             )),
+            tableId: isset($data['table_id']) ? (int) $data['table_id'] : null,
         );
     }
 
@@ -64,6 +66,8 @@ final readonly class OrderInput
             /** The `version` the POS last saw; a mismatch returns ORDER_VERSION_CONFLICT. */
             'version' => ['nullable', 'integer', 'min:1'],
             'type' => ['nullable', Rule::enum(OrderType::class)],
+            /** Restaurant module: the table being served. */
+            'table_id' => ['nullable', 'integer'],
             'notes' => ['nullable', 'string', 'max:500'],
             /** When the order was started on the POS (defaults to now; never in the future). */
             'opened_at' => ['nullable', 'date'],

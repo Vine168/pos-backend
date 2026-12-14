@@ -9,11 +9,13 @@ use App\Data\Pos\OrderItemInput;
 use App\Data\Pos\SavedOrder;
 use App\Enums\ErrorCode;
 use App\Enums\KitchenStatus;
+use App\Enums\Module;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Events\OrderCreated;
 use App\Events\OrderUpdated;
 use App\Exceptions\ApiException;
+use App\Models\DiningTable;
 use App\Models\ExchangeRate;
 use App\Models\Modifier;
 use App\Models\Order;
@@ -89,6 +91,7 @@ final readonly class SaveOrder
         $taxInclusive = $existing->tax_inclusive ?? $tenant->tax_inclusive;
         $serviceBp = $existing->service_charge_bp ?? $tenant->service_charge_bp;
 
+        $this->assertTable($context, $input->tableId);
         $lines = $this->priceLines($context, $input, $existing);
 
         $totals = OrderCalculator::calculate(
@@ -144,6 +147,7 @@ final readonly class SaveOrder
 
             $order->fill([
                 'type' => $input->type,
+                'table_id' => $input->tableId,
                 'notes' => $input->notes,
                 'subtotal_usd_cents' => $totals->subtotalCents,
                 'discount_usd_cents' => $totals->discountCents,
@@ -203,6 +207,27 @@ final readonly class SaveOrder
 
         if ($version !== null && $version !== $order->version) {
             throw new ApiException(ErrorCode::OrderVersionConflict);
+        }
+    }
+
+    private function assertTable(PosContext $context, ?int $tableId): void
+    {
+        if ($tableId === null) {
+            return;
+        }
+
+        if (! $context->branch->tenant->hasModule(Module::Restaurant)) {
+            throw new ApiException(ErrorCode::ModuleNotEnabled);
+        }
+
+        $exists = DiningTable::query()
+            ->whereKey($tableId)
+            ->where('branch_id', $context->branch->id)
+            ->where('active', true)
+            ->exists();
+
+        if (! $exists) {
+            throw new ApiException(ErrorCode::TableNotFound, errors: ['table_id' => [__('errors.table_not_found')]]);
         }
     }
 

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Actions\Bootstrap;
 
 use App\Data\BootstrapData;
+use App\Enums\Module;
 use App\Models\Category;
 use App\Models\Device;
+use App\Models\DiningTable;
 use App\Models\ExchangeRate;
 use App\Models\ModifierGroup;
 use App\Models\Product;
 use App\Models\Staff;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -55,7 +58,11 @@ final readonly class BuildBootstrap
                 'products' => $this->deletedIds(Product::query(), $since),
                 'modifier_groups' => $this->deletedIds(ModifierGroup::query(), $since),
                 'staff' => $this->deletedIds(Staff::query()->forBranch($branch->id), $since),
+                'tables' => $this->deletedIds(DiningTable::query()->where('branch_id', $branch->id), $since),
             ],
+            tables: $device->tenant->hasModule(Module::Restaurant)
+                ? $this->changed(DiningTable::query()->where('branch_id', $branch->id), $since)->orderBy('sort')->orderBy('name')->get()
+                : new Collection,
         );
     }
 

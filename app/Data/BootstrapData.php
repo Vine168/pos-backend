@@ -7,6 +7,7 @@ namespace App\Data;
 use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Device;
+use App\Models\DiningTable;
 use App\Models\ExchangeRate;
 use App\Models\ModifierGroup;
 use App\Models\Product;
@@ -27,6 +28,7 @@ final readonly class BootstrapData
      * @param  Collection<int, Product>  $products
      * @param  Collection<int, ModifierGroup>  $modifierGroups
      * @param  Collection<int, Staff>  $staff
+     * @param  Collection<int, DiningTable>  $tables
      * @param  array<string, list<int>>  $deleted
      */
     public function __construct(
@@ -41,5 +43,6 @@ final readonly class BootstrapData
         public Collection $modifierGroups,
         public Collection $staff,
         public array $deleted,
+        public Collection $tables = new Collection,
     ) {}
 }

@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\StaffAuthController;
 use App\Http\Controllers\Api\V1\SyncController;
+use App\Http\Controllers\Api\V1\TableController;
 use Illuminate\Support\Facades\Route;
 
 Route::pattern('order', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}');
@@ -26,6 +27,7 @@ Route::post('devices/pair', [DeviceController::class, 'pair'])
 // Paired device (Authorization: Bearer <device token>)
 Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
     Route::get('bootstrap', BootstrapController::class)->name('bootstrap');
+    Route::get('tables', [TableController::class, 'index'])->name('tables.index');
 
     Route::post('staff/pin-login', [StaffAuthController::class, 'pinLogin'])
         ->middleware('throttle:pin')

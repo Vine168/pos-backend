@@ -55,6 +55,8 @@ has shipped in v1.
 | `PAYMENT_METHOD_NOT_SUPPORTED` | 422 | Method not supported by this endpoint (e.g. KHQR before a gateway is set up) |
 | `PAYMENT_GATEWAY_ERROR` | 502 | The gateway failed to create a KHQR charge (the payment is marked failed) |
 | `WEBHOOK_SIGNATURE_INVALID` | 401 | A payment webhook whose signature does not verify |
+| `MODULE_NOT_ENABLED` | 403 | A module-only feature (tables, QR menu, stock…) used by a shop without that module |
+| `TABLE_NOT_FOUND` | 422 | `table_id` unknown, inactive or of another branch |
 
 Domain-specific codes (e.g. `ORDER_ALREADY_PAID`, `PAYMENT_EXPIRED`) are added to the enum and
 this table with the features that raise them.

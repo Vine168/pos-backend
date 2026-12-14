@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\CashMovement;
 use App\Models\Category;
 use App\Models\Device;
+use App\Models\DiningTable;
 use App\Models\ExchangeRate;
 use App\Models\Modifier;
 use App\Models\ModifierGroup;
@@ -65,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
             'shift' => Shift::class,
             'cash_movement' => CashMovement::class,
             'telegram_setting' => TelegramSetting::class,
+            'dining_table' => DiningTable::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);

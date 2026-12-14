@@ -27,6 +27,7 @@ return [
         'tenant' => ['singular' => 'អតិថិជន (ហាង)', 'plural' => 'អតិថិជន (ហាង)'],
         'user' => ['singular' => 'អ្នកប្រើប្រាស់', 'plural' => 'អ្នកប្រើប្រាស់'],
         'telegram_setting' => ['singular' => 'សង្ខេប Telegram', 'plural' => 'សង្ខេប Telegram'],
+        'dining_table' => ['singular' => 'តុ', 'plural' => 'តុ'],
     ],
     'fields' => [
         'name' => 'ឈ្មោះ',
@@ -129,6 +130,8 @@ return [
         'daily_summary_time' => 'ផ្ញើសង្ខេបប្រចាំថ្ងៃនៅម៉ោង',
         'enabled' => 'បើក',
         'last_summary_for' => 'សង្ខេបចុងក្រោយ',
+        'floor' => 'ជាន់ / តំបន់',
+        'seats' => 'កៅអី',
     ],
     'devices' => [
         'pair' => 'លេខកូដភ្ជាប់',

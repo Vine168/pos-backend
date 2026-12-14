@@ -110,3 +110,11 @@ Other choices:
    summary is sent once, and releases it if sending fails for good. A time after midnight but
    before the cutoff summarises the business day that just ended. The token never appears in
    errors. ⚠️ *To confirm:* per-shop bots instead of one platform bot.
+
+## Phase 5 (2026-12-14)
+
+1. **Tables** (restaurant module): `dining_tables` per branch (name unique per branch, floor,
+   seats, sort). An order may carry `table_id`; it must be an active table of the device's
+   branch, otherwise `TABLE_NOT_FOUND`. Several open orders may sit on one table (split bills).
+   `GET /api/v1/tables` is the floor view: each table with its open/sent orders. Tables come in
+   the bootstrap only when the module is on. Office: Shop › Tables.

@@ -26,6 +26,7 @@ return [
         'tenant' => ['singular' => 'Tenant', 'plural' => 'Tenants'],
         'user' => ['singular' => 'User', 'plural' => 'Users'],
         'telegram_setting' => ['singular' => 'Telegram summary', 'plural' => 'Telegram summaries'],
+        'dining_table' => ['singular' => 'Table', 'plural' => 'Tables'],
     ],
     'fields' => [
         'name' => 'Name',
@@ -128,6 +129,8 @@ return [
         'daily_summary_time' => 'Send daily summary at',
         'enabled' => 'Enabled',
         'last_summary_for' => 'Last summary',
+        'floor' => 'Floor / area',
+        'seats' => 'Seats',
     ],
     'devices' => [
         'pair' => 'Pairing code',
