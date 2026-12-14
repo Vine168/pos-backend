@@ -9,6 +9,7 @@ use App\Enums\ErrorCode;
 use App\Exceptions\ApiException;
 use App\Models\Device;
 use App\Services\Audit\AuditLogger;
+use App\Services\Billing\PlanLimits;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,9 @@ final readonly class PairDevice
 
         // From here on this request acts for the device's tenant.
         $this->tenancy->set($device->tenant_id);
+
+        // A removed device paired again takes a device slot of the plan again.
+        PlanLimits::assertCanAddDevice($device->tenant, $device);
 
         return DB::transaction(function () use ($device, $meta): PairedDevice {
             $device->tokens()->delete();

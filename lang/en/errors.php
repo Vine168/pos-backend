@@ -52,4 +52,5 @@ return [
     'item_already_sent' => 'This line is already with the kitchen: only a manager can remove or reduce it. Add a new line instead.',
     'kitchen_item_unavailable' => 'These lines are not on a kitchen ticket of this branch.',
     'qr_menu_unavailable' => 'This menu is not available. Please ask the staff.',
+    'plan_limit_reached' => 'Your plan does not allow more :what. Upgrade your plan in the office.',
 ];

@@ -20,4 +20,8 @@ return [
     'PaymentStatus' => ['pending' => 'Pending', 'confirmed' => 'Paid', 'failed' => 'Failed', 'expired' => 'Expired'],
     'DiscountType' => ['percent' => 'Percent', 'amount' => 'Amount'],
     'CashMovementType' => ['in' => 'Cash in', 'out' => 'Cash out'],
+    'SubscriptionStatus' => ['trialing' => 'Trial', 'active' => 'Active', 'past_due' => 'Payment overdue', 'suspended' => 'Suspended', 'cancelled' => 'Cancelled'],
+    'BillingInterval' => ['month' => 'Monthly', 'year' => 'Yearly'],
+    'SubscriptionInvoiceStatus' => ['open' => 'To pay', 'paid' => 'Paid', 'void' => 'Void'],
+    'SuspensionReason' => ['billing' => 'Unpaid invoice', 'cancelled' => 'Subscription cancelled', 'manual' => 'Suspended by the platform'],
 ];

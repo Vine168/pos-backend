@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\Panels\RestrictSuspendedOffice;
 use App\Http\Middleware\Panels\SetOfficeTenant;
 use App\Models\User;
 use Filament\Http\Middleware\Authenticate;
@@ -67,6 +68,7 @@ class OfficePanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
                 SetOfficeTenant::class,
+                RestrictSuspendedOffice::class,
             ], isPersistent: true);
     }
 }

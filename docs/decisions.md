@@ -151,3 +151,21 @@ Other choices:
    bootstrap and `GET /api/v1/stock`. ⚠️ *To confirm:* refunds are amounts, not lines, so they
    do not put items back automatically: the office records a *customer return*. Selling below
    zero is allowed.
+6. **SaaS billing** (`/admin`): plans (price per month or year in USD cents, modules, max
+   branches / devices, free-trial days), one subscription per shop, and the platform's invoices
+   to shops (`SUB-000123`, one per period, dated on the period start, due after
+   `BILLING_INVOICE_DUE_DAYS` = 7). **No online collection**: shops pay by bank transfer / ABA /
+   cash and an admin marks the invoice paid (method, reference, date; audited) or voids it.
+   `pos:run-billing` runs daily at 00:30 Phnom Penh: renews periods (catching up missed days),
+   ends trials, cancels at period end when asked; an unpaid invoice past its due date makes the
+   subscription *past due*, and after `BILLING_GRACE_DAYS` (7) more the shop is **suspended**
+   (POS devices stop). Paying reactivates a shop suspended for billing (never one an admin
+   suspended by hand). While suspended for billing the **owner** can still sign in to the office,
+   but only to *Shop › Subscription* (plan, usage, invoices, `BILLING_PAYMENT_INSTRUCTIONS`).
+   Starting or changing a plan sets the shop's modules to the plan's now; the new price applies
+   from the next invoice (**no proration**). Device and branch limits are checked when a device or
+   branch is added in the office and when a removed device is paired again; shops without a
+   subscription have no limits. Free plans get no invoices.
+   ⚠️ *To confirm:* plan prices and limits (none are seeded — create them in /admin › Plans),
+   7 + 7 days due/grace, no proration, no VAT on the platform's invoices yet, and the payment
+   instructions text.

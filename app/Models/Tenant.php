@@ -8,12 +8,14 @@ use App\Enums\BusinessType;
 use App\Enums\Currency;
 use App\Enums\Module;
 use App\Enums\RoundingMode;
+use App\Enums\SuspensionReason;
 use App\Enums\TenantStatus;
 use App\Services\Money\KhrRounding;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A shop (customer of the SaaS). Not tenant-scoped itself: access is controlled
@@ -25,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property RoundingMode $khr_rounding_mode
  * @property TenantStatus $status
  * @property \Illuminate\Support\Carbon|null $suspended_at
+ * @property SuspensionReason|null $suspension_reason
  */
 class Tenant extends Model
 {
@@ -34,7 +37,7 @@ class Tenant extends Model
     protected $fillable = [
         'name', 'slug', 'business_type', 'default_currency', 'khr_rounding_unit', 'khr_rounding_mode',
         'tax_rate_bp', 'tax_inclusive', 'service_charge_bp', 'cashier_discount_limit_bp',
-        'modules', 'status', 'timezone', 'locale', 'suspended_at',
+        'modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
     ];
 
     protected $attributes = [
@@ -55,6 +58,7 @@ class Tenant extends Model
             'modules' => 'array',
             'status' => TenantStatus::class,
             'suspended_at' => 'datetime',
+            'suspension_reason' => SuspensionReason::class,
         ];
     }
 
@@ -66,6 +70,22 @@ class Tenant extends Model
     public function hasModule(Module $module): bool
     {
         return $module === Module::Core || in_array($module->value, $this->modules, true);
+    }
+
+    public function suspend(SuspensionReason $reason): void
+    {
+        $this->update(['status' => TenantStatus::Suspended, 'suspended_at' => now(), 'suspension_reason' => $reason]);
+    }
+
+    public function reactivate(): void
+    {
+        $this->update(['status' => TenantStatus::Active, 'suspended_at' => null, 'suspension_reason' => null]);
+    }
+
+    /** Suspended for an unpaid invoice: the owner may still open the subscription page to pay. */
+    public function isSuspendedForBilling(): bool
+    {
+        return $this->status === TenantStatus::Suspended && $this->suspension_reason === SuspensionReason::Billing;
     }
 
     public function khrRounding(): KhrRounding
@@ -83,6 +103,12 @@ class Tenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /** @return HasOne<Subscription, $this> */
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class);
     }
 
     /** @return HasMany<ExchangeRate, $this> */

@@ -67,7 +67,9 @@ class User extends Authenticatable implements FilamentUser
 
         return match ($panel->getId()) {
             'admin' => $this->isSuperAdmin(),
-            'office' => $this->isTenantUser() && $this->tenant?->isActive() === true,
+            // An owner of a shop suspended for billing may still sign in, to the subscription page only.
+            'office' => $this->isTenantUser() && ($this->tenant?->isActive() === true
+                || ($this->tenant?->isSuspendedForBilling() === true && $this->role === UserRole::Owner)),
             default => false,
         };
     }

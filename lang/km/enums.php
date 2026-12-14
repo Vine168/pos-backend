@@ -21,4 +21,8 @@ return [
     'PaymentStatus' => ['pending' => 'កំពុងរង់ចាំ', 'confirmed' => 'បានបង់', 'failed' => 'បរាជ័យ', 'expired' => 'ផុតកំណត់'],
     'DiscountType' => ['percent' => 'ភាគរយ', 'amount' => 'ចំនួនទឹកប្រាក់'],
     'CashMovementType' => ['in' => 'ដាក់ប្រាក់ចូល', 'out' => 'ដកប្រាក់ចេញ'],
+    'SubscriptionStatus' => ['trialing' => 'សាកល្បង', 'active' => 'សកម្ម', 'past_due' => 'ហួសកាលកំណត់បង់ប្រាក់', 'suspended' => 'បានផ្អាក', 'cancelled' => 'បានលុបចោល'],
+    'BillingInterval' => ['month' => 'ប្រចាំខែ', 'year' => 'ប្រចាំឆ្នាំ'],
+    'SubscriptionInvoiceStatus' => ['open' => 'ត្រូវបង់', 'paid' => 'បានបង់', 'void' => 'ចាត់ទុកជាមោឃៈ'],
+    'SuspensionReason' => ['billing' => 'វិក្កយបត្រមិនទាន់បង់', 'cancelled' => 'ការជាវត្រូវបានលុបចោល', 'manual' => 'ផ្អាកដោយវេទិកា'],
 ];

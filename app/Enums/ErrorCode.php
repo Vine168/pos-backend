@@ -67,6 +67,7 @@ enum ErrorCode: string
     case ItemAlreadySent = 'ITEM_ALREADY_SENT';
     case KitchenItemUnavailable = 'KITCHEN_ITEM_UNAVAILABLE';
     case QrMenuUnavailable = 'QR_MENU_UNAVAILABLE';
+    case PlanLimitReached = 'PLAN_LIMIT_REACHED';
 
     public function defaultStatus(): int
     {
@@ -97,6 +98,7 @@ enum ErrorCode: string
             self::ItemAlreadySent => 422,
             self::KitchenItemUnavailable => 422,
             self::QrMenuUnavailable => 404,
+            self::PlanLimitReached => 403,
         };
     }
 
