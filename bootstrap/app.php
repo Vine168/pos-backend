@@ -39,6 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'device' => EnsureDevice::class,
             'staff' => RequireStaffSession::class,
         ]);
+        // The device sets the shop (tenant) before route-model binding looks up
+        // tenant-owned models such as {order}; otherwise the lookup has no tenant.
+        $middleware->prependToPriorityList(SubstituteBindings::class, EnsureDevice::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

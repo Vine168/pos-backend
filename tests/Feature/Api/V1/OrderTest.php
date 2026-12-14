@@ -308,3 +308,13 @@ it('validates the payload', function () {
         ->assertStatus(422)
         ->assertJsonValidationErrors(['id', 'items.0.id', 'items.0.product_id', 'items.0.qty']);
 });
+
+it('resolves an order in the url for a fresh request (tenant set before binding)', function () {
+    $order = orderPayload([line($this->menu->croissant)]);
+    $this->postJson('/api/v1/orders', $order, $this->headers)->assertCreated();
+
+    // A real request starts with no shop chosen; the device middleware must run before {order} is looked up.
+    app(App\Services\Tenancy\TenantContext::class)->forget();
+
+    $this->getJson("/api/v1/orders/{$order['id']}", $this->headers)->assertOk()->assertJsonPath('data.id', $order['id']);
+});
