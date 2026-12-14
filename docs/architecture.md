@@ -78,6 +78,24 @@ All arithmetic lives in `app/Services/Money`. No floats anywhere.
 - Webhooks: `routes/webhooks.php` → `PaymentWebhookController` (signature checked by the
   gateway, payment found across tenants, then handled inside its tenant).
 
+### Phase 5 domains
+
+- **Pricing** is shared: `LinePricer` (catalog price + variant + options, branch overrides,
+  no client prices) serves the POS (`SaveOrder`) and the QR menu (`PlaceQrOrder`);
+  `OrderNumbers` gives per-branch daily numbers.
+- **Kitchen**: `KitchenTickets` (read) and `UpdateKitchenStatus` (line status, no order version
+  bump); sent lines are locked in `SaveOrder` (removal = audited item void with a manager).
+- **QR menu**: `App\Livewire\QrMenu` resolves the tenant from the locked QR code on every
+  request; `QrMenuCatalog` builds the public menu.
+- **Stock**: `StockLedger` is the only writer of `stock_levels` (row lock + ledger line);
+  `DeductStockForOrder` runs inside the payment transaction when an order becomes paid.
+- **Billing**: `App\Actions\Billing\*` (start, change plan, run billing, mark paid, void),
+  `UpdateSubscriptionStanding` (past due / suspended), `PlanLimits`; the
+  `RestrictSuspendedOffice` middleware keeps a billing-suspended owner on the subscription page.
+- **Tax documents**: `IssueTaxDocument` (receipts, tax invoices, credit notes; gap-free
+  numbers; immutable `TaxDocument`), `EInvoiceSubmitter` contract (null driver) and the
+  `SubmitTaxDocument` job.
+
 ### Real-time
 
 `app/Events/BranchBroadcast.php` events go to `private-tenant.{tenant}.branch.{branch}` after

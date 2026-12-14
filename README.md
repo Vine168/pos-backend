@@ -5,7 +5,13 @@ Laravel backend for a multi-tenant SaaS point-of-sale platform for small busines
 
 - the REST API (`/api/v1`) used by the POS web app (`pos-web`, separate repo)
 - the owner back office (`/office`) and platform admin (`/admin`) — Filament, from Phase 1
-- background jobs (Horizon), realtime events (Reverb) and scheduled reports
+- the public QR menu (`/m/{code}`, Livewire) and printable tax documents
+- background jobs (Horizon), realtime events (Reverb) and scheduled reports and billing
+
+Phases 0–5 are built: catalog and devices, orders / payments / shifts / offline sync, KHQR
+(development gateway), reports and Telegram summaries, restaurant tables, kitchen tickets, QR
+menu, retail stock, SaaS billing and e-invoicing readiness. Open questions are marked ⚠️ in
+[docs/decisions.md](docs/decisions.md).
 
 Project rules and the phase plan: [CLAUDE.md](CLAUDE.md). More docs in [docs/](docs).
 
