@@ -127,3 +127,16 @@ Other choices:
 3. **Sent lines are locked.** A line with the kitchen cannot change product, variant, options,
    notes or price, nor grow (`ITEM_ALREADY_SENT`: add a new line). Removing it or lowering its qty
    is an item void: it needs a manager and writes `order.item_voided` to the audit log.
+4. **QR menu** (qr_menu module): Livewire page at `/m/{code}`. A code belongs to a branch, or
+   to one of its tables (restaurant module); it is 20 random characters, the only secret in the
+   link, and "New code" in the office retires a printed sticker. The menu lists active products
+   with *show on QR menu*, available at the branch, at branch prices, with dollar and riel prices
+   (today's rate, shop rounding), in Khmer or English. The page only sends a wish list (product,
+   variant, options, qty, notes): the server prices everything (`LinePricer`, shared with the
+   POS; no price override, no discount) and creates an **open** order with source `qr`, on the
+   code's table, without a device, staff or shift. Staff see it (`order.created`,
+   `GET /orders?source=qr`), check it and send it to the kitchen; payment is taken by staff.
+   Limits: 5 orders per visitor IP and 30 per code per 10 minutes, 30 lines, 20 per line; 60 page
+   views a minute per IP. The customer sees the progress of their orders (this browser session,
+   12 hours). ⚠️ *To confirm:* QR orders wait for staff (no direct kitchen send) and there is no
+   online payment on the QR page (it would need the real KHQR gateway).

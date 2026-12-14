@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Menu',
+    'table' => 'Table :name',
+    'other' => 'Other',
+    'empty' => 'The menu is empty for now.',
+    'size' => 'Size',
+    'standard' => 'Regular',
+    'required' => 'Required.',
+    'choose_up_to' => 'Choose up to :max.',
+    'note' => 'Note for the kitchen',
+    'note_hint' => 'e.g. less sugar',
+    'add' => 'Add to order',
+    'added' => 'Added.',
+    'cart' => 'Your order',
+    'view_cart' => 'View order (:count)',
+    'service' => 'Service charge',
+    'vat' => 'VAT',
+    'total' => 'Total',
+    'order_note' => 'Note for the staff',
+    'order_note_hint' => 'Optional',
+    'pay_at_counter' => 'Staff will confirm your order. Pay at the counter or to the staff.',
+    'place' => 'Place order',
+    'keep_browsing' => 'Keep browsing',
+    'placed' => 'Thank you! Your order :number was sent to the staff.',
+    'your_order' => 'Order :number',
+    'cart_full' => 'Your order is full. Place it first, then order more.',
+    'cart_invalid' => 'Your order is empty or too long.',
+    'item_removed' => 'An item is no longer available and was removed from your order.',
+    'too_many_orders' => 'Too many orders from this device. Please wait a few minutes or ask the staff.',
+    'status' => [
+        'received' => 'Waiting for staff',
+        'sent' => 'In the kitchen',
+        'preparing' => 'Being prepared',
+        'ready' => 'Ready',
+        'served' => 'Served',
+        'paid' => 'Paid',
+        'cancelled' => 'Cancelled',
+    ],
+];

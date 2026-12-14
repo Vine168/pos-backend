@@ -10,6 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "chillerlan/php-qrcode": "^5.0",
         "dedoc/scramble": "^0.13.55",
         "filament/filament": "^5.12",
         "laravel/framework": "^13.17",

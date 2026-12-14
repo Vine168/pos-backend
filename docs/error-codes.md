@@ -59,6 +59,7 @@ has shipped in v1.
 | `TABLE_NOT_FOUND` | 422 | `table_id` unknown, inactive or of another branch |
 | `ITEM_ALREADY_SENT` | 422 | A line already sent to the kitchen was changed (only removing it or lowering its qty, with a manager, is allowed) |
 | `KITCHEN_ITEM_UNAVAILABLE` | 422 | `item_ids` unknown, of another branch, not sent, or cancelled |
+| `QR_MENU_UNAVAILABLE` | 404 | QR code unknown or turned off, shop suspended, or the shop has no QR menu module |
 
 Domain-specific codes (e.g. `ORDER_ALREADY_PAID`, `PAYMENT_EXPIRED`) are added to the enum and
 this table with the features that raise them.

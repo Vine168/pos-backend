@@ -21,4 +21,8 @@ return [
 
     // Kitchen screen: lines sent longer ago than this are no longer shown (forgotten tickets).
     'kitchen_ticket_hours' => (int) env('POS_KITCHEN_TICKET_HOURS', 12),
+
+    // QR menu: orders a visitor (IP) / one QR code may place per 10 minutes.
+    'qr_orders_per_client' => (int) env('POS_QR_ORDERS_PER_CLIENT', 5),
+    'qr_orders_per_code' => (int) env('POS_QR_ORDERS_PER_CODE', 30),
 ];

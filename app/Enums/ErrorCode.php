@@ -66,6 +66,7 @@ enum ErrorCode: string
     case TableNotFound = 'TABLE_NOT_FOUND';
     case ItemAlreadySent = 'ITEM_ALREADY_SENT';
     case KitchenItemUnavailable = 'KITCHEN_ITEM_UNAVAILABLE';
+    case QrMenuUnavailable = 'QR_MENU_UNAVAILABLE';
 
     public function defaultStatus(): int
     {
@@ -95,6 +96,7 @@ enum ErrorCode: string
             self::TableNotFound => 422,
             self::ItemAlreadySent => 422,
             self::KitchenItemUnavailable => 422,
+            self::QrMenuUnavailable => 404,
         };
     }
 

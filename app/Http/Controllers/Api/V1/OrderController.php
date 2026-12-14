@@ -37,6 +37,7 @@ final class OrderController extends Controller
             ->where('branch_id', $context->branch->id)
             ->whereDate('business_date', $date)
             ->when($request->validated('status'), fn ($q, $status) => $q->where('status', $status))
+            ->when($request->validated('source'), fn ($q, $source) => $q->where('source', $source))
             ->orderByDesc('number')
             ->paginate($request->integer('per_page', 50));
 

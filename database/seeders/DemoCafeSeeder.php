@@ -17,6 +17,7 @@ use App\Models\Modifier;
 use App\Models\ModifierGroup;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\QrCode;
 use App\Models\Staff;
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
@@ -70,6 +71,9 @@ class DemoCafeSeeder extends Seeder
 
             Device::query()->create(['branch_id' => $branch->id, 'name' => 'Counter iPad', 'type' => DeviceType::Pos]);
             Device::query()->create(['branch_id' => $branch->id, 'name' => 'Kitchen screen', 'type' => DeviceType::Kitchen]);
+
+            // QR menu at the counter: /m/kafemekongdemo (a fixed code, demo only).
+            (new QrCode(['branch_id' => $branch->id, 'label' => 'Counter']))->forceFill(['code' => 'kafemekongdemo'])->save();
 
             $this->menu();
         });

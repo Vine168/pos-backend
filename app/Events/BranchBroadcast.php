@@ -57,6 +57,8 @@ abstract class BranchBroadcast implements ShouldBroadcast, ShouldDispatchAfterCo
             'number' => $order->number,
             'display_number' => $order->displayNumber(),
             'status' => $order->status->value,
+            'source' => $order->source->value,
+            'table_id' => $order->table_id,
             'version' => $order->version,
             'device_id' => $order->device_id,
             'total_usd_cents' => $order->total_usd_cents,

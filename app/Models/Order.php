@@ -172,6 +172,12 @@ class Order extends Model
         return $this->belongsTo(Shift::class);
     }
 
+    /** @return BelongsTo<QrCode, $this> */
+    public function qrCode(): BelongsTo
+    {
+        return $this->belongsTo(QrCode::class);
+    }
+
     /** @return BelongsTo<DiningTable, $this> */
     public function diningTable(): BelongsTo
     {

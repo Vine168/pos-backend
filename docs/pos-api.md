@@ -44,6 +44,13 @@ the table frees up when its orders are paid or voided.
 `preparing`, `ready`, `served` (or `sent` to undo). Device token only. Refetch on `order.created`, `order.updated`,
 `kitchen.updated`. On the POS, a sent line can only be removed or reduced, with a manager (`approval`).
 
+## QR menu orders
+
+Customers order at `/m/{code}` (QR menu module). Their orders arrive as `order.created` with
+`source: "qr"` (and `table_id`), status `open`, no device or staff. List them with
+`GET /api/v1/orders?source=qr`; to accept one, save it like any order (same `id`, `version`, its lines)
+with `send_to_kitchen: true`, or void it.
+
 ## Real-time
 
 Connect to Reverb (Pusher protocol) and subscribe to `private-tenant.{tenant_id}.branch.{branch_id}`,

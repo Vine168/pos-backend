@@ -18,6 +18,7 @@ use App\Models\Payment;
 use App\Models\PersonalAccessToken;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\QrCode;
 use App\Models\Refund;
 use App\Models\Shift;
 use App\Models\Staff;
@@ -67,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
             'cash_movement' => CashMovement::class,
             'telegram_setting' => TelegramSetting::class,
             'dining_table' => DiningTable::class,
+            'qr_code' => QrCode::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
@@ -98,6 +100,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Payment provider webhooks: per IP, generous (providers retry in bursts).
+        // Public QR menu: page views per IP; placing orders is limited in PlaceQrOrder.
+        RateLimiter::for('qr-menu', fn (Request $request): Limit => Limit::perMinute(60)->by('qr-menu:'.$request->ip()));
+
         RateLimiter::for('webhooks', fn (Request $request): Limit => Limit::perMinute(600)->by('webhooks:'.$request->ip()));
 
         // PIN login: per device (PIN lockout per staff member is handled in LoginStaffWithPin).

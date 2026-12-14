@@ -27,6 +27,7 @@ return [
         'user' => ['singular' => 'User', 'plural' => 'Users'],
         'telegram_setting' => ['singular' => 'Telegram summary', 'plural' => 'Telegram summaries'],
         'dining_table' => ['singular' => 'Table', 'plural' => 'Tables'],
+        'qr_code' => ['singular' => 'QR code', 'plural' => 'QR menu codes'],
     ],
     'fields' => [
         'name' => 'Name',
@@ -131,6 +132,8 @@ return [
         'last_summary_for' => 'Last summary',
         'floor' => 'Floor / area',
         'seats' => 'Seats',
+        'table' => 'Table',
+        'label' => 'Label',
     ],
     'devices' => [
         'pair' => 'Pairing code',
@@ -164,6 +167,17 @@ return [
     ],
     'shifts' => [
         'open' => 'Open',
+    ],
+    'qr' => [
+        'table_help' => 'Leave empty for a code at the counter or entrance (takeaway orders).',
+        'label_hint' => 'e.g. Counter, Terrace',
+        'link' => 'Menu link',
+        'show' => 'Show QR',
+        'close' => 'Close',
+        'download' => 'Download',
+        'regenerate' => 'New code',
+        'regenerate_help' => 'The printed QR code stops working. Print the new one.',
+        'regenerated' => 'New code made. Print and replace the old sticker.',
     ],
     'telegram' => [
         'chat_id_hint' => 'Add the bot to your group, then use the group id (e.g. -1001234567890) or a channel @name.',
