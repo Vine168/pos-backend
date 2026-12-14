@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Telegram;
 
+use App\Enums\Module;
 use App\Enums\PaymentMethod;
 use App\Models\Branch;
 use App\Models\Shift;
+use App\Models\StockLevel;
 use App\Services\Money\MoneyFormatter;
 use App\Services\Reports\SalesReport;
 
@@ -73,6 +75,22 @@ final class DailySummaryMessage
         if ((int) $variance !== 0) {
             $lines[] = '';
             $lines[] = $e($t('cash_difference', ['amount' => MoneyFormatter::usd((int) $variance)]));
+        }
+
+        if ($branch->tenant->hasModule(Module::Retail)) {
+            $low = StockLevel::query()->where('branch_id', $branch->id)
+                ->whereNotNull('low_stock_threshold')->whereColumn('qty', '<=', 'low_stock_threshold')
+                ->with(['product', 'variant'])->orderBy('qty')->limit(10)->get();
+
+            if ($low->isNotEmpty()) {
+                $lines[] = '';
+                $lines[] = $e($t('low_stock'));
+
+                foreach ($low as $level) {
+                    $name = trim($level->product->translate('name', $locale).' '.($level->variant?->translate('name', $locale) ?? ''));
+                    $lines[] = $e('• '.$name.': '.$level->qty);
+                }
+            }
         }
 
         return implode("\n", $lines);

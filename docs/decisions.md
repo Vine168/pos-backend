@@ -140,3 +140,14 @@ Other choices:
    views a minute per IP. The customer sees the progress of their orders (this browser session,
    12 hours). ⚠️ *To confirm:* QR orders wait for staff (no direct kitchen send) and there is no
    online payment on the QR page (it would need the real KHQR gateway).
+5. **Retail stock** (retail module): whole units per branch, per product or variant, for products
+   with *track stock*. `stock_movements` is an append-only ledger (sale, receive, adjust, count,
+   return) with the quantity after each move; `stock_levels` is changed only by `StockLedger`,
+   which locks the row. Stock goes down when an order becomes **paid** (cash/card or KHQR
+   confirmation), in the same transaction, once per order; it may go below zero (selling what
+   was not received yet is shown in red, not refused). Office: receive (optional unit cost), count
+   (set to what was counted), adjust (± with a required note), customer return, low-stock
+   threshold per item (badge, filter, and a list in the Telegram summary). POS: `stock` in the
+   bootstrap and `GET /api/v1/stock`. ⚠️ *To confirm:* refunds are amounts, not lines, so they
+   do not put items back automatically: the office records a *customer return*. Selling below
+   zero is allowed.

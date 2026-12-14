@@ -16,6 +16,7 @@ return [
     'OrderSource' => ['pos' => 'POS', 'waiter' => 'អ្នករត់តុ', 'qr' => 'ម៉ឺនុយ QR'],
     'OrderType' => ['dine_in' => 'ញ៉ាំនៅហាង', 'takeaway' => 'ខ្ចប់', 'delivery' => 'ដឹកជញ្ជូន'],
     'KitchenStatus' => ['pending' => 'រង់ចាំ', 'sent' => 'បានផ្ញើ', 'preparing' => 'កំពុងរៀបចំ', 'ready' => 'រួចរាល់', 'served' => 'បានបម្រើ', 'cancelled' => 'បានបោះបង់'],
+    'StockMovementType' => ['sale' => 'លក់', 'receive' => 'ទទួលស្តុក', 'adjust' => 'កែតម្រូវ', 'count' => 'រាប់ស្តុក', 'return' => 'អតិថិជនប្រគល់វិញ'],
     'PaymentMethod' => ['cash' => 'សាច់ប្រាក់', 'khqr' => 'KHQR', 'card' => 'កាត', 'other' => 'ផ្សេងៗ'],
     'PaymentStatus' => ['pending' => 'កំពុងរង់ចាំ', 'confirmed' => 'បានបង់', 'failed' => 'បរាជ័យ', 'expired' => 'ផុតកំណត់'],
     'DiscountType' => ['percent' => 'ភាគរយ', 'amount' => 'ចំនួនទឹកប្រាក់'],

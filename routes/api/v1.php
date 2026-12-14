@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\StaffAuthController;
+use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\TableController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,7 @@ Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
     Route::get('tables', [TableController::class, 'index'])->name('tables.index');
     Route::get('kitchen/tickets', [KitchenController::class, 'index'])->name('kitchen.tickets');
     Route::post('kitchen/items/status', [KitchenController::class, 'updateStatus'])->name('kitchen.items.status');
+    Route::get('stock', [StockController::class, 'index'])->name('stock.index');
 
     Route::post('staff/pin-login', [StaffAuthController::class, 'pinLogin'])
         ->middleware('throttle:pin')

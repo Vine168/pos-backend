@@ -51,6 +51,11 @@ Customers order at `/m/{code}` (QR menu module). Their orders arrive as `order.c
 `GET /api/v1/orders?source=qr`; to accept one, save it like any order (same `id`, `version`, its lines)
 with `send_to_kitchen: true`, or void it.
 
+## Stock (retail module)
+
+`GET /api/v1/stock` (and `stock` in the bootstrap) → `[{product_id, variant_id, qty, low_stock_threshold, low}]` for
+the branch. Stock goes down by itself when an order is paid; receiving and counts are done in the office.
+
 ## Real-time
 
 Connect to Reverb (Pusher protocol) and subscribe to `private-tenant.{tenant_id}.branch.{branch_id}`,

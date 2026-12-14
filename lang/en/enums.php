@@ -15,6 +15,7 @@ return [
     'OrderSource' => ['pos' => 'POS', 'waiter' => 'Waiter', 'qr' => 'QR menu'],
     'OrderType' => ['dine_in' => 'Dine in', 'takeaway' => 'Takeaway', 'delivery' => 'Delivery'],
     'KitchenStatus' => ['pending' => 'Pending', 'sent' => 'Sent', 'preparing' => 'Preparing', 'ready' => 'Ready', 'served' => 'Served', 'cancelled' => 'Cancelled'],
+    'StockMovementType' => ['sale' => 'Sale', 'receive' => 'Received', 'adjust' => 'Adjustment', 'count' => 'Stock count', 'return' => 'Customer return'],
     'PaymentMethod' => ['cash' => 'Cash', 'khqr' => 'KHQR', 'card' => 'Card', 'other' => 'Other'],
     'PaymentStatus' => ['pending' => 'Pending', 'confirmed' => 'Paid', 'failed' => 'Failed', 'expired' => 'Expired'],
     'DiscountType' => ['percent' => 'Percent', 'amount' => 'Amount'],

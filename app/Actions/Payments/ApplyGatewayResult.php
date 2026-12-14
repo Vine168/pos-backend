@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Payments;
 
+use App\Actions\Stock\DeductStockForOrder;
 use App\Enums\Currency;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -29,7 +30,10 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ApplyGatewayResult
 {
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(
+        private AuditLogger $audit,
+        private DeductStockForOrder $stock,
+    ) {}
 
     /** @param  string  $source  where the result came from: webhook | status_check | expiry */
     public function handle(string $paymentId, GatewayResult $result, string $source): Payment
@@ -96,6 +100,10 @@ final readonly class ApplyGatewayResult
         }
 
         $order->save();
+
+        if (! $wasClosed && $order->status === OrderStatus::Paid) {
+            $this->stock->handle($order);
+        }
 
         if ($wasLate || $wasClosed) {
             // Money arrived for a QR that had expired, or for an order already paid or voided: a person must sort it out.

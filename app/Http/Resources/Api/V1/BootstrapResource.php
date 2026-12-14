@@ -35,6 +35,8 @@ class BootstrapResource extends JsonResource
             'products' => ProductResource::collection($data->products),
             'modifier_groups' => ModifierGroupResource::collection($data->modifierGroups),
             'tables' => DiningTableResource::collection($data->tables),
+            /** Retail module: units in stock at this branch (may be negative). */
+            'stock' => StockLevelResource::collection($data->stock),
             'staff' => StaffResource::collection($data->staff),
             'deleted' => (object) $data->deleted,
         ];

@@ -11,6 +11,7 @@ return [
     'voided' => 'Voided orders: :count',
     'payments' => 'Payments:',
     'top_items' => 'Best sellers:',
+    'low_stock' => 'Low stock:',
     'cash_difference' => 'Cash difference at shift close: :amount',
     'test_message' => 'Test message from :shop. Daily summaries for :branch will arrive here.',
 ];

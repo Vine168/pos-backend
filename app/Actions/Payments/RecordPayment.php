@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Payments;
 
+use App\Actions\Stock\DeductStockForOrder;
 use App\Data\Pos\PaymentInput;
 use App\Data\Pos\SavedPayment;
 use App\Enums\ErrorCode;
@@ -35,6 +36,8 @@ use InvalidArgumentException;
  */
 final readonly class RecordPayment
 {
+    public function __construct(private DeductStockForOrder $stock) {}
+
     public function handle(PosContext $context, Order $order, PaymentInput $input): SavedPayment
     {
         try {
@@ -133,6 +136,10 @@ final readonly class RecordPayment
             }
 
             $order->save();
+
+            if ($order->status === OrderStatus::Paid) {
+                $this->stock->handle($order);
+            }
             $payment->setRelation('order', $order);
 
             event(PaymentConfirmed::for($payment, $order));

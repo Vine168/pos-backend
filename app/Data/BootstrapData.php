@@ -12,6 +12,7 @@ use App\Models\ExchangeRate;
 use App\Models\ModifierGroup;
 use App\Models\Product;
 use App\Models\Staff;
+use App\Models\StockLevel;
 use App\Models\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -29,6 +30,7 @@ final readonly class BootstrapData
      * @param  Collection<int, ModifierGroup>  $modifierGroups
      * @param  Collection<int, Staff>  $staff
      * @param  Collection<int, DiningTable>  $tables
+     * @param  Collection<int, StockLevel>  $stock
      * @param  array<string, list<int>>  $deleted
      */
     public function __construct(
@@ -44,5 +46,6 @@ final readonly class BootstrapData
         public Collection $staff,
         public array $deleted,
         public Collection $tables = new Collection,
+        public Collection $stock = new Collection,
     ) {}
 }

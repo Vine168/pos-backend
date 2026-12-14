@@ -13,6 +13,7 @@ use App\Models\ExchangeRate;
 use App\Models\ModifierGroup;
 use App\Models\Product;
 use App\Models\Staff;
+use App\Models\StockLevel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -62,6 +63,11 @@ final readonly class BuildBootstrap
             ],
             tables: $device->tenant->hasModule(Module::Restaurant)
                 ? $this->changed(DiningTable::query()->where('branch_id', $branch->id), $since)->orderBy('sort')->orderBy('name')->get()
+                : new Collection,
+            stock: $device->tenant->hasModule(Module::Retail)
+                ? StockLevel::query()->where('branch_id', $branch->id)
+                    ->when($since !== null, fn (Builder $q) => $q->where('updated_at', '>', $since))
+                    ->orderBy('product_id')->orderByRaw('variant_id asc nulls first')->get()
                 : new Collection,
         );
     }

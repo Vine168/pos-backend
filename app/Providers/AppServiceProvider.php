@@ -22,6 +22,8 @@ use App\Models\QrCode;
 use App\Models\Refund;
 use App\Models\Shift;
 use App\Models\Staff;
+use App\Models\StockLevel;
+use App\Models\StockMovement;
 use App\Models\TelegramSetting;
 use App\Models\Tenant;
 use App\Models\User;
@@ -69,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
             'telegram_setting' => TelegramSetting::class,
             'dining_table' => DiningTable::class,
             'qr_code' => QrCode::class,
+            'stock_level' => StockLevel::class,
+            'stock_movement' => StockMovement::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
