@@ -39,7 +39,7 @@ class ExchangeRateResource extends Resource
 
     protected static function navigationGroupKey(): string
     {
-        return 'shop';
+        return 'settings';
     }
 
     public static function canEdit(Model $record): bool

@@ -1,0 +1,179 @@
+/*
+ * Back office / admin shell to match the boards (BO-Dashboard, BO-Products …):
+ * Filament's layout re-dressed with the design tokens. Filament's own CSS sits
+ * in cascade layers, so these unlayered rules win without !important.
+ * Only variables from tokens.css; component classes come from ui.css.
+ */
+
+/* ---------- Base ---------- */
+body.fi-body {
+  background: var(--color-bg-app);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+body.fi-body :lang(km) { font-family: var(--font-khmer); }
+.fi-body .num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Sidebar ---------- */
+.fi-body .fi-sidebar {
+  background: var(--color-bg-surface);
+  border-inline-end: 1px solid var(--color-line-default);
+  box-shadow: none;
+  padding: 20px 14px 8px;
+  gap: 16px;
+}
+.fi-body .fi-sidebar-header-ctn, .fi-body .fi-sidebar-header {
+  background: transparent; box-shadow: none; border: 0; height: auto; padding: 0; min-height: 0;
+}
+.fi-body .fi-sidebar-header { padding: 0 6px; }
+.fi-body .fi-sidebar-nav { padding: 0; gap: 16px; display: flex; flex-direction: column; }
+.fi-body .fi-sidebar-nav-groups { gap: 2px; margin: 0; }
+.fi-body .fi-sidebar-group-items { gap: 2px; }
+.fi-body .fi-sidebar-item-btn {
+  height: 40px; padding: 0 12px; gap: 10px; border-radius: 8px;
+  color: var(--color-ink-700); font-size: 14px; font-weight: 500;
+}
+.fi-body .fi-sidebar-item-btn:hover { background: var(--color-neutral-soft); }
+.fi-body .fi-sidebar-item-icon { width: 18px; height: 18px; color: currentColor; }
+.fi-body .fi-sidebar-item-label { color: inherit; font-weight: inherit; }
+.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+  background: var(--color-brand-50); color: var(--color-brand-700); font-weight: 600;
+}
+.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-label { color: var(--color-brand-700); }
+
+.pos-brand { display: flex; align-items: center; gap: 10px; }
+.pos-brand-mark {
+  width: 32px; height: 32px; border-radius: 8px; flex: none;
+  background: var(--color-brand-600); color: var(--color-bg-surface);
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+.pos-brand-name { font-weight: 600; font-size: 16px; color: var(--color-ink-900); }
+
+.pos-switcher .fi-dropdown, .pos-switcher .fi-dropdown-trigger { display: block; width: 100%; }
+.pos .pos-switcher-btn { width: 100%; height: 44px; justify-content: space-between; padding: 0 12px; text-align: start; }
+.pos-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+.pos-sidebar-footer {
+  margin-top: auto; display: flex; align-items: center; gap: 10px;
+  padding: 10px 6px 8px; border-top: 1px solid var(--color-neutral-soft);
+}
+.pos-avatar {
+  width: 32px; height: 32px; border-radius: 16px; flex: none;
+  background: var(--color-brand-100); color: var(--color-brand-700);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+}
+.pos-langs { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-ink-500); }
+.pos-langs button {
+  background: none; border: 0; padding: 4px 2px; min-height: 24px; cursor: pointer;
+  font: inherit; color: var(--color-ink-500);
+}
+.pos-langs button[aria-pressed="true"] { color: var(--color-brand-700); font-weight: 600; }
+.pos-icon-btn {
+  width: 32px; height: 32px; border-radius: 8px; border: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: var(--color-ink-500);
+}
+.pos-icon-btn:hover { background: var(--color-neutral-soft); color: var(--color-ink-900); }
+
+/* ---------- Page header: white bar across the top (BO-*) ---------- */
+.fi-body .fi-main { padding: 0; max-width: none; }
+.fi-body .fi-page { padding: 0; }
+.fi-body .fi-page-header-main-ctn { gap: 0; padding: 0; row-gap: 0; }
+.fi-body .fi-header {
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-line-default);
+  padding: 20px 32px; margin: 0; gap: 12px;
+  align-items: center;
+}
+.fi-body .fi-header-heading { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: 0; color: var(--color-ink-900); }
+.fi-body .fi-header-subheading { font-size: 14px; color: var(--color-ink-500); margin-top: 2px; }
+.fi-body .fi-page-main { padding: 24px 32px 40px; gap: 20px; max-width: 1304px; width: 100%; }
+.fi-body .fi-page-content { gap: 20px; }
+.fi-body .fi-page-sub-navigation-dropdown { padding: 12px 16px 0; }
+
+/* Section tabs: underline style with counts (BO-Products "Items 48 · Categories 6 …"). */
+.fi-body .fi-page-sub-navigation-tabs.fi-tabs {
+  background: transparent; box-shadow: none; border: 0; border-radius: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  padding: 0; margin: 0; gap: 20px; justify-content: flex-start; width: 100%;
+  overflow-x: auto;
+}
+.fi-body .fi-page-sub-navigation-tabs .fi-tabs-item {
+  background: transparent; border-radius: 0; padding: 0 0 10px; height: auto; min-height: 40px;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  color: var(--color-ink-500); font-size: 14px; font-weight: 500; gap: 6px;
+  white-space: nowrap;
+}
+.fi-body .fi-page-sub-navigation-tabs .fi-tabs-item:hover { color: var(--color-ink-900); background: transparent; }
+.fi-body .fi-page-sub-navigation-tabs .fi-tabs-item.fi-active {
+  color: var(--color-ink-900); font-weight: 600; border-bottom-color: var(--color-brand-600);
+}
+.fi-body .fi-page-sub-navigation-tabs .fi-tabs-item > .fi-icon { display: none; }
+.fi-body .fi-page-sub-navigation-tabs .fi-tabs-item .fi-tabs-item-label { color: inherit; }
+.fi-body .fi-page-sub-navigation-tabs .fi-tabs-item .fi-badge {
+  background: none; box-shadow: none; padding: 0; min-width: 0;
+  color: var(--color-ink-500); font-size: 14px; font-weight: 500;
+}
+
+/* Cards, tables and buttons from Filament in the board's look. */
+.fi-body .fi-section, .fi-body .fi-ta-ctn {
+  border-radius: 12px; box-shadow: none; border: 1px solid var(--color-line-default);
+  --tw-ring-shadow: 0 0 #0000;
+}
+.fi-body .fi-ta-header-cell { font-size: 13px; font-weight: 600; color: var(--color-ink-500); background: var(--color-bg-surface2); }
+.fi-body .fi-btn { border-radius: 10px; font-weight: 600; }
+/* Filament picks a light shade for this brand hue; the boards use brand-600 with white text. */
+.fi-body .fi-btn.fi-color-primary:not(.fi-outlined) { background: var(--color-brand-600); color: var(--color-bg-surface); }
+.fi-body .fi-btn.fi-color-primary:not(.fi-outlined):hover { background: var(--color-brand-hover); color: var(--color-bg-surface); }
+.fi-body .fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon { color: inherit; }
+
+/* ---------- Custom pages (.pos-page): same header bar and body ---------- */
+.pos.pos-page { min-height: 100vh; display: flex; flex-direction: column; }
+.pos .pos-page-header {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 20px 32px; background: var(--color-bg-surface); border-bottom: 1px solid var(--color-line-default);
+}
+.pos .pos-page-header h1 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
+.pos .pos-page-body {
+  padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px;
+  max-width: 1304px; width: 100%; transition: opacity .15s;
+}
+.pos .pos-busy { opacity: .55; }
+.pos .pos-ic14 { width: 14px; height: 14px; flex: none; }
+.pos .pos-ic16 { width: 16px; height: 16px; flex: none; }
+.pos .pos-ic18 { width: 18px; height: 18px; flex: none; }
+.pos .pos-date { position: relative; overflow: hidden; }
+.pos .pos-date input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.pos .pos-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.pos .pos-card-title { font-weight: 600; font-size: 16px; }
+.pos .pos-up { color: var(--color-success-text); }
+.pos .pos-down { color: var(--color-danger-text); }
+.pos .pos-key { width: 10px; height: 10px; border-radius: 2px; flex: none; display: inline-block; }
+
+/* Dashboard (BO-Dashboard) */
+.pos .pos-alerts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.pos .pos-alert { padding: 14px 16px; display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--color-ink-900); }
+.pos .pos-alert:hover { color: var(--color-ink-900); border-color: var(--color-line-strong); }
+.pos .pos-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+.pos .pos-kpi { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.pos .pos-kpi-label { color: var(--color-ink-500); font-size: 13px; font-weight: 600; }
+.pos .pos-kpi-value { font-size: 28px; font-weight: 700; line-height: 1.15; }
+.pos .pos-delta { font-size: 13px; font-weight: 600; display: flex; gap: 4px; align-items: center; }
+.pos .pos-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.pos .pos-chart-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pos .pos-bars { display: flex; gap: 4px; align-items: flex-end; }
+.pos .pos-bar-slot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.pos .pos-bar-pair { height: 200px; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.pos .pos-bar { width: 38%; min-height: 1px; background: var(--color-brand-600); border-radius: 3px 3px 0 0; }
+.pos .pos-bar-before { background: var(--color-line-strong); }
+.pos .pos-share { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; }
+.pos .pos-telegram {
+  background: var(--color-bg-surface2); border: 1px solid var(--color-line-default); border-radius: 8px;
+  padding: 12px 14px; font-size: 13px; line-height: 1.6; white-space: pre-line; color: var(--color-ink-700);
+}
+
+@media (max-width: 640px) {
+  .fi-body .fi-header, .pos .pos-page-header { padding: 16px; }
+  .fi-body .fi-page-main, .pos .pos-page-body { padding: 16px 16px 32px; }
+}

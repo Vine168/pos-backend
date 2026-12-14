@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 return [
     'nav' => [
-        'sales' => 'Sales',
-        'menu' => 'Menu',
+        'home' => 'Home',
+        'sales' => 'Sales & reports',
+        'menu' => 'Products & menu',
+        'stock' => 'Inventory',
+        'staff' => 'Staff & roles',
+        'branches' => 'Branches & devices',
+        'settings' => 'Settings',
         'shop' => 'Shop',
-        'stock' => 'Stock',
         'reports' => 'Reports',
         'platform' => 'Platform',
+    ],
+    'shell' => [
+        'branch' => 'Branch',
+        'all_branches' => 'All branches (:count)',
     ],
     'resources' => [
         'category' => ['singular' => 'Category', 'plural' => 'Categories'],

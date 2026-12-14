@@ -34,7 +34,12 @@ class StaffResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static ?int $navigationSort = 41;
+    protected static ?int $navigationSort = 40;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('office.nav.staff');
+    }
 
     protected static function labelKey(): string
     {
@@ -43,7 +48,7 @@ class StaffResource extends Resource
 
     protected static function navigationGroupKey(): string
     {
-        return 'shop';
+        return 'staff';
     }
 
     public static function form(Schema $schema): Schema

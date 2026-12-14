@@ -4,8 +4,16 @@ declare(strict_types=1);
 
 namespace App\Filament\Support;
 
+use App\Filament\Office\Clusters\BranchesCluster;
+use App\Filament\Office\Clusters\MenuCluster;
+use App\Filament\Office\Clusters\SalesCluster;
+use App\Filament\Office\Clusters\SettingsCluster;
+use App\Filament\Office\Clusters\StockCluster;
+
 /**
- * Resource labels and navigation group from lang/{locale}/office.php.
+ * Resource labels from lang/{locale}/office.php, and the back office section
+ * (cluster) the resource sits in. A key with no section ("staff") puts the
+ * resource in the sidebar by itself.
  */
 trait TranslatedLabels
 {
@@ -23,8 +31,15 @@ trait TranslatedLabels
         return __('office.resources.'.static::labelKey().'.plural');
     }
 
-    public static function getNavigationGroup(): ?string
+    public static function getCluster(): ?string
     {
-        return __('office.nav.'.static::navigationGroupKey());
+        return match (static::navigationGroupKey()) {
+            'sales' => SalesCluster::class,
+            'menu' => MenuCluster::class,
+            'stock' => StockCluster::class,
+            'branches' => BranchesCluster::class,
+            'settings' => SettingsCluster::class,
+            default => null,
+        };
     }
 }

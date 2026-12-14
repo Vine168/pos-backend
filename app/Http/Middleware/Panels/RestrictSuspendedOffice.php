@@ -7,6 +7,7 @@ namespace App\Http\Middleware\Panels;
 use App\Filament\Office\Pages\Subscription;
 use App\Models\User;
 use Closure;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RestrictSuspendedOffice
 {
-    private const array ALLOWED = ['filament.office.pages.subscription', 'filament.office.auth.logout'];
+    private const string LOGOUT = 'filament.office.auth.logout';
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -27,7 +28,7 @@ final class RestrictSuspendedOffice
             return $next($request);
         }
 
-        if (in_array($request->route()?->getName(), self::ALLOWED, true)) {
+        if (in_array($request->route()?->getName(), [Subscription::getRouteName(Filament::getPanel('office')), self::LOGOUT], true)) {
             return $next($request);
         }
 

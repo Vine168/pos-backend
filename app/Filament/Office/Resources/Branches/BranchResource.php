@@ -40,7 +40,7 @@ class BranchResource extends Resource
 
     protected static function navigationGroupKey(): string
     {
-        return 'shop';
+        return 'branches';
     }
 
     public static function form(Schema $schema): Schema

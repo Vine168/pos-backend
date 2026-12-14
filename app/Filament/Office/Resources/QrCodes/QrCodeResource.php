@@ -52,7 +52,7 @@ class QrCodeResource extends Resource
 
     protected static function navigationGroupKey(): string
     {
-        return 'shop';
+        return 'settings';
     }
 
     protected static function requiredModule(): Module

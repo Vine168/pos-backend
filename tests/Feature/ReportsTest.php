@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Filament\Office\Pages\Dashboard;
 use App\Filament\Office\Pages\Reports;
-use App\Filament\Office\Widgets\TodayStats;
-use App\Filament\Office\Widgets\WeekSalesChart;
+use App\Filament\Support\OfficeBranch;
+use App\Models\Device;
+use App\Models\StockLevel;
 use App\Models\User;
+use App\Services\Reports\DashboardSummary;
 use App\Services\Reports\SalesReport;
 use App\Services\Reports\SalesReportCsv;
 use Filament\Facades\Filament;
@@ -103,7 +106,7 @@ it('exports CSV with dollars as decimals', function () {
         ->toContain('Croissant,1,2.00');
 });
 
-it('shows the reports page and dashboard widgets to the office', function () {
+it('shows the reports page and the dashboard to the office', function () {
     $owner = User::factory()->forTenant($this->world->tenant)->create();
     Filament::setCurrentPanel(Filament::getPanel('office'));
     $this->actingAs($owner);
@@ -119,9 +122,88 @@ it('shows the reports page and dashboard widgets to the office', function () {
         ->callAction('export_payments')
         ->assertFileDownloaded('sales-payments-2000-01-01-to-2000-01-02.csv');
 
-    Livewire::test(TodayStats::class)->assertOk()->assertSee('$11.50');
-    Livewire::test(WeekSalesChart::class)->assertOk();
+    Livewire::test(Dashboard::class)
+        ->assertOk()
+        ->assertSee('$11.50')
+        ->assertSee('Iced latte')
+        ->call('setPeriod', '7d')
+        ->assertSet('period', '7d')
+        ->call('setPeriod', 'bogus')
+        ->assertSet('period', 'today')
+        ->set('date', '2999-01-01')
+        ->assertSet('date', $this->today)
+        ->call('export')
+        ->assertFileDownloaded("sales-daily-{$this->today}-to-{$this->today}.csv");
 
-    $this->get('/office/reports')->assertOk();
-    $this->get('/office')->assertOk();
+    $this->get('/office/sales/reports')->assertOk();
+    $this->get('/office')->assertOk()->assertSee('$11.50');
+});
+
+it('sums the dashboard against the same weekday last week', function () {
+    $summary = asTenant($this->world->tenant, fn () => new DashboardSummary($this->world->tenant, 'today', $this->today));
+
+    expect($summary->compareFrom)->toBe(now()->setTimezone('Asia/Phnom_Penh')->subWeek()->toDateString())
+        ->and($summary->isSingleDay())->toBeTrue();
+
+    expect(asTenant($this->world->tenant, fn () => $summary->kpis()))->toMatchArray([
+        'net' => 1150,
+        'net_before' => 0,
+        'orders' => 3,
+        'refunds' => 100,
+        'refunds_count' => 1,
+        'voids' => 1,
+    ]);
+
+    // $7.00 + $3.50 cash paid in dollars, $2.00 card.
+    expect(asTenant($this->world->tenant, fn () => $summary->payments()))->toBe([
+        ['key' => 'khqr', 'amount' => 0, 'share' => 0],
+        ['key' => 'cash_usd', 'amount' => 1050, 'share' => 84],
+        ['key' => 'cash_khr', 'amount' => 0, 'share' => 0],
+        ['key' => 'card', 'amount' => 200, 'share' => 16],
+    ]);
+
+    $items = asTenant($this->world->tenant, fn () => $summary->topItems());
+    expect($items[0])->toMatchArray(['name_en' => 'Iced latte', 'qty' => 3, 'sales' => 1050, 'change' => null]);
+
+    $sources = collect(asTenant($this->world->tenant, fn () => $summary->bySource()))->keyBy('key');
+    expect($sources['pos'])->toMatchArray(['orders' => 3, 'amount' => 1150, 'share' => 100])
+        ->and($sources['qr'])->toMatchArray(['orders' => 0, 'amount' => 0]);
+
+    // Sales land in the 12:00 bar (shop time).
+    $noon = collect(asTenant($this->world->tenant, fn () => $summary->trend()))->firstWhere('label', '12');
+    expect($noon['now'])->toBe(1150);
+
+    $branches = asTenant($this->world->tenant, fn () => $summary->branches());
+    expect($branches)->toHaveCount(1)
+        ->and($branches[0])->toMatchArray(['sales' => 1150, 'orders' => 3]);
+});
+
+it('raises low stock and offline devices on the dashboard', function () {
+    asTenant($this->world->tenant, function () {
+        StockLevel::query()->forceCreate([
+            'branch_id' => $this->world->branch->id,
+            'product_id' => $this->menu->croissant->id,
+            'qty' => 2,
+            'low_stock_threshold' => 5,
+        ]);
+        Device::query()->whereKey($this->world->device->id)->update(['last_seen_at' => now()->subHours(2)]);
+    });
+
+    $alerts = asTenant($this->world->tenant, fn () => (new DashboardSummary($this->world->tenant, 'today', $this->today))->alerts());
+
+    expect($alerts['low_stock'])->toMatchArray(['name' => 'Croissant', 'qty' => 2, 'more' => 0])
+        ->and($alerts['offline']['device'])->toBe($this->world->device->name)
+        ->and($alerts['variance'])->toBeNull();
+});
+
+it('keeps the sidebar branch to the shop', function () {
+    $other = world();
+
+    asTenant($this->world->tenant, function () use ($other) {
+        OfficeBranch::set($other->branch->id);
+        expect(OfficeBranch::id())->toBeNull();
+
+        OfficeBranch::set($this->world->branch->id);
+        expect(OfficeBranch::id())->toBe($this->world->branch->id);
+    });
 });

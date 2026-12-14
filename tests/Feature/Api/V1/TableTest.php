@@ -83,7 +83,7 @@ it('lets the office manage tables only with the module, and only its own', funct
 
     $this->world->tenant->update(['modules' => [Module::Core->value]]);
     $this->actingAs($owner->fresh());
-    $this->get('/office/dining-tables')->assertForbidden();
+    $this->get('/office/branches/dining-tables')->assertForbidden();
 });
 
 it('names the table on kitchen tickets', function () {

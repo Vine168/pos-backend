@@ -43,7 +43,7 @@ class DiningTableResource extends Resource
 
     protected static function navigationGroupKey(): string
     {
-        return 'shop';
+        return 'branches';
     }
 
     protected static function requiredModule(): Module

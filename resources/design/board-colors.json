@@ -7,6 +7,7 @@
   "warning": { "deep": "#7C2D12" },
   "danger": { "strong": "#B91C1C", "line": "#F1B5B5", "hover": "#AD2121", "pressed": "#991B1B" },
   "receipt": { "rule": "#94A3B8", "paper": "#E2E8F0" },
+  "chart": { "teal": "#0EA5A4", "amber": "#F59E0B" },
   "kds": {
     "screen": "#05070A",
     "raised": "#1E2631",

@@ -191,15 +191,15 @@ it('shows the owner their plan and invoices, and only the subscription page whil
     $owner = User::factory()->forTenant($this->tenant)->create(['locale' => 'en']);
     $manager = User::factory()->forTenant($this->tenant)->manager()->create();
 
-    $this->actingAs($owner)->get('/office/subscription')
+    $this->actingAs($owner)->get('/office/settings/subscription')
         ->assertOk()->assertSee('Starter')->assertSee($mine->number)->assertDontSee($theirs->number)->assertSee('ABA 000 111 222');
 
     billOn('2027-01-25');
     expect($this->tenant->fresh()->isSuspendedForBilling())->toBeTrue();
 
-    $this->actingAs($owner->fresh())->get('/office')->assertRedirect('/office/subscription');
-    $this->actingAs($owner->fresh())->get('/office/products')->assertRedirect('/office/subscription');
-    $this->actingAs($owner->fresh())->get('/office/subscription')->assertOk()->assertSee('suspended');
+    $this->actingAs($owner->fresh())->get('/office')->assertRedirect('/office/settings/subscription');
+    $this->actingAs($owner->fresh())->get('/office/menu/products')->assertRedirect('/office/settings/subscription');
+    $this->actingAs($owner->fresh())->get('/office/settings/subscription')->assertOk()->assertSee('suspended');
     $this->actingAs($manager->fresh())->get('/office')->assertForbidden();
 });
 

@@ -5,12 +5,20 @@ declare(strict_types=1);
 // TODO(i18n): native Khmer review
 return [
     'nav' => [
+        'home' => 'ទំព័រដើម',
+        'sales' => 'ការលក់ និងរបាយការណ៍',
+        'menu' => 'ទំនិញ និងម៉ឺនុយ',
         'stock' => 'ស្តុក',
-        'sales' => 'ការលក់',
-        'menu' => 'ម៉ឺនុយ',
+        'staff' => 'បុគ្គលិក និងតួនាទី',
+        'branches' => 'សាខា និងឧបករណ៍',
+        'settings' => 'ការកំណត់',
         'shop' => 'ហាង',
         'reports' => 'របាយការណ៍',
         'platform' => 'ប្រព័ន្ធ',
+    ],
+    'shell' => [
+        'branch' => 'សាខា',
+        'all_branches' => 'សាខាទាំងអស់ (:count)',
     ],
     'resources' => [
         'category' => ['singular' => 'ប្រភេទ', 'plural' => 'ប្រភេទ'],

@@ -45,7 +45,13 @@ class ProductResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static ?int $navigationSort = 21;
+    protected static ?int $navigationSort = 1;
+
+    /** The count shows on the section tab (BO-Products). */
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::query()->count();
+    }
 
     protected static function labelKey(): string
     {

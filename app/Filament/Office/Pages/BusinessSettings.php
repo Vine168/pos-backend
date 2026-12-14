@@ -8,6 +8,7 @@ use App\Enums\BusinessType;
 use App\Enums\Currency;
 use App\Enums\Module;
 use App\Enums\RoundingMode;
+use App\Filament\Office\Clusters\SettingsCluster;
 use App\Filament\Support\Fields;
 use App\Models\Tenant;
 use App\Models\User;
@@ -37,17 +38,14 @@ class BusinessSettings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?int $navigationSort = 49;
+    protected static ?int $navigationSort = 10;
 
-    protected static ?string $slug = 'settings';
+    protected static ?string $slug = 'business';
+
+    protected static ?string $cluster = SettingsCluster::class;
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];
-
-    public static function getNavigationGroup(): ?string
-    {
-        return __('office.nav.shop');
-    }
 
     public static function getNavigationLabel(): string
     {

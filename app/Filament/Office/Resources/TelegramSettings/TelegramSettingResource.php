@@ -48,7 +48,7 @@ class TelegramSettingResource extends Resource
 
     protected static function navigationGroupKey(): string
     {
-        return 'shop';
+        return 'settings';
     }
 
     public static function canAccess(): bool

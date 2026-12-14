@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Office\Pages;
 
+use App\Filament\Office\Clusters\SalesCluster;
 use App\Models\Branch;
 use App\Models\User;
 use App\Services\Reports\SalesReport;
@@ -30,17 +31,14 @@ class Reports extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $cluster = SalesCluster::class;
 
     protected string $view = 'filament.office.pages.reports';
 
     /** @var array{from?: string|null, to?: string|null, branch_id?: int|string|null} */
     public array $filters = [];
-
-    public static function getNavigationGroup(): ?string
-    {
-        return __('office.nav.reports');
-    }
 
     public static function getNavigationLabel(): string
     {

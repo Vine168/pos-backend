@@ -45,7 +45,7 @@ it('lists the shop orders only and shows one', function () {
         ->assertSee('Iced latte')
         ->assertSee('$3.50');
 
-    $this->get('/office/orders/'.$theirs->getRouteKey())->assertNotFound();
+    $this->get('/office/sales/orders/'.$theirs->getRouteKey())->assertNotFound();
 });
 
 it('lists the shop shifts with their cash', function () {
@@ -58,5 +58,5 @@ it('lists the shop shifts with their cash', function () {
 });
 
 it('has no create or edit for orders', function () {
-    $this->get('/office/orders/create')->assertNotFound();
+    $this->get('/office/sales/orders/create')->assertNotFound();
 });

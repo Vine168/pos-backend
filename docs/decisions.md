@@ -222,3 +222,12 @@ Built from the ONB-* boards of `pos-design-handoff`.
    the branch, the device type (now also `waiter`) and a name. Pairing codes still work.
 9. **The design is light only**: dark mode is off in /office and /admin.
 
+
+## Back office shell and dashboard (2026-12-14)
+
+- The office sidebar follows BO-Dashboard: Home, Sales & reports, Products & menu, Inventory, Staff & roles, Branches & devices, Settings. Each section except Home and Staff is a Filament cluster; its pages show as tabs (Settings: a side list). URLs moved with it, e.g. `/office/menu/products`, `/office/settings/business`.
+- The branch picked in the sidebar is kept in the session (`office.branch_id`) and only ever read inside tenancy, so an id from another shop counts as "all branches".
+- Dashboard "today" compares with the same weekday last week; 7 and 30 days compare with the period before. A device unheard from for 10 minutes counts as offline.
+- Cash paid in riel is valued at each sale's own rate when the payment split is shown.
+- Gross margin shows "—" until items have recipe costs (the board's figure is based on recipes, which are not built yet). ⚠️ Comes with BO-Product-Edit recipes.
+- The boards' chart teal and amber were not in tokens.json; they are now `chart.teal` / `chart.amber` in board-colors.json (both repos).

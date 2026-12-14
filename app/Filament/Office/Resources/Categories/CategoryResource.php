@@ -32,7 +32,13 @@ class CategoryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 2;
+
+    /** The count shows on the section tab (BO-Products). */
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::query()->count();
+    }
 
     protected static function labelKey(): string
     {

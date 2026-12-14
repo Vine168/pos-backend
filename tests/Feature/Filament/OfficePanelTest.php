@@ -63,8 +63,8 @@ describe('access', function () {
 
     it('only owners see business settings', function () {
         $manager = User::factory()->manager()->forTenant($this->a->tenant)->create();
-        $this->actingAs($manager)->get('/office/settings')->assertForbidden();
-        $this->actingAs($this->owner)->get('/office/settings')->assertOk();
+        $this->actingAs($manager)->get('/office/settings/business')->assertForbidden();
+        $this->actingAs($this->owner)->get('/office/settings/business')->assertOk();
     });
 });
 
@@ -78,15 +78,15 @@ describe('tenant isolation', function () {
     });
 
     it('returns 404 for another tenant record URL', function () {
-        $this->actingAs($this->owner)->get("/office/products/{$this->bProduct->id}/edit")->assertNotFound();
-        $this->actingAs($this->owner)->get("/office/products/{$this->aProduct->id}/edit")->assertOk();
+        $this->actingAs($this->owner)->get("/office/menu/products/{$this->bProduct->id}/edit")->assertNotFound();
+        $this->actingAs($this->owner)->get("/office/menu/products/{$this->aProduct->id}/edit")->assertOk();
     });
 
     it('renders every office page without leaking the other tenant', function (string $url) {
         $response = $this->actingAs($this->owner)->get($url)->assertOk();
 
         expect($response->getContent())->not->toContain('B secret')->not->toContain('Shop B');
-    })->with(['/office', '/office/products', '/office/categories', '/office/modifier-groups', '/office/branches', '/office/staff', '/office/devices', '/office/exchange-rates', '/office/settings']);
+    })->with(['/office', '/office/menu/products', '/office/menu/categories', '/office/menu/modifier-groups', '/office/branches/branches', '/office/staff', '/office/branches/devices', '/office/settings/exchange-rates', '/office/settings/business']);
 });
 
 describe('catalog', function () {

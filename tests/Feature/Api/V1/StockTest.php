@@ -168,8 +168,8 @@ it('lets the office receive, count and adjust stock', function () {
 
     $this->world->tenant->update(['modules' => [Module::Core->value]]);
     $this->actingAs($owner->fresh());
-    $this->get('/office/stock-levels')->assertForbidden();
-    $this->get('/office/stock-movements')->assertForbidden();
+    $this->get('/office/stock/stock-levels')->assertForbidden();
+    $this->get('/office/stock/stock-movements')->assertForbidden();
 });
 
 it('lists low stock in the Telegram daily summary', function () {

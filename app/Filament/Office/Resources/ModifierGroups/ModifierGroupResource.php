@@ -31,7 +31,13 @@ class ModifierGroupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?int $navigationSort = 22;
+    protected static ?int $navigationSort = 3;
+
+    /** The count shows on the section tab (BO-Products). */
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) static::getModel()::query()->count();
+    }
 
     protected static function labelKey(): string
     {

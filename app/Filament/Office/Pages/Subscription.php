@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Office\Pages;
 
+use App\Filament\Office\Clusters\SettingsCluster;
 use App\Models\Subscription as SubscriptionModel;
 use App\Models\SubscriptionInvoice;
 use App\Models\User;
@@ -21,16 +22,13 @@ class Subscription extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
 
-    protected static ?int $navigationSort = 90;
+    protected static ?int $navigationSort = 100;
 
     protected static ?string $slug = 'subscription';
 
-    protected string $view = 'filament.office.pages.subscription';
+    protected static ?string $cluster = SettingsCluster::class;
 
-    public static function getNavigationGroup(): ?string
-    {
-        return __('office.nav.shop');
-    }
+    protected string $view = 'filament.office.pages.subscription';
 
     public static function getNavigationLabel(): string
     {

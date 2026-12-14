@@ -214,7 +214,7 @@ it('lets the office make QR codes for its tables, only with the module', functio
 
     $this->world->tenant->update(['modules' => [Module::Core->value]]);
     $this->actingAs($owner->fresh());
-    $this->get('/office/qr-codes')->assertForbidden();
+    $this->get('/office/settings/qr-codes')->assertForbidden();
 });
 
 it('sends QR orders straight to the kitchen when the shop accepts them automatically', function () {

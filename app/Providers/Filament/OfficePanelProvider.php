@@ -11,23 +11,22 @@ use App\Http\Middleware\Panels\EnsureShopSetUp;
 use App\Http\Middleware\Panels\RestrictSuspendedOffice;
 use App\Http\Middleware\Panels\SetGuestLocale;
 use App\Http\Middleware\Panels\SetOfficeTenant;
-use App\Models\User;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class OfficePanelProvider extends PanelProvider
@@ -42,9 +41,17 @@ class OfficePanelProvider extends PanelProvider
             ->registration(Signup::class)
             ->passwordReset(ForgotPassword::class, ForgotPassword::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('pos.partials.assets'))
-            ->brandName(fn (): string => auth()->user() instanceof User ? (auth()->user()->tenant->name ?? config('app.name')) : config('app.name'))
+            // BO-Dashboard shell: no top bar; product mark, shop/branch switcher, nav, then who is signed in.
+            ->brandName(config('app.name'))
+            ->brandLogo(fn (): View => view('pos.office.brand'))
+            ->topbar(false)
+            ->breadcrumbs(false)
+            ->userMenu(false)
+            ->sidebarWidth('15rem')
+            ->maxContentWidth(Width::Full)
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn (): string => Blade::render("@livewire('office.shop-switcher')"))
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => Blade::render("@livewire('office.sidebar-footer')"))
             ->databaseNotifications(false)
-            ->sidebarCollapsibleOnDesktop()
             // Design tokens (pos-design-handoff/design/tokens.json)
             ->colors([
                 'primary' => Color::hex('#2B45C7'),
@@ -54,18 +61,12 @@ class OfficePanelProvider extends PanelProvider
                 'info' => Color::hex('#0369A1'),
                 'gray' => Color::Slate,
             ])
-            ->font('Kantumruy Pro')
+            ->font('Inter')
             // The design (pos-design-handoff) is light only.
             ->darkMode(false)
+            ->discoverClusters(in: app_path('Filament/Office/Clusters'), for: 'App\\Filament\\Office\\Clusters')
             ->discoverResources(in: app_path('Filament/Office/Resources'), for: 'App\\Filament\\Office\\Resources')
             ->discoverPages(in: app_path('Filament/Office/Pages'), for: 'App\\Filament\\Office\\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
-            ->discoverWidgets(in: app_path('Filament/Office/Widgets'), for: 'App\\Filament\\Office\\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
