@@ -16,8 +16,17 @@ return [
         'platform' => 'Platform',
     ],
     'shell' => [
+        'all' => 'All',
         'branch' => 'Branch',
         'all_branches' => 'All branches (:count)',
+    ],
+    'tabbar' => [
+        'label' => 'Back office',
+        'home' => 'Home',
+        'sales' => 'Sales',
+        'products' => 'Products',
+        'stock' => 'Stock',
+        'menu' => 'Menu',
     ],
     'resources' => [
         'category' => ['singular' => 'Category', 'plural' => 'Categories'],

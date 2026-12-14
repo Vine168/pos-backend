@@ -40,7 +40,8 @@
 
 <div class="pos pos-page">
     <header class="pos-page-header">
-        <div class="stack" style="gap:2px">
+        <div class="pos-phone-only">@livewire('office.shop-switcher', ['compact' => true])</div>
+        <div class="stack pos-desk-only" style="gap:2px">
             <h1>{{ $this->getTitle() }}</h1>
             <span class="muted" style="font-size:14px">
                 @if ($single)
@@ -51,25 +52,36 @@
             </span>
         </div>
         <div class="row wrap" style="gap:8px">
-            <div class="seg seg-sm" role="tablist" aria-label="{{ __('dashboard.period') }}">
+            <div class="seg seg-sm pos-period" role="tablist" aria-label="{{ __('dashboard.period') }}">
                 @foreach (DashboardSummary::PERIODS as $key => $days)
                     <button type="button" role="tab" aria-selected="{{ $summary->period === $key ? 'true' : 'false' }}" wire:click="setPeriod('{{ $key }}')">{{ __('dashboard.periods.'.$key) }}</button>
                 @endforeach
             </div>
-            <label class="btn btn-secondary btn-sm pos-date">
+            <label class="btn btn-secondary btn-sm pos-date pos-desk-only">
                 <x-filament::icon :icon="H::OutlinedCalendar" class="pos-ic16" />
                 <span>{{ $date->translatedFormat('D j M') }}</span>
                 <input type="date" wire:model.live="date" max="{{ $today }}" aria-label="{{ __('dashboard.date') }}">
             </label>
-            <button type="button" class="btn btn-secondary btn-sm" wire:click="export" wire:loading.attr="disabled" wire:target="export">
+            <button type="button" class="btn btn-secondary btn-sm pos-desk-only" wire:click="export" wire:loading.attr="disabled" wire:target="export">
                 <x-filament::icon :icon="H::OutlinedArrowDownTray" class="pos-ic16" />{{ __('dashboard.export') }}
             </button>
         </div>
     </header>
 
     <div class="pos-page-body" wire:loading.class="pos-busy" wire:target="setPeriod,date">
+        {{-- Phone (BO-Dashboard-Mobile): one card with the day's net sales --}}
+        <div class="card pos-kpi pos-phone-only">
+            <span class="pos-kpi-label">{{ __('dashboard.kpi.net') }} · {{ $single ? $date->translatedFormat('D j M') : $periodLabel }}</span>
+            <span class="num pos-kpi-value" style="font-size:34px">{{ M::usd($kpis['net']) }}</span>
+            <span class="num muted" style="font-size:14px">{{ collect([$riel($kpis['net']), trans_choice('dashboard.orders_count', $kpis['orders'], ['n' => number_format($kpis['orders'])])])->filter()->join(' · ') }}</span>
+            @if ($d = $delta(DashboardSummary::changeTenths($kpis['net'], $kpis['net_before'])))
+                <span class="num pos-delta {{ $d['class'] }}"><x-filament::icon :icon="$d['icon']" class="pos-ic14" />{{ $d['text'] }}</span>
+            @endif
+        </div>
+
         {{-- Things to act on --}}
         @if (array_filter($alerts))
+            <span class="eyebrow pos-phone-only">{{ __('dashboard.attention', ['n' => count(array_filter($alerts))]) }}</span>
             <div class="pos-alerts">
                 @if ($alerts['low_stock'])
                     <a href="{{ \App\Filament\Office\Resources\StockLevels\StockLevelResource::getUrl() }}" class="card pos-alert" style="border-color:var(--color-danger-line)">
@@ -100,7 +112,7 @@
 
         {{-- KPIs --}}
         <div class="pos-kpis">
-            <div class="card pos-kpi">
+            <div class="card pos-kpi pos-desk-only">
                 <span class="pos-kpi-label">{{ __('dashboard.kpi.net') }}</span>
                 <span class="num pos-kpi-value">{{ M::usd($kpis['net']) }}</span>
                 <span class="num muted" style="font-size:13px">{{ $riel($kpis['net']) }}</span>
@@ -108,13 +120,18 @@
                     <span class="num pos-delta {{ $d['class'] }}"><x-filament::icon :icon="$d['icon']" class="pos-ic14" />{{ $d['text'] }}</span>
                 @endif
             </div>
-            <div class="card pos-kpi">
+            <div class="card pos-kpi pos-desk-only">
                 <span class="pos-kpi-label">{{ __('dashboard.kpi.orders') }}</span>
                 <span class="num pos-kpi-value">{{ number_format($kpis['orders']) }}</span>
                 <span class="num muted" style="font-size:13px">{{ __('dashboard.kpi.average', ['amount' => M::usd($kpis['average'])]) }}</span>
                 @if ($d = $delta(DashboardSummary::changeTenths($kpis['orders'], $kpis['orders_before'])))
                     <span class="num pos-delta {{ $d['class'] }}"><x-filament::icon :icon="$d['icon']" class="pos-ic14" />{{ $d['text'] }}</span>
                 @endif
+            </div>
+            <div class="card pos-kpi pos-phone-only">
+                <span class="pos-kpi-label">{{ __('dashboard.kpi.average_label') }}</span>
+                <span class="num pos-kpi-value">{{ M::usd($kpis['average']) }}</span>
+                <span class="num muted" style="font-size:13px">{{ trans_choice('dashboard.orders_count', $kpis['orders'], ['n' => number_format($kpis['orders'])]) }}</span>
             </div>
             <div class="card pos-kpi">
                 <span class="pos-kpi-label">{{ __('dashboard.kpi.refunds') }}</span>
@@ -124,7 +141,7 @@
                     <span class="num pos-delta {{ $d['class'] }}"><x-filament::icon :icon="$d['icon']" class="pos-ic14" />{{ $d['text'] }}</span>
                 @endif
             </div>
-            <div class="card pos-kpi">
+            <div class="card pos-kpi pos-desk-only">
                 <span class="pos-kpi-label">{{ __('dashboard.kpi.margin') }}</span>
                 <span class="num pos-kpi-value muted">—</span>
                 <span class="muted" style="font-size:13px">{{ __('dashboard.kpi.margin_needs_costs') }}</span>
@@ -200,7 +217,19 @@
                 @if ($items === [])
                     <p class="muted" style="padding:0 20px 20px;margin:0;font-size:14px">{{ __('dashboard.no_sales') }}</p>
                 @else
-                    <table class="t">
+                    <ol class="pos-rank pos-phone-only">
+                        @foreach (array_slice($items, 0, 4) as $i => $item)
+                            <li>
+                                <span class="num muted" style="width:16px;font-weight:600">{{ $i + 1 }}</span>
+                                <span class="stack grow" style="gap:0">
+                                    <span style="font-weight:600;font-size:14px">{{ $item['name_en'] }}</span>
+                                    <span class="num muted" style="font-size:12px">{{ __('dashboard.sold_count', ['n' => number_format($item['qty'])]) }}</span>
+                                </span>
+                                <span class="num" style="font-weight:600">{{ M::usd($item['sales']) }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <table class="t pos-desk-only">
                         <thead>
                             <tr>
                                 <th scope="col" style="width:46%">{{ __('dashboard.item') }}</th>

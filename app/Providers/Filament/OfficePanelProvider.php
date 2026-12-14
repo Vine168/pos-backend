@@ -51,6 +51,7 @@ class OfficePanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn (): string => Blade::render("@livewire('office.shop-switcher')"))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => Blade::render("@livewire('office.sidebar-footer')"))
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('pos.office.tabbar'))
             ->databaseNotifications(false)
             // Design tokens (pos-design-handoff/design/tokens.json)
             ->colors([

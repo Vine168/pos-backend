@@ -17,8 +17,17 @@ return [
         'platform' => 'ប្រព័ន្ធ',
     ],
     'shell' => [
+        'all' => 'ទាំងអស់',
         'branch' => 'សាខា',
         'all_branches' => 'សាខាទាំងអស់ (:count)',
+    ],
+    'tabbar' => [
+        'label' => 'ការិយាល័យ',
+        'home' => 'ទំព័រដើម',
+        'sales' => 'ការលក់',
+        'products' => 'ទំនិញ',
+        'stock' => 'ស្តុក',
+        'menu' => 'ម៉ឺនុយ',
     ],
     'resources' => [
         'category' => ['singular' => 'ប្រភេទ', 'plural' => 'ប្រភេទ'],

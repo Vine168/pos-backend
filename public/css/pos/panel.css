@@ -173,7 +173,40 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
   padding: 12px 14px; font-size: 13px; line-height: 1.6; white-space: pre-line; color: var(--color-ink-700);
 }
 
-@media (max-width: 640px) {
-  .fi-body .fi-header, .pos .pos-page-header { padding: 16px; }
-  .fi-body .fi-page-main, .pos .pos-page-body { padding: 16px 16px 32px; }
+/* Phone (BO-Dashboard-Mobile): stacked cards and a tab bar at the bottom. */
+/* Utility switches: !important so they beat component display rules. */
+.pos-phone-only, .pos-tabbar { display: none !important; }
+.pos .pos-switcher-compact { padding: 0; height: 44px; color: var(--color-ink-900); font-size: 17px; font-weight: 700; max-width: 100%; }
+.pos .pos-rank { list-style: none; margin: 0; padding: 0 16px 8px; }
+.pos .pos-rank li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-neutral-soft); }
+.pos .pos-rank li:last-child { border-bottom: 0; }
+.pos .pos-ic22 { width: 22px; height: 22px; flex: none; }
+
+@media (max-width: 768px) {
+  .pos-desk-only { display: none !important; }
+  .pos-phone-only { display: revert !important; }
+  .pos .pos-kpi.pos-phone-only { display: flex !important; }
+  .pos .pos-rank.pos-phone-only { display: block !important; }
+  .fi-body .fi-header, .pos .pos-page-header { padding: 14px 16px; }
+  .pos .pos-page-header { flex-direction: column; align-items: stretch; }
+  .pos .pos-page-header > .row { width: 100%; }
+  .pos .pos-period { flex: 1; }
+  .pos .pos-period button { flex: 1; height: 38px; }
+  .fi-body .fi-page-main, .pos .pos-page-body { padding: 16px 16px 96px; gap: 14px; }
+  .pos .pos-kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pos .pos-kpi { padding: 14px; }
+  .pos .pos-kpi-value { font-size: 22px; }
+  .pos .pos-bar-pair { height: 120px; }
+  .fi-body .fi-layout-sidebar-toggle-btn-ctn { display: none; }
+  .pos-tabbar {
+    position: fixed; inset: auto 0 0 0; z-index: 10; height: 72px; display: flex !important;
+    background: var(--color-bg-surface); border-top: 1px solid var(--color-line-default);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pos-tabbar a, .pos-tabbar button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px;
+    text-decoration: none; font: 500 12px/1.3 var(--font-sans); color: var(--color-ink-600);
+    background: none; border: 0; cursor: pointer; min-height: 48px;
+  }
+  .pos-tabbar a[aria-current="page"] { color: var(--color-brand-700); font-weight: 600; }
 }

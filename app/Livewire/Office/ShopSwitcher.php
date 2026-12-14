@@ -13,6 +13,9 @@ use Livewire\Component;
 /** Sidebar: the shop and which branch the back office shows (BO-Dashboard). */
 class ShopSwitcher extends Component
 {
+    /** Phone header: one line, "Shop · Branch" (BO-Dashboard-Mobile). */
+    public bool $compact = false;
+
     public function select(?int $branchId): void
     {
         OfficeBranch::set($branchId);

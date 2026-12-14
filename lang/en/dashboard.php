@@ -19,6 +19,8 @@ return [
     'date' => 'Last day shown',
     'export' => 'Export',
 
+    'attention' => 'Needs attention · :n',
+
     'alerts' => [
         'low_stock' => 'Low stock',
         'left' => ':n left',
@@ -36,6 +38,7 @@ return [
         'net' => 'Net sales',
         'orders' => 'Orders',
         'average' => 'Avg :amount per order',
+        'average_label' => 'Avg order',
         'refunds' => 'Refunds & voids',
         'refund_count' => '{0} No refunds|{1} 1 refund|[2,*] :n refunds',
         'void_count' => '{0} no voids|{1} 1 void|[2,*] :n voids',
@@ -60,6 +63,7 @@ return [
     'item' => 'Item',
     'sold' => 'Sold',
     'sales' => 'Sales',
+    'sold_count' => ':n sold',
     'no_sales' => 'No sales in this period yet.',
     'by_source' => 'Sales by order source',
     'orders_count' => '{1} 1 order|[0,*] :n orders',
