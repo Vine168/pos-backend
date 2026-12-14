@@ -25,13 +25,14 @@ class BranchProduct extends Model
      */
     protected $touches = ['product'];
 
-    protected $fillable = ['branch_id', 'product_id', 'available', 'sold_out', 'price_usd_cents_override', 'price_khr_override'];
+    protected $fillable = ['branch_id', 'product_id', 'available', 'sold_out', 'sold_out_until', 'price_usd_cents_override', 'price_khr_override'];
 
     protected function casts(): array
     {
         return [
             'available' => 'boolean',
             'sold_out' => 'boolean',
+            'sold_out_until' => 'datetime',
             'price_usd_cents_override' => 'integer',
             'price_khr_override' => 'integer',
         ];

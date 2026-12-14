@@ -231,3 +231,15 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Cash paid in riel is valued at each sale's own rate when the payment split is shown.
 - Gross margin shows "—" until items have recipe costs (the board's figure is based on recipes, which are not built yet). ⚠️ Comes with BO-Product-Edit recipes.
 - The boards' chart teal and amber were not in tokens.json; they are now `chart.teal` / `chart.amber` in board-colors.json (both repos).
+
+## Ingredient inventory (2026-12-14)
+
+- ⚠️ **Added next to product stock, not in place of it.** BO-Inventory counts ingredients and packaging (milk in L, pearls in kg, cups in pcs), which the product-level stock (retail module) cannot. New tables: `stock_items`, `stock_item_levels` (per branch), `stock_item_movements` (ledger), `stock_adjustments`, `suppliers`, `purchase_orders` (+ lines) and `recipe_lines`. The old "Stock levels / Stock movements" pages stay for retail shops as "Product stock" and "Product stock history".
+- Inventory is part of every plan (no module check); only product stock needs the retail module.
+- Quantities are whole base units (ml, g, pcs, can …); ml and g show as L and kg from 1,000. Costs are per display unit (per L, per kg), as suppliers quote them. A stock item's unit can't change after it is made.
+- A paid order takes its recipes out of stock once (inside the payment transaction, like product stock). A size uses its own recipe lines if it has any, else the lines for every size. Stock may go below zero (sold before counted).
+- "Lasts" = on hand ÷ the last 14 days' average daily use. "Expiring" uses one "soonest expiry on hand" date per item and branch, set from the row menu. Stock value is at the last purchase cost.
+- Adjustments: received (adds), waste and staff use (take away), count (sets to what was counted), move to branch (out here, in there; worth $0 overall). The board's "shows in Reports → Waste" is left out: there is no waste report yet.
+- Purchase orders: numbered per shop (PO-0001), draft → sent → received, or cancelled. "New purchase order" fills in the supplier's items below the reorder point, topped up to twice the reorder point and rounded up to whole L/kg/pcs. Receiving takes the counted quantity and price per line; the price becomes the item's cost.
+- ⚠️ **Sending to the supplier is not automatic.** The page shows the message, a Copy button and "Open Telegram chat" (a t.me link to the supplier's username); the owner then taps "Mark as sent". Sending through the shop's Telegram bot would need the supplier to start the bot first. Say if you want that.
+- Items can now be kept off kitchen tickets (`send_to_kitchen`) and off the customer display (`show_on_customer_display`); "Sold out today" (`branch_product.sold_out_until`) is cleared every 5 minutes by `pos:clear-sold-out` once the time passes. The switches are edited on BO-Product-Edit (next).

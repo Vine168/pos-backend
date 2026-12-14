@@ -34,4 +34,12 @@ return [
     'KhqrMethod' => ['bakong' => 'បាគង (NBC)', 'bank' => 'KHQR អាជីវករនៃធនាគារខ្ញុំ', 'gateway' => 'ច្រកទូទាត់'],
     'QrPayMode' => ['counter' => 'បង់នៅបញ្ជរ', 'now' => 'បង់ឥឡូវតាម KHQR'],
     'QrAcceptMode' => ['manual' => 'ខ្ញុំទទួលការកម្មង់នីមួយៗ', 'auto' => 'ទទួលដោយស្វ័យប្រវត្តិ'],
+    'StockUnit' => [
+        'label' => ['ml' => 'មីលីលីត្រ (ml, L)', 'g' => 'ក្រាម (g, kg)', 'pcs' => 'ដុំ', 'can' => 'កំប៉ុង', 'bottle' => 'ដប', 'bag' => 'ថង់', 'box' => 'ប្រអប់', 'pack' => 'កញ្ចប់'],
+        'short' => ['ml' => 'ml', 'g' => 'g', 'pcs' => 'ដុំ', 'can' => 'កំប៉ុង', 'bottle' => 'ដប', 'bag' => 'ថង់', 'box' => 'ប្រអប់', 'pack' => 'កញ្ចប់'],
+        'display' => ['ml' => 'L', 'g' => 'kg', 'pcs' => 'ដុំ', 'can' => 'កំប៉ុង', 'bottle' => 'ដប', 'bag' => 'ថង់', 'box' => 'ប្រអប់', 'pack' => 'កញ្ចប់'],
+    ],
+    'StockItemMovementType' => ['sale' => 'លក់', 'received' => 'ទទួលបាន', 'waste' => 'ខូច / ចោល', 'count' => 'កែតាមការរាប់', 'transfer_out' => 'ផ្ទេរទៅសាខា', 'transfer_in' => 'ផ្ទេរពីសាខា', 'staff_use' => 'បុគ្គលិកប្រើ'],
+    'StockAdjustmentReason' => ['received' => 'ទទួលទំនិញ', 'waste' => 'ខូច / ចោល', 'count' => 'កែតាមការរាប់', 'transfer' => 'ផ្ទេរទៅសាខា', 'staff_use' => 'បុគ្គលិកប្រើ'],
+    'PurchaseOrderStatus' => ['draft' => 'ព្រាង', 'sent' => 'បានផ្ញើ', 'received' => 'បានទទួល', 'cancelled' => 'បានបោះបង់'],
 ];

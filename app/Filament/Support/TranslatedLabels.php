@@ -31,6 +31,12 @@ trait TranslatedLabels
         return __('office.resources.'.static::labelKey().'.plural');
     }
 
+    /** Sentence case as written in the lang file ("Stock levels", not "Stock Levels"). */
+    public static function getNavigationLabel(): string
+    {
+        return static::getPluralModelLabel();
+    }
+
     public static function getCluster(): ?string
     {
         return match (static::navigationGroupKey()) {

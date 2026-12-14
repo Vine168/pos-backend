@@ -33,4 +33,12 @@ return [
     'KhqrMethod' => ['bakong' => 'Bakong (NBC)', 'bank' => 'My bank’s merchant KHQR', 'gateway' => 'Payment gateway'],
     'QrPayMode' => ['counter' => 'Pay at the counter', 'now' => 'Pay now by KHQR'],
     'QrAcceptMode' => ['manual' => 'I accept each order', 'auto' => 'Accept automatically'],
+    'StockUnit' => [
+        'label' => ['ml' => 'Millilitres (ml, L)', 'g' => 'Grams (g, kg)', 'pcs' => 'Pieces', 'can' => 'Cans', 'bottle' => 'Bottles', 'bag' => 'Bags', 'box' => 'Boxes', 'pack' => 'Packs'],
+        'short' => ['ml' => 'ml', 'g' => 'g', 'pcs' => 'pcs', 'can' => 'can', 'bottle' => 'bottle', 'bag' => 'bag', 'box' => 'box', 'pack' => 'pack'],
+        'display' => ['ml' => 'L', 'g' => 'kg', 'pcs' => 'pcs', 'can' => 'can', 'bottle' => 'bottle', 'bag' => 'bag', 'box' => 'box', 'pack' => 'pack'],
+    ],
+    'StockItemMovementType' => ['sale' => 'Sold', 'received' => 'Received', 'waste' => 'Waste / spoiled', 'count' => 'Count correction', 'transfer_out' => 'Moved to branch', 'transfer_in' => 'Moved from branch', 'staff_use' => 'Staff use'],
+    'StockAdjustmentReason' => ['received' => 'Received delivery', 'waste' => 'Waste / spoiled', 'count' => 'Count correction', 'transfer' => 'Move to branch', 'staff_use' => 'Staff use'],
+    'PurchaseOrderStatus' => ['draft' => 'Draft', 'sent' => 'Sent', 'received' => 'Received', 'cancelled' => 'Cancelled'],
 ];

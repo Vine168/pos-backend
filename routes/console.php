@@ -9,3 +9,6 @@ Schedule::command('pos:send-daily-summaries')->everyFiveMinutes()->withoutOverla
 
 // SaaS billing: renew periods, issue invoices, past due / suspend after the grace period.
 Schedule::command('pos:run-billing')->dailyAt('00:30')->timezone((string) config('billing.timezone'))->withoutOverlapping()->onOneServer();
+
+// "Sold out today" items go back on sale at the branch's next business day.
+Schedule::command('pos:clear-sold-out')->everyFiveMinutes()->withoutOverlapping()->onOneServer();

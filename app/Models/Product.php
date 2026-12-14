@@ -33,7 +33,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'name', 'description', 'sku', 'barcode', 'price_usd_cents', 'price_khr',
-        'image_path', 'track_stock', 'active', 'show_on_qr_menu', 'sort',
+        'image_path', 'track_stock', 'active', 'show_on_qr_menu', 'send_to_kitchen', 'show_on_customer_display', 'sort',
     ];
 
     protected function casts(): array
@@ -46,6 +46,8 @@ class Product extends Model
             'track_stock' => 'boolean',
             'active' => 'boolean',
             'show_on_qr_menu' => 'boolean',
+            'send_to_kitchen' => 'boolean',
+            'show_on_customer_display' => 'boolean',
             'sort' => 'integer',
         ];
     }
@@ -76,5 +78,11 @@ class Product extends Model
     public function branchSettings(): HasMany
     {
         return $this->hasMany(BranchProduct::class);
+    }
+
+    /** @return HasMany<RecipeLine, $this> */
+    public function recipeLines(): HasMany
+    {
+        return $this->hasMany(RecipeLine::class)->orderBy('sort')->orderBy('id');
     }
 }

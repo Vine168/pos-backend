@@ -213,3 +213,9 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
   }
   .pos-tabbar a[aria-current="page"] { color: var(--color-brand-700); font-weight: 600; }
 }
+
+/* BO-PO status steps */
+.pos .pos-step { width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; border: 2px solid var(--color-line-strong); }
+.pos .pos-step-done { background: var(--color-success-fill); border-color: var(--color-success-fill); color: var(--color-bg-surface); }
+.pos .pos-step-now { background: var(--color-brand-600); border-color: var(--color-brand-600); }
+.pos .pos-step-cancelled { background: var(--color-danger-fill); border-color: var(--color-danger-fill); color: var(--color-bg-surface); }

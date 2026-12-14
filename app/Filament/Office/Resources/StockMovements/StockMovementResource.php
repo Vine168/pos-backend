@@ -28,7 +28,7 @@ class StockMovementResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
-    protected static ?int $navigationSort = 61;
+    protected static ?int $navigationSort = 6;
 
     protected static function labelKey(): string
     {

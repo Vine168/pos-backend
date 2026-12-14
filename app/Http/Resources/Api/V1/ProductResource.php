@@ -39,6 +39,8 @@ class ProductResource extends JsonResource
             'track_stock' => $this->track_stock,
             'available' => $branch === null || $branch->available,
             'sold_out' => $branch !== null && $branch->sold_out,
+            'send_to_kitchen' => $this->send_to_kitchen,
+            'show_on_customer_display' => $this->show_on_customer_display,
             'active' => $this->active,
             'sort' => $this->sort,
             'variants' => $this->variants->map(fn (ProductVariant $v): array => [

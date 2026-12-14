@@ -20,14 +20,22 @@ use App\Models\Plan;
 use App\Models\Printer;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
 use App\Models\QrCode;
+use App\Models\RecipeLine;
 use App\Models\Refund;
 use App\Models\Shift;
 use App\Models\Staff;
+use App\Models\StockAdjustment;
+use App\Models\StockItem;
+use App\Models\StockItemLevel;
+use App\Models\StockItemMovement;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
+use App\Models\Supplier;
 use App\Models\TaxDocument;
 use App\Models\TelegramSetting;
 use App\Models\Tenant;
@@ -105,6 +113,14 @@ class AppServiceProvider extends ServiceProvider
             'subscription_invoice' => SubscriptionInvoice::class,
             'tax_document' => TaxDocument::class,
             'printer' => Printer::class,
+            'supplier' => Supplier::class,
+            'stock_item' => StockItem::class,
+            'stock_item_level' => StockItemLevel::class,
+            'stock_item_movement' => StockItemMovement::class,
+            'stock_adjustment' => StockAdjustment::class,
+            'purchase_order' => PurchaseOrder::class,
+            'purchase_order_line' => PurchaseOrderLine::class,
+            'recipe_line' => RecipeLine::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
