@@ -61,6 +61,8 @@ has shipped in v1.
 | `KITCHEN_ITEM_UNAVAILABLE` | 422 | `item_ids` unknown, of another branch, not sent, or cancelled |
 | `QR_MENU_UNAVAILABLE` | 404 | QR code unknown or turned off, shop suspended, or the shop has no QR menu module |
 | `PLAN_LIMIT_REACHED` | 403 | Pairing a device (or adding a branch) beyond the plan's limit |
+| `TAX_IDENTITY_MISSING` | 422 | A tax invoice was asked for, but the shop has no VAT TIN / registered name |
+| `TAX_DOCUMENT_EXISTS` | 409 | The order already has a receipt and a tax invoice was asked for, or the reverse |
 
 Domain-specific codes (e.g. `ORDER_ALREADY_PAID`, `PAYMENT_EXPIRED`) are added to the enum and
 this table with the features that raise them.

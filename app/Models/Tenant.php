@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property TenantStatus $status
  * @property \Illuminate\Support\Carbon|null $suspended_at
  * @property SuspensionReason|null $suspension_reason
+ * @property array<string, string>|null $legal_name
  */
 class Tenant extends Model
 {
@@ -38,6 +39,7 @@ class Tenant extends Model
         'name', 'slug', 'business_type', 'default_currency', 'khr_rounding_unit', 'khr_rounding_mode',
         'tax_rate_bp', 'tax_inclusive', 'service_charge_bp', 'cashier_discount_limit_bp',
         'modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
+        'vat_tin', 'legal_name', 'tax_address',
     ];
 
     protected $attributes = [
@@ -59,6 +61,7 @@ class Tenant extends Model
             'status' => TenantStatus::class,
             'suspended_at' => 'datetime',
             'suspension_reason' => SuspensionReason::class,
+            'legal_name' => 'array',
         ];
     }
 

@@ -169,3 +169,17 @@ Other choices:
    ⚠️ *To confirm:* plan prices and limits (none are seeded — create them in /admin › Plans),
    7 + 7 days due/grace, no proration, no VAT on the platform's invoices yet, and the payment
    instructions text.
+7. **E-invoicing readiness (CamInvoice)** — no GDT/CamInvoice API is guessed. In place:
+   the shop's tax identity (VAT TIN, registered name km/en, address — Business settings);
+   **tax documents**: a *receipt*, or a *tax invoice* when the customer gives a VAT TIN (the shop
+   must have its own), issued for a paid order once (`POST /api/v1/orders/{id}/tax-documents`,
+   or *Issue receipt / tax invoice* on the office order page), and a *credit note* for each refund
+   of a documented sale (VAT share in proportion, via `Money`). Numbers are gap-free per shop and
+   type (`RCT-000001`, `INV-…`, `CN-…`, taken inside the transaction); seller, buyer, lines,
+   totals, rate and VAT are snapshotted; documents are **immutable** (only the e-invoicing state
+   may change; delete is refused). Bilingual print view at `/print/tax-documents/{id}`.
+   `EInvoiceSubmitter` (driver `EINVOICE_DRIVER`, only `null` exists) receives each document
+   through the queued `SubmitTaxDocument` job (retries, then *failed*).
+   ⚠️ *Needs from you:* the official CamInvoice documentation and credentials before a real
+   driver is written; confirm the document layout and numbering against GDT rules, and whether
+   every sale must get a receipt automatically (today it is on request).

@@ -24,4 +24,6 @@ return [
     'BillingInterval' => ['month' => 'Monthly', 'year' => 'Yearly'],
     'SubscriptionInvoiceStatus' => ['open' => 'To pay', 'paid' => 'Paid', 'void' => 'Void'],
     'SuspensionReason' => ['billing' => 'Unpaid invoice', 'cancelled' => 'Subscription cancelled', 'manual' => 'Suspended by the platform'],
+    'TaxDocumentType' => ['receipt' => 'Receipt', 'invoice' => 'Tax invoice', 'credit_note' => 'Credit note'],
+    'EInvoiceStatus' => ['none' => 'Not sent', 'pending' => 'Waiting to send', 'submitted' => 'Sent', 'accepted' => 'Accepted', 'rejected' => 'Rejected', 'failed' => 'Failed'],
 ];

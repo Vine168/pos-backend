@@ -27,9 +27,11 @@ use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
+use App\Models\TaxDocument;
 use App\Models\TelegramSetting;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\EInvoicing\EInvoiceSubmitter;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -37,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
@@ -45,6 +48,14 @@ class AppServiceProvider extends ServiceProvider
     {
         // One tenant context per request / job lifecycle.
         $this->app->scoped(TenantContext::class);
+
+        // E-invoicing (CamInvoice) driver: "null" until the official integration exists.
+        $this->app->singleton(EInvoiceSubmitter::class, function ($app): EInvoiceSubmitter {
+            $driver = (string) config('einvoice.driver', 'null');
+            $class = config("einvoice.drivers.{$driver}") ?? throw new InvalidArgumentException("Unknown EINVOICE_DRIVER [{$driver}].");
+
+            return $app->make($class);
+        });
     }
 
     public function boot(): void
@@ -79,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
             'plan' => Plan::class,
             'subscription' => Subscription::class,
             'subscription_invoice' => SubscriptionInvoice::class,
+            'tax_document' => TaxDocument::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);

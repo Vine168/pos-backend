@@ -25,4 +25,6 @@ return [
     'BillingInterval' => ['month' => 'ប្រចាំខែ', 'year' => 'ប្រចាំឆ្នាំ'],
     'SubscriptionInvoiceStatus' => ['open' => 'ត្រូវបង់', 'paid' => 'បានបង់', 'void' => 'ចាត់ទុកជាមោឃៈ'],
     'SuspensionReason' => ['billing' => 'វិក្កយបត្រមិនទាន់បង់', 'cancelled' => 'ការជាវត្រូវបានលុបចោល', 'manual' => 'ផ្អាកដោយវេទិកា'],
+    'TaxDocumentType' => ['receipt' => 'បង្កាន់ដៃ', 'invoice' => 'វិក្កយបត្រអាករ', 'credit_note' => 'កំណត់ត្រាឥណទាន'],
+    'EInvoiceStatus' => ['none' => 'មិនបានផ្ញើ', 'pending' => 'កំពុងរង់ចាំផ្ញើ', 'submitted' => 'បានផ្ញើ', 'accepted' => 'បានទទួលយក', 'rejected' => 'បានបដិសេធ', 'failed' => 'បរាជ័យ'],
 ];

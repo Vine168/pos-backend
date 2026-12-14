@@ -15,6 +15,7 @@ use BackedEnum;
 use DateTimeZone;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
@@ -94,6 +95,13 @@ class BusinessSettings extends Page
                     Fields::percent('service_charge_bp', 'service_charge'),
                     Fields::percent('cashier_discount_limit_bp', 'cashier_discount_limit'),
                 ])->columns(2),
+                Section::make(__('office.settings.tax_identity'))
+                    ->description(__('office.settings.tax_identity_help'))
+                    ->schema([
+                        TextInput::make('vat_tin')->label(Fields::label('vat_tin'))->maxLength(32)->regex('/^[A-Za-z0-9\-]+$/')->placeholder('K001-123456789'),
+                        Fields::translatable('legal_name', required: false),
+                        Textarea::make('tax_address')->label(Fields::label('tax_address'))->rows(2)->maxLength(500),
+                    ]),
                 Section::make(Fields::label('modules'))->schema([
                     TextEntry::make('modules')->hiddenLabel()
                         ->state(fn (): array => array_map(fn (string $m): string => Module::tryFrom($m)?->label() ?? $m, $this->tenant()->modules))

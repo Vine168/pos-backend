@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Orders;
 
+use App\Actions\TaxDocuments\IssueTaxDocument;
 use App\Data\Pos\RefundInput;
 use App\Enums\Currency;
 use App\Enums\ErrorCode;
@@ -30,6 +31,7 @@ final readonly class RefundOrder
     public function __construct(
         private ManagerApproval $approvals,
         private AuditLogger $audit,
+        private IssueTaxDocument $taxDocuments,
     ) {}
 
     public function handle(PosContext $context, Order $order, RefundInput $input): Refund
@@ -76,6 +78,9 @@ final readonly class RefundOrder
 
             $order->version++;
             $order->save();
+
+            // A credit note when the sale had a receipt / tax invoice.
+            $this->taxDocuments->creditNoteFor($refund, $order, $context->staff);
 
             event(OrderUpdated::for($order));
 

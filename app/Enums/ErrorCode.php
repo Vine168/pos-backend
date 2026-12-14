@@ -68,6 +68,8 @@ enum ErrorCode: string
     case KitchenItemUnavailable = 'KITCHEN_ITEM_UNAVAILABLE';
     case QrMenuUnavailable = 'QR_MENU_UNAVAILABLE';
     case PlanLimitReached = 'PLAN_LIMIT_REACHED';
+    case TaxIdentityMissing = 'TAX_IDENTITY_MISSING';
+    case TaxDocumentExists = 'TAX_DOCUMENT_EXISTS';
 
     public function defaultStatus(): int
     {
@@ -99,6 +101,8 @@ enum ErrorCode: string
             self::KitchenItemUnavailable => 422,
             self::QrMenuUnavailable => 404,
             self::PlanLimitReached => 403,
+            self::TaxIdentityMissing => 422,
+            self::TaxDocumentExists => 409,
         };
     }
 

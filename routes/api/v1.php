@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\StaffAuthController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\SyncController;
 use App\Http\Controllers\Api\V1\TableController;
+use App\Http\Controllers\Api\V1\TaxDocumentController;
 use Illuminate\Support\Facades\Route;
 
 Route::pattern('order', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}');
@@ -48,6 +49,8 @@ Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
         Route::post('orders/{order}/void', [OrderController::class, 'void'])->middleware('throttle:payments')->name('orders.void');
         Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->name('orders.payments.store');
         Route::post('orders/{order}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->name('orders.refunds.store');
+        Route::get('orders/{order}/tax-documents', [TaxDocumentController::class, 'index'])->name('orders.tax-documents.index');
+        Route::post('orders/{order}/tax-documents', [TaxDocumentController::class, 'store'])->middleware('throttle:payments')->name('orders.tax-documents.store');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::post('payments/{payment}/check', [PaymentController::class, 'check'])->middleware('throttle:payments')->name('payments.check');
 

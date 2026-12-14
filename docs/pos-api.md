@@ -56,6 +56,13 @@ with `send_to_kitchen: true`, or void it.
 `GET /api/v1/stock` (and `stock` in the bootstrap) → `[{product_id, variant_id, qty, low_stock_threshold, low}]` for
 the branch. Stock goes down by itself when an order is paid; receiving and counts are done in the office.
 
+## Receipts and tax invoices
+
+`POST /api/v1/orders/{id}/tax-documents` `{buyer?: {name, vat_tin?, address?, phone?}}` for a paid order →
+201 with the document (`type`: `receipt`, or `invoice` when `buyer.vat_tin` is given), `number`, seller, buyer,
+`lines`, totals and `exchange_rate` — everything needed to print it. Once per order (200 with the same document
+afterwards). `GET /api/v1/orders/{id}/tax-documents` also lists credit notes, which refunds create by themselves.
+
 ## Real-time
 
 Connect to Reverb (Pusher protocol) and subscribe to `private-tenant.{tenant_id}.branch.{branch_id}`,
