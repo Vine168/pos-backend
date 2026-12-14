@@ -8,6 +8,7 @@ use App\Data\Pos\ApprovalInput;
 use App\Enums\ErrorCode;
 use App\Enums\KitchenStatus;
 use App\Enums\OrderStatus;
+use App\Events\OrderUpdated;
 use App\Exceptions\ApiException;
 use App\Models\Order;
 use App\Services\Audit\AuditLogger;
@@ -54,6 +55,8 @@ final readonly class VoidOrder
             ])->save();
 
             $order->items()->update(['kitchen_status' => KitchenStatus::Cancelled]);
+
+            event(OrderUpdated::for($order));
 
             $this->audit->log('order.voided', $order, $context->staff, [
                 'reason' => $reason,

@@ -70,3 +70,28 @@ Other choices:
    at the branch cutoff (default 04:00 local time).
 8. **Offline sync** (`POST /sync`) replays queued operations in order; each runs on its own and
    returns its own status, and resending a batch is safe (every id is a client UUID).
+
+## Phase 3 (2026-12-14)
+
+1. **No real provider yet.** `PaymentGateway` (`createKhqr`, `checkStatus`, `handleWebhook`) has
+   one implementation, `FakeGateway`, for development and tests. Its QR payload is a readable
+   `FAKE-KHQR|…` string, not EMV/KHQR, and nothing in it copies a real provider's API.
+   ⚠️ **Needed from the owner before Bakong/KHQR or ABA PayWay:** the official API documentation,
+   sandbox credentials, the webhook signature scheme, and the merchant account details.
+2. **Only the server confirms provider payments**, from a verified webhook or by asking the
+   provider (`CheckKhqrPayment` polls every 5 s until the QR expires, plus `POST /payments/{id}/check`).
+   The POS is never trusted to say a KHQR was paid.
+3. **A KHQR charges everything left to pay**, in USD or in riel at the rounded riel price.
+   Amount and currency reported by the provider must match, or the payment is marked failed
+   and audited (`payment.amount_mismatch`).
+4. **Money is never ignored**: a confirmation that arrives after the QR expired, or for an order
+   already paid or voided (e.g. the customer paid cash, then scanned the old QR), is still
+   recorded and flagged as `payment.received_needs_review` for a person to refund.
+   ⚠️ *To confirm:* whether such over-payments should be refunded automatically once a real
+   gateway supports refunds.
+5. **Real-time** events go to the private channel `tenant.{tenant}.branch.{branch}`
+   (`order.created`, `order.updated`, `payment.confirmed`) after the transaction commits, with
+   small plain payloads. Devices authorise at `POST /api/v1/broadcasting/auth` with their token;
+   a device can join only its own branch channel.
+6. **Webhooks** are at `POST /webhooks/payments/{provider}`, rate-limited per IP (600/min),
+   signature checked before anything is read; unknown references get `200` and are logged.

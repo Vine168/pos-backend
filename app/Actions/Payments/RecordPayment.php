@@ -10,6 +10,8 @@ use App\Enums\ErrorCode;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\OrderUpdated;
+use App\Events\PaymentConfirmed;
 use App\Exceptions\ApiException;
 use App\Models\Order;
 use App\Models\Payment;
@@ -132,6 +134,9 @@ final readonly class RecordPayment
 
             $order->save();
             $payment->setRelation('order', $order);
+
+            event(PaymentConfirmed::for($payment, $order));
+            event(OrderUpdated::for($order));
 
             return new SavedPayment($payment, true);
         });

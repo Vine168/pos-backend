@@ -129,12 +129,11 @@ it('refuses to pay a paid order', function () {
     $this->postJson('/api/v1/orders', $this->order, $this->headers)->assertOk()->assertJsonPath('data.status', 'paid');
 });
 
-it('refuses card amounts over what is due, zero tender, and KHQR (no gateway yet)', function () {
+it('refuses card amounts over what is due and zero tender', function () {
     openShift($this->headers);
 
     pay($this->order['id'], ['method' => 'card', 'amount_usd_cents' => 351], $this->headers)->assertJsonPath('code', 'AMOUNT_EXCEEDS_DUE');
     pay($this->order['id'], ['method' => 'cash'], $this->headers)->assertJsonPath('code', 'INSUFFICIENT_TENDER');
-    pay($this->order['id'], ['method' => 'khqr', 'amount_usd_cents' => 350], $this->headers)->assertJsonPath('code', 'PAYMENT_METHOD_NOT_SUPPORTED');
 });
 
 it('closes a free order with a zero payment', function () {

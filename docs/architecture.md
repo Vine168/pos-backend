@@ -68,6 +68,21 @@ All arithmetic lives in `app/Services/Money`. No floats anywhere.
 - Orders, items, payments, refunds, shifts and cash movements use **UUIDs made by the POS**,
   which double as idempotency keys (`app/Services/Pos/ClientIds.php`).
 
+### Payment gateways
+
+- `app/Services/Payments/PaymentGateway.php` is the provider contract; `PaymentGateways` picks
+  enabled ones from `config/payments.php`. Only `FakeGateway` exists (development / tests).
+- `CreateKhqrPayment` creates a pending payment and asks the gateway for a QR;
+  `ApplyGatewayResult` is the only place a provider-backed payment changes status (webhook,
+  status check or expiry), idempotently, under row locks.
+- Webhooks: `routes/webhooks.php` → `PaymentWebhookController` (signature checked by the
+  gateway, payment found across tenants, then handled inside its tenant).
+
+### Real-time
+
+`app/Events/BranchBroadcast.php` events go to `private-tenant.{tenant}.branch.{branch}` after
+commit; channel rules in `routes/channels.php`, device auth at `/api/v1/broadcasting/auth`.
+
 ## Errors
 
 Every error on `api/*` and `webhooks/*` (or any request expecting JSON) is rendered by

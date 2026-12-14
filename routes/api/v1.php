@@ -42,6 +42,7 @@ Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
         Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->name('orders.payments.store');
         Route::post('orders/{order}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->name('orders.refunds.store');
         Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::post('payments/{payment}/check', [PaymentController::class, 'check'])->middleware('throttle:payments')->name('payments.check');
 
         Route::get('shifts/current', [ShiftController::class, 'current'])->name('shifts.current');
         Route::post('shifts', [ShiftController::class, 'open'])->name('shifts.open');

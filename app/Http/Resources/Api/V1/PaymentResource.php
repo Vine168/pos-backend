@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Enums\PaymentStatus;
 use App\Models\Payment;
 use App\Services\Money\CashTender;
 use App\Services\Money\ExchangeRate;
@@ -44,6 +45,8 @@ class PaymentResource extends JsonResource
             'exchange_rate' => $this->exchange_rate_snapshot,
             'currency' => $this->currency,
             'provider' => $this->provider,
+            /** KHQR: the string to render as a QR code while the payment is pending. */
+            'qr_payload' => $this->status === PaymentStatus::Pending ? $this->qr_payload : null,
             'expires_at' => $this->expires_at?->toIso8601ZuluString(),
             'confirmed_at' => $this->confirmed_at?->toIso8601ZuluString(),
             'failed_at' => $this->failed_at?->toIso8601ZuluString(),

@@ -9,6 +9,7 @@ use App\Enums\Currency;
 use App\Enums\ErrorCode;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Events\OrderUpdated;
 use App\Exceptions\ApiException;
 use App\Models\Order;
 use App\Models\Refund;
@@ -75,6 +76,8 @@ final readonly class RefundOrder
 
             $order->version++;
             $order->save();
+
+            event(OrderUpdated::for($order));
 
             $this->audit->log('order.refunded', $order, $context->staff, [
                 'refund_id' => $refund->id,

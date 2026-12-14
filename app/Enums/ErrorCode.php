@@ -57,6 +57,10 @@ enum ErrorCode: string
     case RefundExceedsPaid = 'REFUND_EXCEEDS_PAID';
     case PaymentMethodNotSupported = 'PAYMENT_METHOD_NOT_SUPPORTED';
 
+    // Payment gateways
+    case PaymentGatewayError = 'PAYMENT_GATEWAY_ERROR';
+    case WebhookSignatureInvalid = 'WEBHOOK_SIGNATURE_INVALID';
+
     public function defaultStatus(): int
     {
         return match ($this) {
@@ -79,6 +83,8 @@ enum ErrorCode: string
             self::IdConflict, self::OrderNotEditable, self::OrderVersionConflict, self::OrderAlreadyPaid, self::OrderClosed, self::OrderHasPayments, self::OrderNotPaid, self::ShiftNotOpen, self::ShiftAlreadyOpen, self::ShiftClosed => 409,
             self::ProductUnavailable, self::InvalidModifiers, self::PriceMismatch, self::ManagerApprovalInvalid, self::VarianceNoteRequired, self::InsufficientTender, self::AmountExceedsDue, self::RefundExceedsPaid, self::PaymentMethodNotSupported => 422,
             self::ManagerApprovalRequired => 403,
+            self::PaymentGatewayError => 502,
+            self::WebhookSignatureInvalid => 401,
         };
     }
 

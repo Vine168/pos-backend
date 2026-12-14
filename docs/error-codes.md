@@ -53,6 +53,8 @@ has shipped in v1.
 | `AMOUNT_EXCEEDS_DUE` | 422 | Card/other payment larger than the amount due |
 | `REFUND_EXCEEDS_PAID` | 422 | Refund larger than paid minus already refunded |
 | `PAYMENT_METHOD_NOT_SUPPORTED` | 422 | Method not supported by this endpoint (e.g. KHQR before a gateway is set up) |
+| `PAYMENT_GATEWAY_ERROR` | 502 | The gateway failed to create a KHQR charge (the payment is marked failed) |
+| `WEBHOOK_SIGNATURE_INVALID` | 401 | A payment webhook whose signature does not verify |
 
 Domain-specific codes (e.g. `ORDER_ALREADY_PAID`, `PAYMENT_EXPIRED`) are added to the enum and
 this table with the features that raise them.

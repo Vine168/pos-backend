@@ -21,6 +21,23 @@ Field-level docs: Scramble at `/docs/api`. Every request below sends the device 
    - card / other: `{id, method, amount_usd_cents, reference?}`
    → payment (`change_khr`, `mixed_change`) and the updated order (`status: "paid"` when covered).
 
+## KHQR
+
+1. `POST /api/v1/orders/{id}/payments` `{id, method: "khqr", currency: "usd" | "khr"}` → `pending`
+   payment with `qr_payload` (render it as a QR) and `expires_at`. It charges everything left to pay.
+2. Wait for `payment.confirmed` on the branch channel, or poll `GET /api/v1/payments/{id}`;
+   `POST /api/v1/payments/{id}/check` asks the provider right away. The server alone confirms.
+3. Expired or failed? Create a new KHQR payment (new `id`) or take cash.
+
+Development: the `fake` gateway's codes cannot be paid by a bank app. Settle one with
+`php artisan pos:fake-pay {payment-id}` (or `--fail`).
+
+## Real-time
+
+Connect to Reverb (Pusher protocol) and subscribe to `private-tenant.{tenant_id}.branch.{branch_id}`,
+authorising at `POST /api/v1/broadcasting/auth` with the device token. Events: `order.created`,
+`order.updated`, `payment.confirmed` (small payloads: fetch the order if you need lines).
+
 ## Corrections (need a manager: signed in, or `approval: {staff_id, pin}`)
 
 - Price override: an item with `unit_price_usd_cents` and `price_override: true`.
@@ -46,6 +63,8 @@ Queue the same bodies while offline and send them with `POST /api/v1/sync`:
   { "op": "payment.create", "order_id": "…", "data": { "id": "…", "method": "cash", "tendered_usd_cents": 500 } }
 ] }
 ```
+
+KHQR cannot be queued offline (`PAYMENT_METHOD_NOT_SUPPORTED`).
 
 Ops: `order.save`, `order.void`, `payment.create`, `refund.create`, `shift.open`, `shift.close`,
 `cash_movement.create`. The response has one result per operation

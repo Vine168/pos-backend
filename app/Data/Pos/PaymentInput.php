@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data\Pos;
 
+use App\Enums\Currency;
 use App\Enums\PaymentMethod;
 use Illuminate\Validation\Rule;
 
@@ -17,6 +18,7 @@ final readonly class PaymentInput
         public int $changeUsdCents,
         public ?int $amountUsdCents,
         public ?string $reference,
+        public Currency $currency = Currency::Usd,
     ) {}
 
     /** @param  array<string, mixed>  $data  validated with rules() */
@@ -30,6 +32,7 @@ final readonly class PaymentInput
             changeUsdCents: (int) ($data['change_usd_cents'] ?? 0),
             amountUsdCents: isset($data['amount_usd_cents']) ? (int) $data['amount_usd_cents'] : null,
             reference: isset($data['reference']) ? (string) $data['reference'] : null,
+            currency: Currency::from((string) ($data['currency'] ?? Currency::Usd->value)),
         );
     }
 
@@ -47,7 +50,9 @@ final readonly class PaymentInput
             /** Cash: part of the change given back as whole US dollars (default: all change in riel). */
             'change_usd_cents' => ['nullable', 'integer', 'min:0', 'multiple_of:100', 'max:100000000'],
             /** Card / other: the amount charged on the external terminal, in USD cents. */
-            'amount_usd_cents' => ['nullable', 'required_unless:method,cash', 'integer', 'min:0', 'max:100000000'],
+            'amount_usd_cents' => ['nullable', 'required_if:method,card,other', 'integer', 'min:0', 'max:100000000'],
+            /** KHQR: charge in US dollars (default) or riel (the rounded riel price). */
+            'currency' => ['nullable', Rule::enum(Currency::class)],
             /** Card / other: terminal or transfer reference. */
             'reference' => ['nullable', 'string', 'max:100'],
         ];

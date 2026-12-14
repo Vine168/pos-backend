@@ -45,4 +45,6 @@ return [
     'amount_exceeds_due' => 'The amount is more than what is left to pay.',
     'refund_exceeds_paid' => 'The refund is more than what was paid.',
     'payment_method_not_supported' => 'This payment method is not available yet.',
+    'payment_gateway_error' => 'The payment provider could not be reached. Try again or take another payment method.',
+    'webhook_signature_invalid' => 'Invalid webhook signature.',
 ];

@@ -11,6 +11,8 @@ use App\Enums\ErrorCode;
 use App\Enums\KitchenStatus;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
+use App\Events\OrderCreated;
+use App\Events\OrderUpdated;
 use App\Exceptions\ApiException;
 use App\Models\ExchangeRate;
 use App\Models\Modifier;
@@ -186,6 +188,8 @@ final readonly class SaveOrder
                     'reason' => $input->discountReason,
                 ], $context->branch->id, $discountNeedsApproval ? $approver : null);
             }
+
+            event($existing === null ? OrderCreated::for($order) : OrderUpdated::for($order));
 
             return new SavedOrder($order->load(['items.modifiers', 'payments']), $existing === null);
         });

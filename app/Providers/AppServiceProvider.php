@@ -87,6 +87,9 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by('payments:'.($user !== null ? $user->getAuthIdentifier() : $request->ip()));
         });
 
+        // Payment provider webhooks: per IP, generous (providers retry in bursts).
+        RateLimiter::for('webhooks', fn (Request $request): Limit => Limit::perMinute(600)->by('webhooks:'.$request->ip()));
+
         // PIN login: per device (PIN lockout per staff member is handled in LoginStaffWithPin).
         RateLimiter::for('pin', function (Request $request): Limit {
             $user = $request->user();
