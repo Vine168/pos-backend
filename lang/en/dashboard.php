@@ -44,6 +44,8 @@ return [
         'void_count' => '{0} no voids|{1} 1 void|[2,*] :n voids',
         'margin' => 'Gross margin',
         'margin_needs_costs' => 'Shows once items have recipe costs',
+        'margin_pts' => ':pts pts :what',
+        'margin_note' => 'From recipe costs',
     ],
 
     'by_hour' => 'Sales by hour',

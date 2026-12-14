@@ -94,8 +94,16 @@ it('takes recipe items out of stock once when an order is paid', function () {
             ->and($sales->sum('value_usd_cents'))->toBe(-(74 + 56 + 20))
             ->and($sales->pluck('staff_id')->unique()->all())->toBe([$this->world->cashier->id]);
 
+        // The dashboard's gross margin uses what the recipes took out.
+        $order = App\Models\Order::query()->findOrFail($order['id']);
+        $kpis = (new App\Services\Reports\DashboardSummary($this->world->tenant, 'today', $order->business_date->toDateString()))->kpis();
+        expect($kpis['margin'])->toBe(App\Services\Reports\DashboardSummary::margin($kpis['net'], 150))
+            ->and($kpis['margin'])->toBeGreaterThan(0)
+            ->and(App\Services\Reports\DashboardSummary::margin(1000, 300))->toBe(700)
+            ->and(App\Services\Reports\DashboardSummary::margin(1000, 0))->toBeNull();
+
         // Running it again (a retried payment) takes nothing more.
-        app(App\Actions\Stock\DeductStockForOrder::class)->handle(App\Models\Order::query()->findOrFail($order['id']));
+        app(App\Actions\Stock\DeductStockForOrder::class)->handle($order);
         expect(onHand($this->milk, $this->world->branch->id))->toBe(5_300);
     });
 });

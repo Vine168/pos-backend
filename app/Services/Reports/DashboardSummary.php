@@ -8,12 +8,14 @@ use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\StockItemMovementType;
 use App\Models\Branch;
 use App\Models\Device;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Shift;
+use App\Models\StockItemMovement;
 use App\Models\StockLevel;
 use App\Models\TelegramSetting;
 use App\Models\Tenant;
@@ -84,7 +86,28 @@ final readonly class DashboardSummary
             'refunds_count' => $this->sales($this->from, $this->to)->where('refunded_usd_cents', '>', 0)->count(),
             'refunds_before' => $b['refunds_usd_cents'],
             'voids' => $a['voided'],
+            'margin' => self::margin($a['net_usd_cents'], $this->cogs($this->from, $this->to)),
+            'margin_before' => self::margin($b['net_usd_cents'], $this->cogs($this->compareFrom, $this->compareTo)),
         ];
+    }
+
+    /** Gross margin in tenths of a percent, or null when nothing sold has a recipe cost. */
+    public static function margin(int $net, int $cogs): ?int
+    {
+        if ($net <= 0 || $cogs <= 0) {
+            return null;
+        }
+
+        return (int) round(($net - $cogs) / $net * 1000);
+    }
+
+    /** Recipe cost of what sold: the stock items paid orders took out, at their cost then. */
+    private function cogs(string $from, string $to): int
+    {
+        return (int) -StockItemMovement::query()
+            ->where('type', StockItemMovementType::Sale)
+            ->whereIn('order_id', $this->sales($from, $to)->select('orders.id'))
+            ->sum('value_usd_cents');
     }
 
     /**

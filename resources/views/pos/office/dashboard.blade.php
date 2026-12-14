@@ -143,8 +143,17 @@
             </div>
             <div class="card pos-kpi pos-desk-only">
                 <span class="pos-kpi-label">{{ __('dashboard.kpi.margin') }}</span>
-                <span class="num pos-kpi-value muted">—</span>
-                <span class="muted" style="font-size:13px">{{ __('dashboard.kpi.margin_needs_costs') }}</span>
+                @if ($kpis['margin'] === null)
+                    <span class="num pos-kpi-value muted">—</span>
+                    <span class="muted" style="font-size:13px">{{ __('dashboard.kpi.margin_needs_costs') }}</span>
+                @else
+                    <span class="num pos-kpi-value">{{ number_format($kpis['margin'] / 10, 1) }}%</span>
+                    @if ($kpis['margin_before'] !== null && ($pts = $kpis['margin'] - $kpis['margin_before']) !== 0)
+                        <span class="num pos-delta {{ $pts > 0 ? 'pos-up' : 'pos-down' }}"><x-filament::icon :icon="$pts > 0 ? H::ArrowUp : H::ArrowDown" class="pos-ic14" />{{ __('dashboard.kpi.margin_pts', ['pts' => number_format(abs($pts) / 10, 1), 'what' => $vs]) }}</span>
+                    @else
+                        <span class="muted" style="font-size:13px">{{ __('dashboard.kpi.margin_note') }}</span>
+                    @endif
+                @endif
             </div>
         </div>
 

@@ -229,7 +229,7 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - The branch picked in the sidebar is kept in the session (`office.branch_id`) and only ever read inside tenancy, so an id from another shop counts as "all branches".
 - Dashboard "today" compares with the same weekday last week; 7 and 30 days compare with the period before. A device unheard from for 10 minutes counts as offline.
 - Cash paid in riel is valued at each sale's own rate when the payment split is shown.
-- Gross margin shows "—" until items have recipe costs (the board's figure is based on recipes, which are not built yet). ⚠️ Comes with BO-Product-Edit recipes.
+- Gross margin = (net sales − recipe cost of what sold) ÷ net sales. Recipe cost is what paid orders took out of stock, at each stock item's cost then. It shows "—" until something sold has a recipe. ⚠️ Items without a recipe count as costing nothing, and refunds don't put ingredients back, so the figure is only as good as the recipes.
 - The boards' chart teal and amber were not in tokens.json; they are now `chart.teal` / `chart.amber` in board-colors.json (both repos).
 
 ## Ingredient inventory (2026-12-14)
@@ -243,3 +243,13 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Purchase orders: numbered per shop (PO-0001), draft → sent → received, or cancelled. "New purchase order" fills in the supplier's items below the reorder point, topped up to twice the reorder point and rounded up to whole L/kg/pcs. Receiving takes the counted quantity and price per line; the price becomes the item's cost.
 - ⚠️ **Sending to the supplier is not automatic.** The page shows the message, a Copy button and "Open Telegram chat" (a t.me link to the supplier's username); the owner then taps "Mark as sent". Sending through the shop's Telegram bot would need the supplier to start the bot first. Say if you want that.
 - Items can now be kept off kitchen tickets (`send_to_kitchen`) and off the customer display (`show_on_customer_display`); "Sold out today" (`branch_product.sold_out_until`) is cleared every 5 minutes by `pos:clear-sold-out` once the time passes. The switches are edited on BO-Product-Edit (next).
+
+## Item editing (BO-Product-Edit, 2026-12-14)
+
+- Sizes are entered at their full price (Medium $2.25, Large $2.75). They are still stored as before: the cheapest size becomes the item price and the others keep the difference, so the POS, sync and orders are unchanged. Changing a dollar price clears a fixed riel price for it.
+- The Chinese name (`name.zh`) is stored for the QR menu; English shows when it is empty.
+- The recipe has lines for every size and lines for one size; a size with its own lines uses only those.
+- Branches: a switch and an optional price per branch. The branch price replaces the cheapest size's price; the other sizes add the same difference.
+- "Sold out today" applies to every branch and turns back on when each branch's business day ends (its cutoff, 04:00 by default). The board says "at midnight"; the business day is what the rest of the app uses.
+- Duplicate copies sizes, modifier groups, recipe and branch prices, without barcode/SKU, and keeps the copy hidden until it is turned on.
+- The board's unsaved bar names the change ("Large price $2.50 → $2.75"); here the Save / Discard bar is always shown at the bottom, without the summary.

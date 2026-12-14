@@ -45,6 +45,8 @@ return [
         'void_count' => 'លុបចោល :n',
         'margin' => 'ប្រាក់ចំណេញដុល',
         'margin_needs_costs' => 'បង្ហាញនៅពេលទំនិញមានថ្លៃដើមរូបមន្ត',
+        'margin_pts' => ':pts ពិន្ទុ :what',
+        'margin_note' => 'គិតពីថ្លៃដើមរូបមន្ត',
     ],
 
     'by_hour' => 'ការលក់តាមម៉ោង',

@@ -7,21 +7,11 @@ namespace App\Filament\Office\Resources\Products;
 use App\Filament\Office\Resources\Products\Pages\CreateProduct;
 use App\Filament\Office\Resources\Products\Pages\EditProduct;
 use App\Filament\Office\Resources\Products\Pages\ListProducts;
-use App\Filament\Office\Resources\Products\RelationManagers\BranchSettingsRelationManager;
-use App\Filament\Office\Resources\Products\RelationManagers\VariantsRelationManager;
-use App\Filament\Support\Fields;
 use App\Filament\Support\TranslatedLabels;
 use App\Models\Category;
-use App\Models\ModifierGroup;
 use App\Models\Product;
-use App\Services\Tenancy\TenantContext;
 use BackedEnum;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -63,30 +53,7 @@ class ProductResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make()->schema([
-                Fields::translatable('name'),
-                Fields::translatable('description', required: false, textarea: true),
-                Select::make('category_id')->label(Fields::label('category'))->options(fn (): array => self::categoryOptions())->searchable(),
-                Select::make('modifierGroups')->label(Fields::label('modifier_groups'))
-                    ->relationship('modifierGroups', 'id')
-                    ->getOptionLabelFromRecordUsing(fn (ModifierGroup $record): string => (string) $record->translate('name'))
-                    ->multiple()->preload(),
-            ])->columnSpan(2),
-            Section::make()->schema([
-                Fields::usd('price_usd_cents'),
-                Fields::khr('price_khr'),
-                TextInput::make('sku')->label(Fields::label('sku'))->maxLength(64),
-                TextInput::make('barcode')->label(Fields::label('barcode'))->maxLength(64),
-                FileUpload::make('image_path')->label(Fields::label('image_path'))
-                    ->image()->disk('public')->maxSize(2048)
-                    ->directory(fn (): string => 'products/'.app(TenantContext::class)->idOrFail()),
-                TextInput::make('sort')->label(Fields::label('sort'))->integer()->default(0),
-                Toggle::make('active')->label(Fields::label('active'))->default(true),
-                Toggle::make('show_on_qr_menu')->label(Fields::label('show_on_qr_menu'))->default(true),
-                Toggle::make('track_stock')->label(Fields::label('track_stock')),
-            ])->columnSpan(1),
-        ])->columns(3);
+        return ProductForm::configure($schema);
     }
 
     public static function table(Table $table): Table
@@ -96,7 +63,7 @@ class ProductResource extends Resource
 
     public static function getRelations(): array
     {
-        return [VariantsRelationManager::class, BranchSettingsRelationManager::class];
+        return [];
     }
 
     public static function getPages(): array

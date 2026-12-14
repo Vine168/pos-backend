@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Per-branch availability and price override of a product.
  * No row = available at the normal price.
+ *
+ * @property \Illuminate\Support\Carbon|null $sold_out_until
  */
 class BranchProduct extends Model
 {

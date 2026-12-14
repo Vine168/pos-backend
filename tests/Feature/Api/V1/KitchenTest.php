@@ -170,3 +170,13 @@ describe('sent lines', function () {
         expect(asTenant($this->world->tenant, fn () => AuditLog::query()->where('action', 'order.item_voided')->count()))->toBe(0);
     });
 });
+
+it('keeps items that skip the kitchen off its tickets', function () {
+    asTenant($this->world->tenant, fn () => $this->menu->croissant->update(['send_to_kitchen' => false]));
+    sentOrder($this->pos, $this->menu);
+
+    $this->getJson('/api/v1/kitchen/tickets', $this->kitchen)
+        ->assertOk()
+        ->assertJsonCount(1, 'data.0.items')
+        ->assertJsonPath('data.0.items.0.name.en', 'Iced latte');
+});
