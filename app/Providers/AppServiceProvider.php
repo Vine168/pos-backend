@@ -51,6 +51,12 @@ class AppServiceProvider extends ServiceProvider
             'modifier_group' => ModifierGroup::class,
             'modifier' => Modifier::class,
             'exchange_rate' => ExchangeRate::class,
+            'order' => \App\Models\Order::class,
+            'order_item' => \App\Models\OrderItem::class,
+            'payment' => \App\Models\Payment::class,
+            'refund' => \App\Models\Refund::class,
+            'shift' => \App\Models\Shift::class,
+            'cash_movement' => \App\Models\CashMovement::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
@@ -73,6 +79,13 @@ class AppServiceProvider extends ServiceProvider
 
         // Pairing codes: brute-force protection per IP.
         RateLimiter::for('pairing', fn (Request $request): Limit => Limit::perMinute(10)->by('pair:'.$request->ip()));
+
+        // Orders, payments, voids, refunds, sync (they may carry a manager PIN): per device.
+        RateLimiter::for('payments', function (Request $request): Limit {
+            $user = $request->user();
+
+            return Limit::perMinute(120)->by('payments:'.($user !== null ? $user->getAuthIdentifier() : $request->ip()));
+        });
 
         // PIN login: per device (PIN lockout per staff member is handled in LoginStaffWithPin).
         RateLimiter::for('pin', function (Request $request): Limit {

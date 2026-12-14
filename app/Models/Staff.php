@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -70,6 +71,28 @@ class Staff extends Model
     public function checkPin(string $pin): bool
     {
         return Hash::check($pin, $this->pin_hash);
+    }
+
+    /**
+     * Counts a wrong PIN; locks the staff member after `pos.pin_max_attempts`.
+     * Call outside any transaction that may roll back, or the count is lost.
+     */
+    public function registerFailedPin(): void
+    {
+        $attempts = $this->failed_pin_attempts + 1;
+        $lock = $attempts >= (int) config('pos.pin_max_attempts');
+
+        $this->forceFill([
+            'failed_pin_attempts' => $lock ? 0 : $attempts,
+            'locked_until' => $lock ? Date::now()->addMinutes((int) config('pos.pin_lock_minutes')) : $this->locked_until,
+        ])->save();
+    }
+
+    public function clearFailedPins(): void
+    {
+        if ($this->failed_pin_attempts !== 0 || $this->locked_until !== null) {
+            $this->forceFill(['failed_pin_attempts' => 0, 'locked_until' => null])->save();
+        }
     }
 
     public function isManager(): bool

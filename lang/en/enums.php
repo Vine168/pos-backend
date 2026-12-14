@@ -11,4 +11,12 @@ return [
     'StaffRole' => ['manager' => 'Manager', 'cashier' => 'Cashier', 'waiter' => 'Waiter', 'kitchen' => 'Kitchen'],
     'DeviceType' => ['pos' => 'POS', 'kitchen' => 'Kitchen display', 'customer_display' => 'Customer display'],
     'RoundingMode' => ['half_up' => 'Nearest (halves up)', 'up' => 'Always up', 'down' => 'Always down'],
+    'OrderStatus' => ['open' => 'Open', 'sent' => 'Sent to kitchen', 'paid' => 'Paid', 'voided' => 'Voided', 'refunded' => 'Refunded'],
+    'OrderSource' => ['pos' => 'POS', 'waiter' => 'Waiter', 'qr' => 'QR menu'],
+    'OrderType' => ['dine_in' => 'Dine in', 'takeaway' => 'Takeaway', 'delivery' => 'Delivery'],
+    'KitchenStatus' => ['pending' => 'Pending', 'sent' => 'Sent', 'preparing' => 'Preparing', 'ready' => 'Ready', 'served' => 'Served', 'cancelled' => 'Cancelled'],
+    'PaymentMethod' => ['cash' => 'Cash', 'khqr' => 'KHQR', 'card' => 'Card', 'other' => 'Other'],
+    'PaymentStatus' => ['pending' => 'Pending', 'confirmed' => 'Paid', 'failed' => 'Failed', 'expired' => 'Expired'],
+    'DiscountType' => ['percent' => 'Percent', 'amount' => 'Amount'],
+    'CashMovementType' => ['in' => 'Cash in', 'out' => 'Cash out'],
 ];

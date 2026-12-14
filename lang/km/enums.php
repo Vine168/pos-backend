@@ -12,4 +12,12 @@ return [
     'StaffRole' => ['manager' => 'អ្នកគ្រប់គ្រង', 'cashier' => 'អ្នកគិតលុយ', 'waiter' => 'អ្នករត់តុ', 'kitchen' => 'ផ្ទះបាយ'],
     'DeviceType' => ['pos' => 'POS', 'kitchen' => 'អេក្រង់ផ្ទះបាយ', 'customer_display' => 'អេក្រង់អតិថិជន'],
     'RoundingMode' => ['half_up' => 'ជិតបំផុត (ពាក់កណ្តាលឡើង)', 'up' => 'ឡើងជានិច្ច', 'down' => 'ចុះជានិច្ច'],
+    'OrderStatus' => ['open' => 'បើក', 'sent' => 'បានផ្ញើទៅផ្ទះបាយ', 'paid' => 'បានបង់', 'voided' => 'បានលុបចោល', 'refunded' => 'បានសងប្រាក់វិញ'],
+    'OrderSource' => ['pos' => 'POS', 'waiter' => 'អ្នករត់តុ', 'qr' => 'ម៉ឺនុយ QR'],
+    'OrderType' => ['dine_in' => 'ញ៉ាំនៅហាង', 'takeaway' => 'ខ្ចប់', 'delivery' => 'ដឹកជញ្ជូន'],
+    'KitchenStatus' => ['pending' => 'រង់ចាំ', 'sent' => 'បានផ្ញើ', 'preparing' => 'កំពុងរៀបចំ', 'ready' => 'រួចរាល់', 'served' => 'បានបម្រើ', 'cancelled' => 'បានបោះបង់'],
+    'PaymentMethod' => ['cash' => 'សាច់ប្រាក់', 'khqr' => 'KHQR', 'card' => 'កាត', 'other' => 'ផ្សេងៗ'],
+    'PaymentStatus' => ['pending' => 'កំពុងរង់ចាំ', 'confirmed' => 'បានបង់', 'failed' => 'បរាជ័យ', 'expired' => 'ផុតកំណត់'],
+    'DiscountType' => ['percent' => 'ភាគរយ', 'amount' => 'ចំនួនទឹកប្រាក់'],
+    'CashMovementType' => ['in' => 'ដាក់ប្រាក់ចូល', 'out' => 'ដកប្រាក់ចេញ'],
 ];

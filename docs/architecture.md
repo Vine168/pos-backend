@@ -55,6 +55,19 @@ All arithmetic lives in `app/Services/Money`. No floats anywhere.
 - `add` / `multiply` / `sum` throw `OverflowException` rather than silently becoming floats.
 - `MoneyFormatter` renders the design spec format: `$3.50 · ៛14,000`, negatives `−$1.00`.
 
+### Orders and payments
+
+- `OrderCalculator` is the only place order totals are computed: subtotal → order discount
+  (spread over lines with `allocate`) → service charge → tax (inclusive or on top) → total,
+  then `total_khr` at the order's rate and riel rounding.
+- Each order snapshots the exchange rate in effect when it was opened, the riel rounding, tax
+  and service charge, so reports never change when settings do.
+- `CashTender` settles cash tendered in USD and/or KHR: the riel owed is the rounded riel price
+  the customer sees; change is in riel unless the cashier gives some in dollars.
+- `ShiftCash` works out the cash expected in a drawer per currency.
+- Orders, items, payments, refunds, shifts and cash movements use **UUIDs made by the POS**,
+  which double as idempotency keys (`app/Services/Pos/ClientIds.php`).
+
 ## Errors
 
 Every error on `api/*` and `webhooks/*` (or any request expecting JSON) is rendered by

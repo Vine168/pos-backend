@@ -31,3 +31,42 @@ Other choices:
   PIN login and payment endpoints.
 - Horizon dashboard open only in the local environment until the `super_admin` role exists.
 - Khmer strings in `lang/km` were written by Claude and need review by a native speaker.
+
+## Phase 1 (2026-12-14)
+
+1. **Devices authenticate with Sanctum tokens; staff act through a PIN session** on that device
+   (`X-Staff-Token`, stored as a SHA-256 hash). One staff session per device.
+2. **PINs need not be unique**: the POS shows the staff list from bootstrap and sends the chosen
+   `staff_id` with the PIN. Wrong PINs and unknown staff get the same answer (`INVALID_PIN`).
+   5 wrong PINs lock that staff member for 5 minutes (`config/pos.php`).
+3. **Back office**: `/office` (shop owners and managers, tenant-scoped) and `/admin`
+   (super admins, no tenancy). Demo data: `php artisan db:seed` — see README.
+
+## Phase 2 (2026-12-14)
+
+1. **Client prices are never trusted.** The server prices each new line from the catalog
+   (branch price + variant + options). A different `unit_price_usd_cents` is refused
+   (`PRICE_MISMATCH`) unless it is an explicit `price_override`, which needs a manager.
+   Lines already on an order keep their price when the menu changes.
+   ⚠️ *To confirm:* orders taken **offline at an old price** are refused on sync until the
+   POS re-sends them as an approved override (or at the new price). Accepting stale prices
+   automatically would let a client claim any price by back-dating `opened_at`.
+2. **Manager approval** = the signed-in staff member is a manager, or `approval: {staff_id, pin}`
+   of a manager of the branch. Wrong approval PINs count towards that manager's lockout.
+   Needed for: voids, refunds, price overrides, discounts above the shop's cashier limit
+   (default 10%). All of these, plus shift open/close, cash in/out and "no sale" drawer opens,
+   are in the audit log.
+3. **Partial payments are allowed** (split cash + card). An order becomes `paid` once confirmed
+   payments cover the total; an order with any payment can no longer be edited, only refunded.
+4. **Card / other payments are recorded as confirmed by the cashier** (external terminal,
+   bank transfer) with an optional reference. KHQR is refused here and comes in Phase 3
+   through a gateway, confirmed only by the provider.
+5. **Cash change is given in riel by default**, at the shop's riel rounding; `change_usd_cents`
+   lets the cashier give whole dollars, and the API suggests a `mixed_change` ($ + ៛).
+6. **Shift close**: difference per currency, plus a total in USD at today's rate. A note is
+   required above $1 (`POS_VARIANCE_NOTE_THRESHOLD_USD_CENTS`). Cash out does not need a
+   manager (audited only). ⚠️ *To confirm* if pay-outs should need approval.
+7. **Order numbers** restart at 1 each business day per branch (`#001`); the business day ends
+   at the branch cutoff (default 04:00 local time).
+8. **Offline sync** (`POST /sync`) replays queued operations in order; each runs on its own and
+   returns its own status, and resending a batch is safe (every id is a client UUID).

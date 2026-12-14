@@ -24,6 +24,35 @@ has shipped in v1.
 | `HTTP_ERROR` | 4xx | Any other client error |
 | `SERVER_ERROR` | 500 | Unexpected error (details hidden) |
 | `TENANT_CONTEXT_MISSING` | 500 | Server bug: tenant data accessed without a tenant |
+| `INVALID_PAIRING_CODE` | 422 | Pairing code unknown, used or expired |
+| `DEVICE_REVOKED` | 401 | The device was revoked in the back office |
+| `NOT_A_DEVICE` | 403 | A device-only endpoint called with a non-device token |
+| `TENANT_SUSPENDED` | 403 | The shop is suspended |
+| `INVALID_PIN` | 422 | Wrong PIN or unknown/inactive staff (same answer for both) |
+| `STAFF_LOCKED` | 423 | Too many wrong PINs; locked for a few minutes |
+| `STAFF_NOT_ALLOWED_HERE` | 422 | Staff member is assigned to another branch |
+| `STAFF_SESSION_REQUIRED` | 401 | Missing/expired `X-Staff-Token` |
+| `EXCHANGE_RATE_NOT_SET` | 409 | The shop has no USD→KHR rate yet |
+| `ID_CONFLICT` | 409 | A client-generated UUID already belongs to another record (or another shop) |
+| `ORDER_NOT_EDITABLE` | 409 | The order has payments or is closed |
+| `ORDER_VERSION_CONFLICT` | 409 | `version` sent does not match the server's (another device changed it) |
+| `ORDER_ALREADY_PAID` | 409 | Payment on an order with nothing left to pay |
+| `ORDER_CLOSED` | 409 | Payment on a voided or refunded order |
+| `ORDER_HAS_PAYMENTS` | 409 | Void of an order with confirmed payments |
+| `ORDER_NOT_PAID` | 409 | Refund of an unpaid order |
+| `PRODUCT_UNAVAILABLE` | 422 | Inactive/deleted product or variant, or not sold at this branch |
+| `INVALID_MODIFIERS` | 422 | Modifier not offered for the product, or group min/max not met |
+| `PRICE_MISMATCH` | 422 | Client price differs from the catalog and is not an approved override |
+| `MANAGER_APPROVAL_REQUIRED` | 403 | Void, refund, price override or large discount without `approval` |
+| `MANAGER_APPROVAL_INVALID` | 422 | `approval` staff is not a manager here, or wrong PIN (counts towards lockout) |
+| `SHIFT_NOT_OPEN` | 409 | Cash payment/refund/movement with no open shift on the device |
+| `SHIFT_ALREADY_OPEN` | 409 | Opening a second shift on a device |
+| `SHIFT_CLOSED` | 409 | Cash movement on a closed shift |
+| `VARIANCE_NOTE_REQUIRED` | 422 | Closing a shift with a cash difference over the threshold and no note |
+| `INSUFFICIENT_TENDER` | 422 | Cash payment with nothing tendered |
+| `AMOUNT_EXCEEDS_DUE` | 422 | Card/other payment larger than the amount due |
+| `REFUND_EXCEEDS_PAID` | 422 | Refund larger than paid minus already refunded |
+| `PAYMENT_METHOD_NOT_SUPPORTED` | 422 | Method not supported by this endpoint (e.g. KHQR before a gateway is set up) |
 
 Domain-specific codes (e.g. `ORDER_ALREADY_PAID`, `PAYMENT_EXPIRED`) are added to the enum and
 this table with the features that raise them.

@@ -35,6 +35,28 @@ enum ErrorCode: string
     case StaffSessionRequired = 'STAFF_SESSION_REQUIRED';
     case ExchangeRateNotSet = 'EXCHANGE_RATE_NOT_SET';
 
+    // Orders, payments & shifts
+    case IdConflict = 'ID_CONFLICT';
+    case OrderNotEditable = 'ORDER_NOT_EDITABLE';
+    case OrderVersionConflict = 'ORDER_VERSION_CONFLICT';
+    case OrderAlreadyPaid = 'ORDER_ALREADY_PAID';
+    case OrderClosed = 'ORDER_CLOSED';
+    case OrderHasPayments = 'ORDER_HAS_PAYMENTS';
+    case OrderNotPaid = 'ORDER_NOT_PAID';
+    case ProductUnavailable = 'PRODUCT_UNAVAILABLE';
+    case InvalidModifiers = 'INVALID_MODIFIERS';
+    case PriceMismatch = 'PRICE_MISMATCH';
+    case ManagerApprovalRequired = 'MANAGER_APPROVAL_REQUIRED';
+    case ManagerApprovalInvalid = 'MANAGER_APPROVAL_INVALID';
+    case ShiftNotOpen = 'SHIFT_NOT_OPEN';
+    case ShiftAlreadyOpen = 'SHIFT_ALREADY_OPEN';
+    case ShiftClosed = 'SHIFT_CLOSED';
+    case VarianceNoteRequired = 'VARIANCE_NOTE_REQUIRED';
+    case InsufficientTender = 'INSUFFICIENT_TENDER';
+    case AmountExceedsDue = 'AMOUNT_EXCEEDS_DUE';
+    case RefundExceedsPaid = 'REFUND_EXCEEDS_PAID';
+    case PaymentMethodNotSupported = 'PAYMENT_METHOD_NOT_SUPPORTED';
+
     public function defaultStatus(): int
     {
         return match ($this) {
@@ -54,6 +76,9 @@ enum ErrorCode: string
             self::NotADevice, self::TenantSuspended => 403,
             self::StaffLocked => 423,
             self::ExchangeRateNotSet => 409,
+            self::IdConflict, self::OrderNotEditable, self::OrderVersionConflict, self::OrderAlreadyPaid, self::OrderClosed, self::OrderHasPayments, self::OrderNotPaid, self::ShiftNotOpen, self::ShiftAlreadyOpen, self::ShiftClosed => 409,
+            self::ProductUnavailable, self::InvalidModifiers, self::PriceMismatch, self::ManagerApprovalInvalid, self::VarianceNoteRequired, self::InsufficientTender, self::AmountExceedsDue, self::RefundExceedsPaid, self::PaymentMethodNotSupported => 422,
+            self::ManagerApprovalRequired => 403,
         };
     }
 

@@ -15,4 +15,7 @@ return [
 
     // Rate used for a brand-new tenant until the owner sets their own (sample in the design spec).
     'default_usd_to_khr' => (int) env('POS_DEFAULT_USD_TO_KHR', 4000),
+
+    // Closing a shift with a total cash difference above this (USD cents) needs a note.
+    'variance_note_threshold_usd_cents' => (int) env('POS_VARIANCE_NOTE_THRESHOLD_USD_CENTS', 100),
 ];

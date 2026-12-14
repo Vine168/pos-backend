@@ -36,6 +36,18 @@ Port already taken? Change `APP_PORT`, `FORWARD_DB_PORT`, `FORWARD_REDIS_PORT` o
 `REVERB_FORWARD_PORT` in `.env` and run `docker compose up -d` again (keep `APP_URL` in sync with `APP_PORT`).
 On Linux, set `DOCKER_UID` / `DOCKER_GID` in `.env` to the output of `id -u` / `id -g` before the first build.
 
+### Demo data
+
+`make fresh` (or `docker compose exec app php artisan db:seed`) creates, outside production:
+
+| Who | Where | Sign in |
+| --- | --- | --- |
+| Super admin | http://localhost:8000/admin | `admin@pos.test` / `password` |
+| Owner of *Kafe Mekong* | http://localhost:8000/office | `owner@kafemekong.test` / `password` |
+| Staff PINs (POS) | Riverside branch | Sokha (manager) `1111`, Dara (cashier) `1234`, Bopha (waiter) `2222`; Vuthy `3333` works at Toul Tom Poung |
+
+Pair a POS from **Office → Devices → Pairing code**. API flows: [docs/pos-api.md](docs/pos-api.md).
+
 ### Services
 
 | Service | Role |
@@ -80,9 +92,11 @@ app/Exceptions         ApiException + JSON renderer, tenancy exceptions
 app/Http/Controllers/Api/V1   thin controllers (FormRequest → Action → Resource)
 app/Models/Concerns    BelongsToTenant
 app/Services/Money     all money math (integer cents / riel only)
+app/Services/Pos       POS context, manager approval, shift cash
+app/Filament           back office (/office) and platform admin (/admin) panels
 app/Services/Tenancy   TenantContext
 routes/api/v1.php      API v1 routes
 lang/{en,km}           translations
 docker/                Dockerfile, nginx, postgres init
-docs/                  architecture, error codes, decisions
+docs/                  architecture, POS API flows, error codes, decisions
 ```

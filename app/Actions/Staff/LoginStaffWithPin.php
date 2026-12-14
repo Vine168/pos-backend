@@ -39,13 +39,13 @@ final readonly class LoginStaffWithPin
         }
 
         if (! $staff->checkPin($pin)) {
-            $this->recordFailure($staff);
+            $staff->registerFailedPin();
 
             throw new ApiException($staff->isLocked() ? ErrorCode::StaffLocked : ErrorCode::InvalidPin);
         }
 
         return DB::transaction(function () use ($device, $staff): StaffLogin {
-            $staff->forceFill(['failed_pin_attempts' => 0, 'locked_until' => null])->save();
+            $staff->clearFailedPins();
 
             // One active staff session per device.
             $device->staffSessions()->whereNull('ended_at')->update(['ended_at' => Date::now()]);
@@ -61,16 +61,5 @@ final readonly class LoginStaffWithPin
 
             return new StaffLogin($staff, $session, $token);
         });
-    }
-
-    private function recordFailure(Staff $staff): void
-    {
-        $attempts = $staff->failed_pin_attempts + 1;
-        $lock = $attempts >= (int) config('pos.pin_max_attempts');
-
-        $staff->forceFill([
-            'failed_pin_attempts' => $lock ? 0 : $attempts,
-            'locked_until' => $lock ? Date::now()->addMinutes((int) config('pos.pin_lock_minutes')) : $staff->locked_until,
-        ])->save();
     }
 }

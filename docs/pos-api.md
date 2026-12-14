@@ -1,0 +1,52 @@
+# POS API flows (v1)
+
+Field-level docs: Scramble at `/docs/api`. Every request below sends the device token
+(`Authorization: Bearer …`) and, except pairing and PIN login, the staff session
+(`X-Staff-Token`). Amounts are integers: USD cents, whole riel.
+
+## Start of day
+
+1. `POST /api/v1/devices/pair` with the code from the back office → device token.
+2. `GET /api/v1/bootstrap` → settings, rate, catalog, staff (store for offline use).
+3. `POST /api/v1/staff/pin-login` `{staff_id, pin}` → `staff_token`.
+4. `POST /api/v1/shifts` `{id, opening_cash_usd_cents, opening_cash_khr}`.
+
+## A sale
+
+1. `POST /api/v1/orders` `{id, type, items: [{id, product_id, variant_id?, qty, modifier_ids?}], discount?}`
+   → 201 with server totals (`total_usd_cents`, `total_khr`, `due_*`) and `version`.
+   Send the whole order again (same `id`, plus `version`) to change it; `send_to_kitchen: true` sends it.
+2. `POST /api/v1/orders/{id}/payments`
+   - cash: `{id, method: "cash", tendered_usd_cents?, tendered_khr?, change_usd_cents?}`
+   - card / other: `{id, method, amount_usd_cents, reference?}`
+   → payment (`change_khr`, `mixed_change`) and the updated order (`status: "paid"` when covered).
+
+## Corrections (need a manager: signed in, or `approval: {staff_id, pin}`)
+
+- Price override: an item with `unit_price_usd_cents` and `price_override: true`.
+- Discount above the cashier limit.
+- `POST /api/v1/orders/{id}/void` `{reason}` — unpaid orders only.
+- `POST /api/v1/orders/{id}/refunds` `{id, amount_usd_cents, reason, method?: cash|other, currency?: usd|khr}`.
+
+## Drawer
+
+- `GET /api/v1/shifts/current` — expected cash right now.
+- `POST /api/v1/shifts/{id}/cash-movements` `{id, type: in|out, amount_usd_cents, amount_khr, reason}`.
+- `POST /api/v1/drawer-open` `{reason}` — drawer opened without a sale (audited).
+- `POST /api/v1/shifts/{id}/close` `{counted_cash_usd_cents, counted_cash_khr, variance_note?}`.
+
+## Offline
+
+Queue the same bodies while offline and send them with `POST /api/v1/sync`:
+
+```json
+{ "operations": [
+  { "op": "shift.open", "data": { "id": "…", "opening_cash_usd_cents": 2000, "opening_cash_khr": 0 } },
+  { "op": "order.save", "data": { "id": "…", "opened_at": "2026-12-14T03:10:00Z", "items": [] } },
+  { "op": "payment.create", "order_id": "…", "data": { "id": "…", "method": "cash", "tendered_usd_cents": 500 } }
+] }
+```
+
+Ops: `order.save`, `order.void`, `payment.create`, `refund.create`, `shift.open`, `shift.close`,
+`cash_movement.create`. The response has one result per operation
+(`status`, and `code` / `message` / `errors` on failure). Resending a batch is safe.

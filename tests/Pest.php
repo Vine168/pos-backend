@@ -5,10 +5,16 @@ declare(strict_types=1);
 use App\Models\Branch;
 use App\Models\Device;
 use App\Models\ExchangeRate;
+use App\Models\Modifier;
+use App\Models\ModifierGroup;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Staff;
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\PosMenu;
 use Tests\TestCase;
 use Tests\TestWorld;
 
@@ -75,4 +81,59 @@ function deviceHeaders(Device $device, ?Staff $staff = null): array
     }
 
     return $headers;
+}
+
+/**
+ * A small menu in the world's tenant: an iced latte ($3.50) with a Large variant
+ * (+$0.50) and an optional toppings group (pearl +$0.25, jelly +$0.30), and a
+ * croissant ($2.00).
+ */
+function menu(TestWorld $world): PosMenu
+{
+    return asTenant($world->tenant, function (): PosMenu {
+        $latte = Product::factory()->price(350)->create(['name' => ['en' => 'Iced latte', 'km' => 'ឡាតេទឹកកក']]);
+        $large = ProductVariant::factory()->create(['product_id' => $latte->id, 'name' => ['en' => 'Large', 'km' => 'ធំ'], 'price_delta_usd_cents' => 50]);
+        $toppings = ModifierGroup::factory()->create();
+        $pearl = Modifier::factory()->create(['modifier_group_id' => $toppings->id, 'price_usd_cents' => 25]);
+        $jelly = Modifier::factory()->create(['modifier_group_id' => $toppings->id, 'name' => ['en' => 'Jelly', 'km' => 'ចាហួយ'], 'price_usd_cents' => 30]);
+        $latte->modifierGroups()->attach($toppings->id);
+        $croissant = Product::factory()->price(200)->create(['name' => ['en' => 'Croissant', 'km' => 'នំក្រូសង់']]);
+
+        return new PosMenu($latte, $large, $toppings, $pearl, $jelly, $croissant);
+    });
+}
+
+/**
+ * One order line for the API.
+ *
+ * @param  array<string, mixed>  $extra
+ * @return array<string, mixed>
+ */
+function line(Product $product, int $qty = 1, array $extra = []): array
+{
+    return ['id' => (string) Str::uuid(), 'product_id' => $product->id, 'qty' => $qty] + $extra;
+}
+
+/**
+ * @param  list<array<string, mixed>>  $items
+ * @param  array<string, mixed>  $extra
+ * @return array<string, mixed>
+ */
+function orderPayload(array $items, array $extra = []): array
+{
+    return ['id' => (string) Str::uuid(), 'items' => $items] + $extra;
+}
+
+/**
+ * Opens a shift on the device through the API and returns its id.
+ *
+ * @param  array<string, string>  $headers  device + staff headers
+ */
+function openShift(array $headers, int $usdCents = 0, int $khr = 0): string
+{
+    $id = (string) Str::uuid();
+
+    test()->postJson('/api/v1/shifts', ['id' => $id, 'opening_cash_usd_cents' => $usdCents, 'opening_cash_khr' => $khr], $headers)->assertCreated();
+
+    return $id;
 }
