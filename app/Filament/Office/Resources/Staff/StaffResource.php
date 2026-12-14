@@ -10,6 +10,7 @@ use App\Filament\Support\Fields;
 use App\Filament\Support\TranslatedLabels;
 use App\Models\Branch;
 use App\Models\Staff;
+use App\Models\User;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -19,10 +20,11 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 class StaffResource extends Resource
 {
@@ -35,6 +37,14 @@ class StaffResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static ?int $navigationSort = 40;
+
+    /** BO-Staff: only the owner manages staff. */
+    public static function canAccess(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->isOwner() && parent::canAccess();
+    }
 
     public static function getNavigationLabel(): string
     {
@@ -72,14 +82,57 @@ class StaffResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('branch')
+                ->withMax('sessions as last_active_at', 'last_activity_at'))
+            ->heading(fn (): string => __('staff.list', ['n' => Staff::query()->count()]))
+            ->description(__('staff.pin_note'))
+            ->defaultSort('name')
             ->columns([
-                TextColumn::make('name')->label(Fields::label('name'))->searchable()->sortable(),
-                TextColumn::make('role')->label(Fields::label('role'))->badge(),
-                TextColumn::make('branch.name')->label(Fields::label('branch'))->placeholder(Fields::label('all_branches')),
-                IconColumn::make('active')->label(Fields::label('active'))->boolean(),
+                TextColumn::make('name')->label(Fields::label('name'))->searchable()->sortable()->weight('semibold'),
+                TextColumn::make('role')->label(Fields::label('role'))->badge()->color('gray'),
+                TextColumn::make('branch.name')->label(Fields::label('branch'))->placeholder(__('staff.all')),
+                TextColumn::make('last_active_at')->label(__('staff.last_active'))
+                    ->formatStateUsing(fn (mixed $state): string => self::lastActive($state))
+                    ->placeholder(__('staff.never'))->sortable(),
+                TextColumn::make('status')->label(__('products.status'))->badge()
+                    ->state(fn (Staff $record): string => match (true) {
+                        ! $record->active => 'inactive',
+                        $record->isLocked() => 'locked',
+                        default => 'active',
+                    })
+                    ->formatStateUsing(fn (string $state): string => __('staff.statuses.'.$state))
+                    ->color(fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'locked' => 'danger',
+                        default => 'gray',
+                    })
+                    ->icon(fn (string $state): Heroicon => match ($state) {
+                        'active' => Heroicon::OutlinedCheckCircle,
+                        'locked' => Heroicon::OutlinedLockClosed,
+                        default => Heroicon::OutlinedMinusCircle,
+                    }),
             ])
             ->filters([SelectFilter::make('role')->label(Fields::label('role'))->options(StaffRole::class)])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
+    }
+
+    /** "Today 15:02", "Yesterday", "12 Dec" in the shop's time zone. */
+    private static function lastActive(mixed $state): string
+    {
+        if (blank($state)) {
+            return __('staff.never');
+        }
+
+        $user = auth()->user();
+        $tz = $user instanceof User && $user->tenant !== null ? $user->tenant->timezone : config('app.timezone');
+        $at = Carbon::parse((string) $state, 'UTC')->timezone($tz);
+        $today = Carbon::now($tz)->startOfDay();
+
+        return match (true) {
+            $at->greaterThanOrEqualTo($today) => __('staff.today_at', ['time' => $at->format('H:i')]),
+            $at->greaterThanOrEqualTo($today->copy()->subDay()) => __('staff.yesterday'),
+            default => $at->translatedFormat('j M'),
+        };
     }
 
     public static function getPages(): array

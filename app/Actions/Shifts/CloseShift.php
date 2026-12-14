@@ -28,6 +28,11 @@ final readonly class CloseShift
 
     public function handle(PosContext $context, Shift $shift, int $countedUsdCents, int $countedKhr, ?string $note): Shift
     {
+        // BO-Staff: waiters don't close the shift.
+        if (! $context->staff->role->canCloseShift()) {
+            throw new ApiException(ErrorCode::Forbidden);
+        }
+
         return DB::transaction(function () use ($context, $shift, $countedUsdCents, $countedKhr, $note): Shift {
             $shift = Shift::query()->lockForUpdate()->findOrFail($shift->id);
 

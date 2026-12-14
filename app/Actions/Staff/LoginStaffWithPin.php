@@ -30,7 +30,8 @@ final readonly class LoginStaffWithPin
             throw new ApiException(ErrorCode::InvalidPin);
         }
 
-        if (! $staff->worksAt($device->branch_id)) {
+        // BO-Staff: kitchen staff don't sell; kitchen screens need no PIN.
+        if (! $staff->worksAt($device->branch_id) || ! $staff->role->canUsePos()) {
             throw new ApiException(ErrorCode::StaffNotAllowedHere);
         }
 

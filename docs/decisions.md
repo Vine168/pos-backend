@@ -259,3 +259,13 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - New `modifiers.is_default` (new migration): the shop's default option is picked already when the POS sheet opens ("shop default 70%" on POS-Modifiers). A group can have at most as many defaults as it allows picks. The API sends `is_default` (bootstrap) and `default` (QR menu catalog).
 - "Customer must pick" offers four choices that set the old min / max / required columns: Exactly 1, Optional up to 1, Optional several (up to N), At least 1 (up to N).
 - Options are edited inline on the group (name, Khmer, extra price, default, drag to reorder). The POS sheet now shows groups in the item's own order instead of the groups' global order.
+
+## Staff & roles (BO-Staff, 2026-12-14)
+
+- ⚠️ **The permission table on BO-Staff is now enforced, not just shown.** Before this, every role could do almost everything on the till. Now:
+  - Kitchen staff can't sign in on a till; the POS lock screen hides them. They are meant for the kitchen screen only.
+  - Waiters can still give discounts and refunds, but each one needs a manager PIN. The board says "No"; a manager PIN matches how refunds already worked.
+  - Only managers, cashiers and the owner can close a shift.
+  - Staff & roles and Billing in the back office are owner-only. Managers no longer see them.
+- The board's "Open drawer without a sale" row is left out because there is no such action in the app. "Custom role" and an "Invited" status are not built: staff are added with a PIN, not invited by email.
+- "Last active" is the latest POS session activity for that person.

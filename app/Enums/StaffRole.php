@@ -29,4 +29,28 @@ enum StaffRole: string implements HasLabel
     {
         return $this->label();
     }
+
+    /** Sells and takes payment on a till or waiter device (BO-Staff). */
+    public function canUsePos(): bool
+    {
+        return $this !== self::Kitchen;
+    }
+
+    /** Can close the shift and count the drawer (BO-Staff). */
+    public function canCloseShift(): bool
+    {
+        return $this === self::Manager || $this === self::Cashier;
+    }
+
+    /**
+     * Discount (basis points of the subtotal) above which a manager's PIN is
+     * needed; a manager approves their own. Waiters need one for any discount.
+     */
+    public function discountLimitBp(int $cashierLimitBp): int
+    {
+        return match ($this) {
+            self::Manager, self::Cashier => $cashierLimitBp,
+            self::Waiter, self::Kitchen => 0,
+        };
+    }
 }

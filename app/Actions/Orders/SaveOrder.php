@@ -108,7 +108,7 @@ final readonly class SaveOrder
             $rounding,
         );
 
-        [$discountChanged, $discountNeedsApproval] = $this->discountState($input, $existing, $totals, $tenant->cashier_discount_limit_bp);
+        [$discountChanged, $discountNeedsApproval] = $this->discountState($input, $existing, $totals, $context->staff->role->discountLimitBp($tenant->cashier_discount_limit_bp));
         $overrides = array_filter($lines, fn (PricedLine $line): bool => $line->newOverride);
 
         $approver = $discountNeedsApproval || $overrides !== [] || $itemVoids !== []

@@ -44,7 +44,8 @@ class Subscription extends Page
     {
         $user = auth()->user();
 
-        return $user instanceof User && $user->isTenantUser();
+        // BO-Staff: billing & subscription is the owner's.
+        return $user instanceof User && $user->isOwner();
     }
 
     public function subscription(): ?SubscriptionModel
