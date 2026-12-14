@@ -58,4 +58,16 @@ class Branch extends Model
     {
         return $this->timezone ?? $this->tenant->timezone;
     }
+
+    /** Short label for tight spots, e.g. "Toul Kork" → "TK", "BKK1" stays "BKK1" (BO-Products). */
+    public function shortName(): string
+    {
+        $words = preg_split('/\s+/u', trim($this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if (count($words) <= 1) {
+            return mb_strtoupper(mb_substr($this->name, 0, 5));
+        }
+
+        return mb_strtoupper(implode('', array_map(fn (string $w): string => mb_substr($w, 0, 1), array_slice($words, 0, 4))));
+    }
 }

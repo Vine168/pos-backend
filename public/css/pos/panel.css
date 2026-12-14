@@ -127,6 +127,9 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
 .fi-body .fi-btn.fi-color-primary:not(.fi-outlined) { background: var(--color-brand-600); color: var(--color-bg-surface); }
 .fi-body .fi-btn.fi-color-primary:not(.fi-outlined):hover { background: var(--color-brand-hover); color: var(--color-bg-surface); }
 .fi-body .fi-btn.fi-color-primary:not(.fi-outlined) .fi-icon { color: inherit; }
+.fi-body .fi-btn.fi-color-danger:not(.fi-outlined) { background: var(--color-danger-fill); color: var(--color-bg-surface); }
+.fi-body .fi-btn.fi-color-danger:not(.fi-outlined):hover { background: var(--color-danger-hover); }
+.fi-body .fi-btn.fi-color-danger:not(.fi-outlined) .fi-icon { color: inherit; }
 
 /* ---------- Custom pages (.pos-page): same header bar and body ---------- */
 .pos.pos-page { min-height: 100vh; display: flex; flex-direction: column; }
