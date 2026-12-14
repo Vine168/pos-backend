@@ -25,4 +25,25 @@ return [
     // QR menu: orders a visitor (IP) / one QR code may place per 10 minutes.
     'qr_orders_per_client' => (int) env('POS_QR_ORDERS_PER_CLIENT', 5),
     'qr_orders_per_code' => (int) env('POS_QR_ORDERS_PER_CODE', 30),
+
+    // One-time codes for owner sign-up / sign-in / password reset.
+    // Driver "log" writes codes to the log (development only; refused in production).
+    'otp' => [
+        'driver' => env('OTP_DRIVER', 'log'),
+        'ttl_minutes' => (int) env('OTP_TTL_MINUTES', 10),
+        'resend_seconds' => (int) env('OTP_RESEND_SECONDS', 60),
+        'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),
+        'max_per_hour' => (int) env('OTP_MAX_PER_HOUR', 5),
+        'max_per_ip_hour' => (int) env('OTP_MAX_PER_IP_HOUR', 20),
+    ],
+
+    // Plan a new self-signed-up shop starts on (its free trial); none = no subscription yet.
+    'signup_plan' => env('POS_SIGNUP_PLAN'),
+
+    // "Need help?" link in the setup wizard (e.g. https://t.me/yoursupport); hidden when empty.
+    'support_url' => env('POS_SUPPORT_URL'),
+
+    // Owner sign-in (office and device setup): wrong passwords before a pause, and the pause.
+    'login_max_attempts' => (int) env('POS_LOGIN_MAX_ATTEMPTS', 5),
+    'login_lock_minutes' => (int) env('POS_LOGIN_LOCK_MINUTES', 5),
 ];

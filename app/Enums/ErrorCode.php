@@ -34,6 +34,9 @@ enum ErrorCode: string
     case StaffNotAllowedHere = 'STAFF_NOT_ALLOWED_HERE';
     case StaffSessionRequired = 'STAFF_SESSION_REQUIRED';
     case ExchangeRateNotSet = 'EXCHANGE_RATE_NOT_SET';
+    case InvalidLogin = 'INVALID_LOGIN';
+    case LoginLocked = 'LOGIN_LOCKED';
+    case SetupTokenInvalid = 'SETUP_TOKEN_INVALID';
 
     // Orders, payments & shifts
     case IdConflict = 'ID_CONFLICT';
@@ -89,7 +92,8 @@ enum ErrorCode: string
             self::InvalidPairingCode, self::InvalidPin, self::StaffNotAllowedHere => 422,
             self::DeviceRevoked, self::StaffSessionRequired => 401,
             self::NotADevice, self::TenantSuspended => 403,
-            self::StaffLocked => 423,
+            self::StaffLocked, self::LoginLocked => 423,
+            self::InvalidLogin, self::SetupTokenInvalid => 401,
             self::ExchangeRateNotSet => 409,
             self::IdConflict, self::OrderNotEditable, self::OrderVersionConflict, self::OrderAlreadyPaid, self::OrderClosed, self::OrderHasPayments, self::OrderHasDiscount, self::OrderNotPaid, self::ShiftNotOpen, self::ShiftAlreadyOpen, self::ShiftClosed => 409,
             self::ProductUnavailable, self::InvalidModifiers, self::PriceMismatch, self::ManagerApprovalInvalid, self::VarianceNoteRequired, self::InsufficientTender, self::AmountExceedsDue, self::RefundExceedsPaid, self::PaymentMethodNotSupported => 422,

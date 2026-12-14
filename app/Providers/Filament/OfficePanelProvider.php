@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Office\Auth\ForgotPassword;
+use App\Filament\Office\Auth\Login;
+use App\Filament\Office\Auth\Signup;
+use App\Http\Middleware\Panels\EnsureShopSetUp;
 use App\Http\Middleware\Panels\RestrictSuspendedOffice;
+use App\Http\Middleware\Panels\SetGuestLocale;
 use App\Http\Middleware\Panels\SetOfficeTenant;
 use App\Models\User;
 use Filament\Http\Middleware\Authenticate;
@@ -15,7 +20,9 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,7 +38,10 @@ class OfficePanelProvider extends PanelProvider
             ->default()
             ->id('office')
             ->path('office')
-            ->login()
+            ->login(Login::class)
+            ->registration(Signup::class)
+            ->passwordReset(ForgotPassword::class, ForgotPassword::class)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('pos.partials.assets'))
             ->brandName(fn (): string => auth()->user() instanceof User ? (auth()->user()->tenant->name ?? config('app.name')) : config('app.name'))
             ->databaseNotifications(false)
             ->sidebarCollapsibleOnDesktop()
@@ -45,6 +55,8 @@ class OfficePanelProvider extends PanelProvider
                 'gray' => Color::Slate,
             ])
             ->font('Kantumruy Pro')
+            // The design (pos-design-handoff) is light only.
+            ->darkMode(false)
             ->discoverResources(in: app_path('Filament/Office/Resources'), for: 'App\\Filament\\Office\\Resources')
             ->discoverPages(in: app_path('Filament/Office/Pages'), for: 'App\\Filament\\Office\\Pages')
             ->pages([
@@ -60,6 +72,7 @@ class OfficePanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 ShareErrorsFromSession::class,
+                SetGuestLocale::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
                 SubstituteBindings::class,
@@ -69,6 +82,7 @@ class OfficePanelProvider extends PanelProvider
                 Authenticate::class,
                 SetOfficeTenant::class,
                 RestrictSuspendedOffice::class,
+                EnsureShopSetUp::class,
             ], isPersistent: true);
     }
 }

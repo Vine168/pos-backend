@@ -29,6 +29,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property \Illuminate\Support\Carbon|null $suspended_at
  * @property SuspensionReason|null $suspension_reason
  * @property array<string, string>|null $legal_name
+ * @property array{method?: string, account_id?: string, merchant_name?: string, currencies?: list<string>, expiry_minutes?: int}|null $khqr
+ * @property array{pay_mode?: string, accept_mode?: string}|null $qr_settings
+ * @property array{done?: list<string>, skipped?: list<string>}|null $onboarding
+ * @property \Illuminate\Support\Carbon|null $onboarded_at
  */
 class Tenant extends Model
 {
@@ -40,6 +44,7 @@ class Tenant extends Model
         'tax_rate_bp', 'tax_inclusive', 'service_charge_bp', 'cashier_discount_limit_bp',
         'modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
         'vat_tin', 'legal_name', 'tax_address',
+        'name_km', 'logo_path', 'vat_registered', 'change_khr_first', 'khqr', 'qr_settings', 'onboarding', 'onboarded_at',
     ];
 
     protected $attributes = [
@@ -62,6 +67,12 @@ class Tenant extends Model
             'suspended_at' => 'datetime',
             'suspension_reason' => SuspensionReason::class,
             'legal_name' => 'array',
+            'vat_registered' => 'boolean',
+            'change_khr_first' => 'boolean',
+            'khqr' => 'array',
+            'qr_settings' => 'array',
+            'onboarding' => 'array',
+            'onboarded_at' => 'datetime',
         ];
     }
 

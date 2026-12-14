@@ -17,6 +17,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\PersonalAccessToken;
 use App\Models\Plan;
+use App\Models\Printer;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\QrCode;
@@ -32,6 +33,8 @@ use App\Models\TelegramSetting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\EInvoicing\EInvoiceSubmitter;
+use App\Services\Otp\LogOtpSender;
+use App\Services\Otp\OtpSender;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -55,6 +58,16 @@ class AppServiceProvider extends ServiceProvider
             $class = config("einvoice.drivers.{$driver}") ?? throw new InvalidArgumentException("Unknown EINVOICE_DRIVER [{$driver}].");
 
             return $app->make($class);
+        });
+
+        // One-time codes: only the development "log" driver exists until an SMS / Telegram provider is chosen.
+        $this->app->singleton(OtpSender::class, function ($app): OtpSender {
+            $driver = (string) (config('pos.otp.driver') ?: 'log');
+
+            return match ($driver) {
+                'log' => $app->make(LogOtpSender::class),
+                default => throw new InvalidArgumentException("Unknown OTP_DRIVER [{$driver}]."),
+            };
         });
     }
 
@@ -91,6 +104,7 @@ class AppServiceProvider extends ServiceProvider
             'subscription' => Subscription::class,
             'subscription_invoice' => SubscriptionInvoice::class,
             'tax_document' => TaxDocument::class,
+            'printer' => Printer::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);

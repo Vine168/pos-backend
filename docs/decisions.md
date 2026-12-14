@@ -183,3 +183,42 @@ Other choices:
    ⚠️ *Needs from you:* the official CamInvoice documentation and credentials before a real
    driver is written; confirm the document layout and numbering against GDT rules, and whether
    every sale must get a receipt automatically (today it is on request).
+
+## Onboarding (2026-12-14)
+
+Built from the ONB-* boards of `pos-design-handoff`.
+
+1. **Self sign-up with a phone number** (`/office/register`): name, Cambodian mobile number
+   (+855, stored in E.164), a 6-digit one-time code, and a password. The board has no password
+   field; one was added because the sign-in board signs in with phone + password.
+   Codes: only an HMAC is stored, 10 minutes, single use, 5 wrong tries burn a code, a new code
+   every 60 s, at most 5 per number and 20 per IP an hour (`OTP_*` in `.env`).
+   ⚠️ **Needed from you: an SMS provider (and whether to send codes by Telegram).** Only the
+   development driver `OTP_DRIVER=log` exists (writes codes to the log, refuses to run in
+   production). Until a real sender exists, sign-up shows "not open yet" in production and
+   the Telegram options are hidden.
+2. **A new shop starts in the setup wizard** (`/office/setup`, owner only): business type
+   (switches modules on, within the plan), shop details, currency & rate, KHQR, starter
+   products, printers, QR menu. KHQR, printer and QR menu can be skipped. Shops created by an
+   admin or before this change are marked set up. `POS_SIGNUP_PLAN` names the plan a new shop
+   starts the free trial of (none = no subscription until an admin sets one).
+3. **KHQR details are only stored** (method, account ID, name shown, currencies, QR expiry).
+   The board's "$0.01 test payment" needs the real gateway, so it is not shown; a note says
+   payments start once the account is connected.
+4. **Starter menus** (café 24 items, restaurant 18, mini-mart 18) with sizes and modifier groups;
+   only kept items are created, once. Khmer names need a native review. "Import from Excel"
+   points to the product import in the back office.
+5. **Printers** are records per branch (name, IP, 58/80 mm, receipts / kitchen / both, auto
+   print). The board's Bluetooth search is not possible from a web page: devices print through
+   their own print dialog, so printers here are for reference.
+6. **QR menu step**: turns the module on at the first branch, makes "Table 1…N" codes (and
+   dining tables in a restaurant) plus an optional counter code. "Accept automatically" sends
+   QR orders straight to the kitchen (`qr_settings.accept_mode = auto`). "Pay now by KHQR" is
+   shown disabled until the real gateway exists.
+7. **Owner sign-in** (`/office/login`): phone or email + password; 5 wrong passwords for one
+   login pause it for 5 minutes (`POS_LOGIN_*`). "Sign in with a Telegram code" and password
+   reset by phone code use the same one-time codes.
+8. **Device setup by sign-in** (ONB-Device): an owner or manager signs in on the device, picks
+   the branch, the device type (now also `waiter`) and a name. Pairing codes still work.
+9. **The design is light only**: dark mode is off in /office and /admin.
+

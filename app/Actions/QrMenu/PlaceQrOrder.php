@@ -13,6 +13,7 @@ use App\Enums\Module;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Enums\QrAcceptMode;
 use App\Events\OrderCreated;
 use App\Exceptions\ApiException;
 use App\Models\DiningTable;
@@ -32,7 +33,8 @@ use Illuminate\Support\Facades\RateLimiter;
  * products only, no overrides, no discount) and creates an *open* order with
  * source `qr`, on the code's table if it has one. Staff see it on the POS
  * (`order.created`), check it and send it to the kitchen; payment is taken by
- * staff as usual. Idempotent by the order id the page generated.
+ * staff as usual. A shop that accepts QR orders automatically (`qr_settings.accept_mode`
+ * = auto) gets it already sent to the kitchen. Idempotent by the order id the page generated.
  */
 final readonly class PlaceQrOrder
 {
@@ -85,7 +87,9 @@ final readonly class PlaceQrOrder
 
         $tableId = $this->tableId($qr);
 
-        return DB::transaction(function () use ($qr, $branch, $orderId, $notes, $lines, $totals, $now, $rate, $rounding, $tenant, $tableId): Order {
+        $autoAccept = ($tenant->qr_settings['accept_mode'] ?? null) === QrAcceptMode::Auto->value;
+
+        return DB::transaction(function () use ($qr, $branch, $orderId, $notes, $lines, $totals, $now, $rate, $rounding, $tenant, $tableId, $autoAccept): Order {
             $order = new Order([
                 'id' => $orderId,
                 'branch_id' => $branch->id,
@@ -93,7 +97,8 @@ final readonly class PlaceQrOrder
                 'type' => $tableId !== null ? OrderType::DineIn : OrderType::Takeaway,
                 'table_id' => $tableId,
                 'qr_code_id' => $qr->id,
-                'status' => OrderStatus::Open,
+                'status' => $autoAccept ? OrderStatus::Sent : OrderStatus::Open,
+                'sent_at' => $autoAccept ? $now : null,
                 'notes' => $notes,
                 'opened_at' => $now,
                 'exchange_rate_snapshot' => $rate,
@@ -120,7 +125,9 @@ final readonly class PlaceQrOrder
             foreach ($lines as $i => $line) {
                 $item = $order->items()->create([
                     ...$line->itemAttributes($i + 1, $totals->lineDiscountCents[$i], $lineTotals[$i]),
-                    'kitchen_status' => KitchenStatus::Pending,
+                    'kitchen_status' => $autoAccept ? KitchenStatus::Sent : KitchenStatus::Pending,
+                    'sent_at' => $autoAccept ? $now : null,
+                    'kitchen_updated_at' => $autoAccept ? $now : null,
                 ]);
 
                 foreach ($line->modifiers as $modifier) {

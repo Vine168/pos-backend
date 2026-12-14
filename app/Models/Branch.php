@@ -22,7 +22,7 @@ class Branch extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'name', 'address', 'phone', 'business_day_cutoff', 'timezone', 'receipt_header', 'receipt_footer', 'active',
+        'name', 'address', 'province', 'phone', 'business_day_cutoff', 'timezone', 'receipt_header', 'receipt_footer', 'active',
     ];
 
     protected function casts(): array
@@ -34,6 +34,12 @@ class Branch extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return HasMany<Printer, $this> */
+    public function printers(): HasMany
+    {
+        return $this->hasMany(Printer::class);
     }
 
     /** @return HasMany<Device, $this> */

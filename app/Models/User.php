@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * Someone who signs in to a panel with email + password:
+ * Someone who signs in to a panel with email or phone + password:
  * super_admin (platform, tenant_id null) or owner/manager of one tenant.
  *
  * @property UserRole $role
@@ -24,7 +24,7 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $fillable = ['tenant_id', 'name', 'email', 'password', 'role', 'locale', 'active'];
+    protected $fillable = ['tenant_id', 'name', 'email', 'phone', 'phone_verified_at', 'password', 'role', 'locale', 'active'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -32,6 +32,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
             'active' => 'boolean',

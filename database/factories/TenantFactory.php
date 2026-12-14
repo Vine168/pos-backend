@@ -35,6 +35,7 @@ class TenantFactory extends Factory
             'cashier_discount_limit_bp' => 1000,
             'modules' => [Module::Core->value, Module::Cafe->value],
             'status' => TenantStatus::Active,
+            'onboarded_at' => now(),
             'timezone' => 'Asia/Phnom_Penh',
             'locale' => 'km',
         ];

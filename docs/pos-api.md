@@ -7,6 +7,12 @@ Field-level docs: Scramble at `/docs/api`. Every request below sends the device 
 ## Start of day
 
 1. `POST /api/v1/devices/pair` with the code from the back office → device token.
+   *Or* set the device up with an owner / manager sign-in (no code needed):
+   `POST /api/v1/devices/setup/sign-in` `{login, password}` (phone or email) → `setup_token`
+   (single use, 15 min) and the branches with their device counts; then
+   `POST /api/v1/devices/setup` `{setup_token, branch_id, type: pos|kitchen|customer_display|waiter, name}`
+   → device token, like pairing. 5 wrong passwords pause that login for 5 minutes
+   (`INVALID_LOGIN` with `errors.attempts_left`, then `LOGIN_LOCKED`).
 2. `GET /api/v1/bootstrap` → settings, rate, catalog, staff (store for offline use).
 3. `POST /api/v1/staff/pin-login` `{staff_id, pin}` → `staff_token`.
 4. `POST /api/v1/shifts` `{id, opening_cash_usd_cents, opening_cash_khr}`.

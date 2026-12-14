@@ -12,6 +12,7 @@ enum DeviceType: string implements HasLabel
     case Pos = 'pos';
     case Kitchen = 'kitchen';
     case CustomerDisplay = 'customer_display';
+    case Waiter = 'waiter';
 
     /** @return list<string> */
     public static function values(): array

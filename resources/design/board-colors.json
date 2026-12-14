@@ -1,0 +1,17 @@
+{
+  "$comment": "Colours the boards use that tokens.json does not name. Merged into the theme by scripts/gen-theme.mjs so components never hard-code them.",
+  "ink": { "600": "#475569", "400": "#94A3B8" },
+  "neutral": { "soft": "#EEF1F5", "softText": "#334155" },
+  "brand": { "25": "#F7F8FE", "pressed": "#1F3399" },
+  "success": { "deep": "#14532D" },
+  "warning": { "deep": "#7C2D12" },
+  "danger": { "strong": "#B91C1C", "line": "#F1B5B5", "hover": "#AD2121", "pressed": "#991B1B" },
+  "receipt": { "rule": "#94A3B8", "paper": "#E2E8F0" },
+  "kds": {
+    "screen": "#05070A",
+    "raised": "#1E2631",
+    "ring": "#4A5563",
+    "dim": "#7D8896",
+    "okBg": "#16261C"
+  }
+}

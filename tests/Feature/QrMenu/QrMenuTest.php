@@ -216,3 +216,16 @@ it('lets the office make QR codes for its tables, only with the module', functio
     $this->actingAs($owner->fresh());
     $this->get('/office/qr-codes')->assertForbidden();
 });
+
+it('sends QR orders straight to the kitchen when the shop accepts them automatically', function () {
+    $this->world->tenant->update(['qr_settings' => ['pay_mode' => 'counter', 'accept_mode' => 'auto']]);
+    RateLimiter::clear('qr-order:client:10.0.0.2');
+
+    $order = asTenant($this->world->tenant, fn () => app(PlaceQrOrder::class)->handle(
+        $this->qr->fresh(), (string) Str::uuid(), [new OrderItemInput((string) Str::uuid(), $this->menu->croissant->id, null, 1, null, false, [], null)], null, '10.0.0.2',
+    ));
+
+    expect($order->status->value)->toBe('sent')
+        ->and($order->sent_at)->not->toBeNull()
+        ->and(asTenant($this->world->tenant, fn () => $order->items()->first()->kitchen_status->value))->toBe('sent');
+});

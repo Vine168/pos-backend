@@ -56,4 +56,7 @@ return [
     'plan_limit_reached' => 'Your plan does not allow more :what. Upgrade your plan in the office.',
     'tax_identity_missing' => 'Add the shop VAT TIN and registered name in Business settings before issuing tax invoices.',
     'tax_document_exists' => 'This order already has a :type. Issued documents cannot be changed.',
+    'invalid_login' => 'Phone or password is wrong. :left tries left before a :minutes-minute pause.',
+    'login_locked' => 'Too many wrong tries. Try again in :minutes minutes.',
+    'setup_token_invalid' => 'Your sign-in for device setup has expired. Sign in again.',
 ];

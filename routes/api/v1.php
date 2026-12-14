@@ -27,6 +27,14 @@ Route::post('devices/pair', [DeviceController::class, 'pair'])
     ->middleware('throttle:pairing')
     ->name('devices.pair');
 
+// Device setup by an owner / manager signing in on the device (instead of a pairing code).
+Route::post('devices/setup/sign-in', [DeviceController::class, 'setupSignIn'])
+    ->middleware('throttle:pairing')
+    ->name('devices.setup.sign-in');
+Route::post('devices/setup', [DeviceController::class, 'setup'])
+    ->middleware('throttle:pairing')
+    ->name('devices.setup');
+
 // Paired device (Authorization: Bearer <device token>)
 Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
     Route::get('bootstrap', BootstrapController::class)->name('bootstrap');

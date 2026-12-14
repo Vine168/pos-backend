@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Onboards a shop: tenant + owner login + first branch + starting exchange rate.
+ * Self-signed-up shops (`needsSetup`) start in the setup wizard.
  */
 final readonly class CreateTenant
 {
@@ -37,12 +38,15 @@ final readonly class CreateTenant
                 'business_type' => $data->businessType,
                 'modules' => $modules,
                 'status' => TenantStatus::Active,
+                'onboarded_at' => $data->needsSetup ? null : Date::now(),
             ]);
 
             User::query()->create([
                 'tenant_id' => $tenant->id,
                 'name' => $data->ownerName,
                 'email' => $data->ownerEmail,
+                'phone' => $data->ownerPhone,
+                'phone_verified_at' => $data->ownerPhone !== null ? Date::now() : null,
                 'password' => $data->ownerPassword,
                 'role' => UserRole::Owner,
             ]);

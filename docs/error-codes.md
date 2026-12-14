@@ -25,6 +25,9 @@ has shipped in v1.
 | `SERVER_ERROR` | 500 | Unexpected error (details hidden) |
 | `TENANT_CONTEXT_MISSING` | 500 | Server bug: tenant data accessed without a tenant |
 | `INVALID_PAIRING_CODE` | 422 | Pairing code unknown, used or expired |
+| `INVALID_LOGIN` | 401 | Owner sign-in for device setup: wrong phone/email or password (`errors.attempts_left`) |
+| `LOGIN_LOCKED` | 423 | Too many wrong owner passwords; see the `Retry-After` header |
+| `SETUP_TOKEN_INVALID` | 401 | The device-setup sign-in expired or was already used |
 | `DEVICE_REVOKED` | 401 | The device was revoked in the back office |
 | `NOT_A_DEVICE` | 403 | A device-only endpoint called with a non-device token |
 | `TENANT_SUSPENDED` | 403 | The shop is suspended |
