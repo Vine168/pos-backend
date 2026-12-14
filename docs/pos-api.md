@@ -37,11 +37,18 @@ Development: the `fake` gateway's codes cannot be paid by a bank app. Settle one
 `GET /api/v1/tables` → tables with `open_orders` (open or sent). Put `table_id` on an order to seat it;
 the table frees up when its orders are paid or voided.
 
+## Kitchen
+
+`GET /api/v1/kitchen/tickets` → tickets (`order_id`, `display_number`, `table`, `items` with `qty`,
+`modifiers`, `notes`, `kitchen_status`). `POST /api/v1/kitchen/items/status` `{item_ids: [...], status}` with
+`preparing`, `ready`, `served` (or `sent` to undo). Device token only. Refetch on `order.created`, `order.updated`,
+`kitchen.updated`. On the POS, a sent line can only be removed or reduced, with a manager (`approval`).
+
 ## Real-time
 
 Connect to Reverb (Pusher protocol) and subscribe to `private-tenant.{tenant_id}.branch.{branch_id}`,
 authorising at `POST /api/v1/broadcasting/auth` with the device token. Events: `order.created`,
-`order.updated`, `payment.confirmed` (small payloads: fetch the order if you need lines).
+`order.updated`, `payment.confirmed`, `kitchen.updated` (small payloads: fetch the order if you need lines).
 
 ## Corrections (need a manager: signed in, or `approval: {staff_id, pin}`)
 

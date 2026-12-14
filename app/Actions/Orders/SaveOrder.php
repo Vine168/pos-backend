@@ -46,6 +46,8 @@ use Illuminate\Support\Facades\DB;
  * - Lines already on the order keep their price (no re-pricing mid-order).
  * - Rate, rounding, tax and service charge are snapshotted when the order is created.
  * - Paid/voided/refunded orders are returned unchanged; orders with payments cannot change.
+ * - Lines already sent to the kitchen cannot change; removing one or lowering its
+ *   qty is an item void, which needs a manager and is audited.
  */
 final readonly class SaveOrder
 {
@@ -93,6 +95,7 @@ final readonly class SaveOrder
 
         $this->assertTable($context, $input->tableId);
         $lines = $this->priceLines($context, $input, $existing);
+        $itemVoids = $this->sentLineVoids($existing, $input);
 
         $totals = OrderCalculator::calculate(
             array_map(fn (PricedLine $line) => $line->toOrderLine(), $lines),
@@ -107,11 +110,11 @@ final readonly class SaveOrder
         [$discountChanged, $discountNeedsApproval] = $this->discountState($input, $existing, $totals, $tenant->cashier_discount_limit_bp);
         $overrides = array_filter($lines, fn (PricedLine $line): bool => $line->newOverride);
 
-        $approver = $discountNeedsApproval || $overrides !== []
+        $approver = $discountNeedsApproval || $overrides !== [] || $itemVoids !== []
             ? $this->approvals->resolve($context, $input->approval)
             : null;
 
-        return DB::transaction(function () use ($context, $input, $existing, $openedAt, $rate, $rounding, $taxBp, $taxInclusive, $serviceBp, $lines, $totals, $discountChanged, $discountNeedsApproval, $overrides, $approver): SavedOrder {
+        return DB::transaction(function () use ($context, $input, $existing, $openedAt, $rate, $rounding, $taxBp, $taxInclusive, $serviceBp, $lines, $totals, $discountChanged, $discountNeedsApproval, $overrides, $itemVoids, $approver): SavedOrder {
             if ($existing !== null) {
                 $order = Order::query()->lockForUpdate()->findOrFail($existing->id);
 
@@ -181,6 +184,19 @@ final readonly class SaveOrder
                     'product_id' => $line->input->productId,
                     'catalog_unit_price_usd_cents' => $line->catalogUnitPriceCents,
                     'unit_price_usd_cents' => $line->unitPriceCents,
+                ], $context->branch->id, $approver);
+            }
+
+            foreach ($itemVoids as [$item, $qty]) {
+                $this->audit->log('order.item_voided', $order, $context->staff, [
+                    'item_id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'name' => $item->name,
+                    'qty' => $qty,
+                    'remaining_qty' => $item->qty - $qty,
+                    'kitchen_status' => $item->kitchen_status->value,
+                    'unit_price_usd_cents' => $item->unit_price_usd_cents,
+                    'modifiers_usd_cents' => $item->modifiers_usd_cents,
                 ], $context->branch->id, $approver);
             }
 
@@ -269,7 +285,7 @@ final readonly class SaveOrder
         $lines = [];
 
         foreach ($input->items as $index => $item) {
-            $kept = $this->keptLine($existing, $item);
+            $kept = $this->keptLine($index, $existing, $item);
             $lines[] = $kept ?? $this->priceNewLine($index, $item, $products->get($item->productId), $modifiers);
         }
 
@@ -277,10 +293,16 @@ final readonly class SaveOrder
     }
 
     /** A line already on the order with the same product, variant and options keeps its prices. */
-    private function keptLine(?Order $existing, OrderItemInput $item): ?PricedLine
+    private function keptLine(int $index, ?Order $existing, OrderItemInput $item): ?PricedLine
     {
         /** @var OrderItem|null $old */
         $old = $existing?->items->firstWhere('id', $item->id);
+
+        if ($old !== null && $old->isWithKitchen() && ! $this->sameSentLine($old, $item)) {
+            throw new ApiException(ErrorCode::ItemAlreadySent, errors: [
+                "items.{$index}" => [__('errors.item_already_sent')],
+            ]);
+        }
 
         if ($old === null || $old->product_id !== $item->productId || $old->variant_id !== $item->variantId) {
             return null;
@@ -313,6 +335,49 @@ final readonly class SaveOrder
             ])->values()->all(),
             kitchenStatus: $old->kitchen_status,
         );
+    }
+
+    /** A sent line may only stay as it is or lose some of its qty (an item void). */
+    private function sameSentLine(OrderItem $old, OrderItemInput $item): bool
+    {
+        $oldModifierIds = $old->modifiers->pluck('modifier_id')->map(fn (mixed $id): int => (int) $id)->sort()->values()->all();
+
+        return $old->product_id === $item->productId
+            && $old->variant_id === $item->variantId
+            && $oldModifierIds === $item->sortedModifierIds()
+            && $item->qty <= $old->qty
+            && (string) $old->notes === (string) $item->notes
+            && ($item->unitPriceUsdCents === null || $item->unitPriceUsdCents === $old->unit_price_usd_cents);
+    }
+
+    /**
+     * Sent lines the POS removed or reduced, with the qty taken off.
+     *
+     * @return list<array{0: OrderItem, 1: int}>
+     */
+    private function sentLineVoids(?Order $existing, OrderInput $input): array
+    {
+        if ($existing === null) {
+            return [];
+        }
+
+        $qty = [];
+
+        foreach ($input->items as $item) {
+            $qty[$item->id] = $item->qty;
+        }
+
+        $voids = [];
+
+        foreach ($existing->items as $old) {
+            $left = $qty[$old->id] ?? 0;
+
+            if ($old->isWithKitchen() && $left < $old->qty) {
+                $voids[] = [$old, $old->qty - $left];
+            }
+        }
+
+        return $voids;
     }
 
     /**
@@ -460,12 +525,26 @@ final readonly class SaveOrder
      */
     private function replaceItems(Order $order, array $lines, OrderTotals $totals, bool $sending, ?Staff $approver): void
     {
+        // Kitchen progress as it is now (the kitchen may have moved a line since
+        // the order was read; it does not bump the order version).
+        $kitchen = OrderItem::query()
+            ->where('order_id', $order->id)
+            ->get(['id', 'kitchen_status', 'sent_at', 'kitchen_updated_at'])
+            ->keyBy('id');
+
         $order->items()->delete();
 
         $lineTotals = $totals->lineTotalsCents();
+        $now = Date::now();
 
         foreach ($lines as $i => $line) {
-            $status = $sending && $line->kitchenStatus === KitchenStatus::Pending ? KitchenStatus::Sent : $line->kitchenStatus;
+            $current = $kitchen->get($line->input->id);
+
+            [$status, $sentAt, $kitchenUpdatedAt] = match (true) {
+                $current !== null && $current->isWithKitchen() => [$current->kitchen_status, $current->sent_at, $current->kitchen_updated_at],
+                $sending && $line->kitchenStatus === KitchenStatus::Pending => [KitchenStatus::Sent, $now, $now],
+                default => [$line->kitchenStatus, null, null],
+            };
 
             /** @var OrderItem $item */
             $item = $order->items()->create([
@@ -484,6 +563,8 @@ final readonly class SaveOrder
                 'total_usd_cents' => $lineTotals[$i],
                 'notes' => $line->input->notes,
                 'kitchen_status' => $status,
+                'sent_at' => $sentAt,
+                'kitchen_updated_at' => $kitchenUpdatedAt,
                 'line_no' => $i + 1,
             ]);
 

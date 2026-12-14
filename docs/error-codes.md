@@ -57,6 +57,8 @@ has shipped in v1.
 | `WEBHOOK_SIGNATURE_INVALID` | 401 | A payment webhook whose signature does not verify |
 | `MODULE_NOT_ENABLED` | 403 | A module-only feature (tables, QR menu, stock…) used by a shop without that module |
 | `TABLE_NOT_FOUND` | 422 | `table_id` unknown, inactive or of another branch |
+| `ITEM_ALREADY_SENT` | 422 | A line already sent to the kitchen was changed (only removing it or lowering its qty, with a manager, is allowed) |
+| `KITCHEN_ITEM_UNAVAILABLE` | 422 | `item_ids` unknown, of another branch, not sent, or cancelled |
 
 Domain-specific codes (e.g. `ORDER_ALREADY_PAID`, `PAYMENT_EXPIRED`) are added to the enum and
 this table with the features that raise them.

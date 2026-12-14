@@ -18,4 +18,7 @@ return [
 
     // Closing a shift with a total cash difference above this (USD cents) needs a note.
     'variance_note_threshold_usd_cents' => (int) env('POS_VARIANCE_NOTE_THRESHOLD_USD_CENTS', 100),
+
+    // Kitchen screen: lines sent longer ago than this are no longer shown (forgotten tickets).
+    'kitchen_ticket_hours' => (int) env('POS_KITCHEN_TICKET_HOURS', 12),
 ];

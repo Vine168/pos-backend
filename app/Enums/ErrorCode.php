@@ -64,6 +64,8 @@ enum ErrorCode: string
     // Modules
     case ModuleNotEnabled = 'MODULE_NOT_ENABLED';
     case TableNotFound = 'TABLE_NOT_FOUND';
+    case ItemAlreadySent = 'ITEM_ALREADY_SENT';
+    case KitchenItemUnavailable = 'KITCHEN_ITEM_UNAVAILABLE';
 
     public function defaultStatus(): int
     {
@@ -91,6 +93,8 @@ enum ErrorCode: string
             self::WebhookSignatureInvalid => 401,
             self::ModuleNotEnabled => 403,
             self::TableNotFound => 422,
+            self::ItemAlreadySent => 422,
+            self::KitchenItemUnavailable => 422,
         };
     }
 

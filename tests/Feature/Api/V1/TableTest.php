@@ -85,3 +85,11 @@ it('lets the office manage tables only with the module, and only its own', funct
     $this->actingAs($owner->fresh());
     $this->get('/office/dining-tables')->assertForbidden();
 });
+
+it('names the table on kitchen tickets', function () {
+    $order = orderPayload([line($this->menu->croissant)], ['type' => 'dine_in', 'table_id' => $this->t2->id, 'send_to_kitchen' => true]);
+    $this->postJson('/api/v1/orders', $order, $this->headers)->assertCreated();
+
+    $this->getJson('/api/v1/kitchen/tickets', deviceHeaders($this->world->device))
+        ->assertJsonPath('data.0.table', ['id' => $this->t2->id, 'name' => 'T2']);
+});

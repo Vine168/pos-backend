@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array<string, string> $name
  * @property array<string, string>|null $variant_name
  * @property KitchenStatus $kitchen_status
+ * @property \Illuminate\Support\Carbon|null $sent_at
+ * @property \Illuminate\Support\Carbon|null $kitchen_updated_at
  */
 class OrderItem extends Model
 {
@@ -50,7 +52,15 @@ class OrderItem extends Model
             'discount_usd_cents' => 'integer',
             'total_usd_cents' => 'integer',
             'line_no' => 'integer',
+            'sent_at' => 'datetime',
+            'kitchen_updated_at' => 'datetime',
         ];
+    }
+
+    /** Sent to the kitchen and not given up on (it is being, or has been, made). */
+    public function isWithKitchen(): bool
+    {
+        return in_array($this->kitchen_status, KitchenStatus::withKitchen(), true);
     }
 
     /** @return BelongsTo<Order, $this> */

@@ -171,4 +171,10 @@ class Order extends Model
     {
         return $this->belongsTo(Shift::class);
     }
+
+    /** @return BelongsTo<DiningTable, $this> */
+    public function diningTable(): BelongsTo
+    {
+        return $this->belongsTo(DiningTable::class, 'table_id')->withTrashed();
+    }
 }

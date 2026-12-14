@@ -16,6 +16,26 @@ enum KitchenStatus: string implements HasLabel
     case Served = 'served';
     case Cancelled = 'cancelled';
 
+    /**
+     * Statuses of a line the kitchen has received (it may then change only by a void).
+     *
+     * @return list<self>
+     */
+    public static function withKitchen(): array
+    {
+        return [self::Sent, self::Preparing, self::Ready, self::Served];
+    }
+
+    /**
+     * Statuses shown on the kitchen screen.
+     *
+     * @return list<self>
+     */
+    public static function onTicket(): array
+    {
+        return [self::Sent, self::Preparing, self::Ready];
+    }
+
     /** @return list<string> */
     public static function values(): array
     {

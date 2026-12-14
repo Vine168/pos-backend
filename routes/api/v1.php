@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\BootstrapController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\KitchenController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\RefundController;
@@ -28,6 +29,8 @@ Route::post('devices/pair', [DeviceController::class, 'pair'])
 Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
     Route::get('bootstrap', BootstrapController::class)->name('bootstrap');
     Route::get('tables', [TableController::class, 'index'])->name('tables.index');
+    Route::get('kitchen/tickets', [KitchenController::class, 'index'])->name('kitchen.tickets');
+    Route::post('kitchen/items/status', [KitchenController::class, 'updateStatus'])->name('kitchen.items.status');
 
     Route::post('staff/pin-login', [StaffAuthController::class, 'pinLogin'])
         ->middleware('throttle:pin')

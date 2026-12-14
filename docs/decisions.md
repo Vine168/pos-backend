@@ -118,3 +118,12 @@ Other choices:
    branch, otherwise `TABLE_NOT_FOUND`. Several open orders may sit on one table (split bills).
    `GET /api/v1/tables` is the floor view: each table with its open/sent orders. Tables come in
    the bootstrap only when the module is on. Office: Shop › Tables.
+2. **Kitchen tickets**: `GET /api/v1/kitchen/tickets` (device token only: kitchen tablets need
+   no PIN) lists orders with lines sent and not served, oldest first, without prices. Voided and
+   refunded orders drop off; paid ones stay until served (pay-first cafés). Lines sent more than
+   `POS_KITCHEN_TICKET_HOURS` (12) ago are hidden. `POST /api/v1/kitchen/items/status` moves lines
+   between sent, preparing, ready and served (any direction, to undo a mis-tap); it does not
+   change the order version, and broadcasts `kitchen.updated`. No module needed.
+3. **Sent lines are locked.** A line with the kitchen cannot change product, variant, options,
+   notes or price, nor grow (`ITEM_ALREADY_SENT`: add a new line). Removing it or lowering its qty
+   is an item void: it needs a manager and writes `order.item_voided` to the audit log.

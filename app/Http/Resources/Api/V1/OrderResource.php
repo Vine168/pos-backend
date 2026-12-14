@@ -82,6 +82,7 @@ class OrderResource extends JsonResource
                 'total_usd_cents' => $item->total_usd_cents,
                 'notes' => $item->notes,
                 'kitchen_status' => $item->kitchen_status->value,
+                'sent_at' => $item->sent_at?->toIso8601ZuluString(),
                 'modifiers' => $item->modifiers->map(fn (OrderItemModifier $m): array => [
                     'modifier_id' => $m->modifier_id,
                     'name' => $m->name,
