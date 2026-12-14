@@ -17,7 +17,10 @@ return [
         // Development / test stand-in. Its QR codes are NOT real KHQR and cannot be paid by a bank app.
         'fake' => [
             'class' => FakeGateway::class,
-            'enabled' => (bool) env('PAYMENTS_FAKE_ENABLED', env('APP_ENV', 'production') !== 'production'),
+            // Empty or unset = on everywhere except production.
+            'enabled' => in_array(env('PAYMENTS_FAKE_ENABLED'), [null, ''], true)
+                ? env('APP_ENV', 'production') !== 'production'
+                : filter_var(env('PAYMENTS_FAKE_ENABLED'), FILTER_VALIDATE_BOOL),
             'webhook_secret' => env('PAYMENTS_FAKE_WEBHOOK_SECRET'),
         ],
     ],
