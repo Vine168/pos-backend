@@ -64,6 +64,7 @@ class CategoryResource extends Resource
         return $table
             ->defaultSort('sort')
             ->reorderable('sort')
+            ->description(__('products.structure.drag_note'))
             ->columns([
                 Fields::nameColumn(),
                 TextColumn::make('products_count')->counts('products')->label(__('office.resources.product.plural')),

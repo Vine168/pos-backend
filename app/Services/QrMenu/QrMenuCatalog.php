@@ -109,6 +109,7 @@ final readonly class QrMenuCatalog
                         'id' => $m->id,
                         'name' => $m->translate('name', $this->locale),
                         'price_usd_cents' => $m->price_usd_cents,
+                        'default' => $m->is_default,
                     ])->values()->all(),
                 ])->values()->all(),
         ];

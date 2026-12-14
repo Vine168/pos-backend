@@ -29,6 +29,7 @@ class ModifierGroupResource extends JsonResource
                 'name' => $m->name,
                 'price_usd_cents' => $m->price_usd_cents,
                 'price_khr' => $m->price_khr,
+                'is_default' => $m->is_default,
                 'sort' => $m->sort,
                 'active' => $m->active,
             ])->values()->all(),

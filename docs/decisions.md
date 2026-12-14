@@ -253,3 +253,9 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - "Sold out today" applies to every branch and turns back on when each branch's business day ends (its cutoff, 04:00 by default). The board says "at midnight"; the business day is what the rest of the app uses.
 - Duplicate copies sizes, modifier groups, recipe and branch prices, without barcode/SKU, and keeps the copy hidden until it is turned on.
 - The board's unsaved bar names the change ("Large price $2.50 → $2.75"); here the Save / Discard bar is always shown at the bottom, without the summary.
+
+## Categories & modifiers (BO-Menu-Structure, 2026-12-14)
+
+- New `modifiers.is_default` (new migration): the shop's default option is picked already when the POS sheet opens ("shop default 70%" on POS-Modifiers). A group can have at most as many defaults as it allows picks. The API sends `is_default` (bootstrap) and `default` (QR menu catalog).
+- "Customer must pick" offers four choices that set the old min / max / required columns: Exactly 1, Optional up to 1, Optional several (up to N), At least 1 (up to N).
+- Options are edited inline on the group (name, Khmer, extra price, default, drag to reorder). The POS sheet now shows groups in the item's own order instead of the groups' global order.

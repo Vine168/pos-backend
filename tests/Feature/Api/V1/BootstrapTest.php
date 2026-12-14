@@ -126,3 +126,12 @@ it('validates updated_since', function () {
     $this->getJson('/api/v1/bootstrap?updated_since=yesterday-ish', $this->headers)
         ->assertStatus(422)->assertJsonValidationErrors(['updated_since']);
 });
+
+it('sends which option is the shop default', function () {
+    asTenant($this->world->tenant, fn () => $this->group->modifiers()->orderBy('sort')->orderBy('id')->first()->update(['is_default' => true]));
+
+    $this->getJson('/api/v1/bootstrap', $this->headers)
+        ->assertOk()
+        ->assertJsonPath('modifier_groups.0.modifiers.0.is_default', true)
+        ->assertJsonPath('modifier_groups.0.modifiers.1.is_default', false);
+});

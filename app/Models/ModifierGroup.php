@@ -47,7 +47,7 @@ class ModifierGroup extends Model
     /** @return HasMany<Modifier, $this> */
     public function modifiers(): HasMany
     {
-        return $this->hasMany(Modifier::class)->orderBy('sort');
+        return $this->hasMany(Modifier::class)->orderBy('sort')->orderBy('id')->chaperone('group');
     }
 
     /** @return BelongsToMany<Product, $this, ModifierGroupProduct> */

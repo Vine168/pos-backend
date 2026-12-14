@@ -35,7 +35,7 @@ class Modifier extends Model
      */
     protected $touches = ['group'];
 
-    protected $fillable = ['modifier_group_id', 'name', 'price_usd_cents', 'price_khr', 'sort', 'active'];
+    protected $fillable = ['modifier_group_id', 'name', 'price_usd_cents', 'price_khr', 'is_default', 'sort', 'active'];
 
     protected function casts(): array
     {
@@ -43,6 +43,7 @@ class Modifier extends Model
             'name' => 'array',
             'price_usd_cents' => 'integer',
             'price_khr' => 'integer',
+            'is_default' => 'boolean',
             'active' => 'boolean',
             'sort' => 'integer',
         ];
