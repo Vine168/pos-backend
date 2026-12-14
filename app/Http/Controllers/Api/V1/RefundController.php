@@ -30,7 +30,7 @@ final class RefundController extends Controller
 
         return response()->json([
             'data' => new RefundResource($result),
-            'order' => new OrderResource($order->refresh()->load(['items.modifiers', 'payments'])),
+            'order' => new OrderResource($order->refresh()->load(['items.modifiers', 'payments', 'refunds'])),
         ], $result->wasRecentlyCreated ? 201 : 200);
     }
 }

@@ -33,7 +33,7 @@ final class OrderController extends Controller
             ?? BusinessDay::for(Date::now(), $context->branch->effectiveTimezone(), (string) $context->branch->business_day_cutoff)->toDateString();
 
         $orders = Order::query()
-            ->with(['items.modifiers', 'payments'])
+            ->with(['items.modifiers', 'payments', 'refunds'])
             ->where('branch_id', $context->branch->id)
             ->whereDate('business_date', $date)
             ->when($request->validated('status'), fn ($q, $status) => $q->where('status', $status))
@@ -65,7 +65,7 @@ final class OrderController extends Controller
     {
         PosContext::fromRequest($request)->assertBranch($order->branch_id);
 
-        return new OrderResource($order->load(['items.modifiers', 'payments']));
+        return new OrderResource($order->load(['items.modifiers', 'payments', 'refunds']));
     }
 
     /**
@@ -80,6 +80,6 @@ final class OrderController extends Controller
 
         $order = $void->handle($context, $order, (string) $request->validated('reason'), $request->approval());
 
-        return new OrderResource($order->load(['items.modifiers', 'payments']));
+        return new OrderResource($order->load(['items.modifiers', 'payments', 'refunds']));
     }
 }

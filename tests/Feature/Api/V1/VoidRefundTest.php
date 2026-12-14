@@ -68,7 +68,13 @@ it('refunds a paid order in part and then in full, with a manager', function () 
     $this->postJson($url, ['id' => (string) Str::uuid(), 'amount_usd_cents' => 250, 'reason' => 'x', 'approval' => $this->approval], $this->headers)
         ->assertCreated()
         ->assertJsonPath('data.amount_khr', 0)
-        ->assertJsonPath('order.status', 'refunded');
+        ->assertJsonPath('order.status', 'refunded')
+        ->assertJsonCount(2, 'order.refunds');
+
+    $this->getJson("/api/v1/orders/{$this->order['id']}", $this->headers)
+        ->assertJsonPath('data.refunds.0.reason', 'cold')
+        ->assertJsonPath('data.refunds.0.amount_khr', 4000)
+        ->assertJsonPath('data.refunds.1.amount_usd_cents', 250);
 
     expect(asTenant($this->world->tenant, fn () => AuditLog::query()->where('action', 'order.refunded')->count()))->toBe(2);
 });

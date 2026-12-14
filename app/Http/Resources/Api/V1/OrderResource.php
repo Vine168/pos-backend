@@ -90,6 +90,8 @@ class OrderResource extends JsonResource
                 ])->values()->all(),
             ])->values()->all()),
             'payments' => PaymentResource::collection($this->whenLoaded('payments')),
+            /** Refunds (amount-based), when loaded: GET /orders and GET /orders/{id}. */
+            'refunds' => RefundResource::collection($this->whenLoaded('refunds')),
             'updated_at' => $this->updated_at?->toIso8601ZuluString(),
         ];
     }
