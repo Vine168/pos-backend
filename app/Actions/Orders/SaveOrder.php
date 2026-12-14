@@ -7,11 +7,13 @@ namespace App\Actions\Orders;
 use App\Data\Pos\OrderInput;
 use App\Data\Pos\OrderItemInput;
 use App\Data\Pos\SavedOrder;
+use App\Enums\DeviceType;
 use App\Enums\ErrorCode;
 use App\Enums\KitchenStatus;
 use App\Enums\Module;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
+use App\Enums\StaffRole;
 use App\Events\OrderCreated;
 use App\Events\OrderUpdated;
 use App\Exceptions\ApiException;
@@ -129,7 +131,9 @@ final readonly class SaveOrder
                     'device_id' => $context->device->id,
                     'staff_id' => $context->staff->id,
                     'shift_id' => $context->openShift()?->id,
-                    'source' => OrderSource::Pos,
+                    // Taken at the table by a waiter (role) or on a waiter device.
+                    'source' => $context->staff->role === StaffRole::Waiter || $context->device->type === DeviceType::Waiter
+                        ? OrderSource::Waiter : OrderSource::Pos,
                     'status' => OrderStatus::Open,
                     'opened_at' => $openedAt,
                     'exchange_rate_snapshot' => $rate,

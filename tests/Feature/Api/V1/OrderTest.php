@@ -318,3 +318,17 @@ it('resolves an order in the url for a fresh request (tenant set before binding)
 
     $this->getJson("/api/v1/orders/{$order['id']}", $this->headers)->assertOk()->assertJsonPath('data.id', $order['id']);
 });
+
+it('marks orders taken by a waiter, or on a waiter device, as waiter orders', function () {
+    $this->postJson('/api/v1/orders', orderPayload([line($this->menu->croissant)]), $this->headers)
+        ->assertCreated()->assertJsonPath('data.source', 'pos');
+
+    asTenant($this->world->tenant, fn () => $this->world->device->update(['type' => 'waiter']));
+    $this->postJson('/api/v1/orders', orderPayload([line($this->menu->croissant)]), $this->headers)
+        ->assertCreated()->assertJsonPath('data.source', 'waiter');
+
+    asTenant($this->world->tenant, fn () => $this->world->device->update(['type' => 'pos']));
+    $waiter = asTenant($this->world->tenant, fn () => App\Models\Staff::factory()->create(['branch_id' => $this->world->branch->id, 'role' => 'waiter']));
+    $this->postJson('/api/v1/orders', orderPayload([line($this->menu->croissant)]), deviceHeaders($this->world->device, $waiter))
+        ->assertCreated()->assertJsonPath('data.source', 'waiter');
+});
