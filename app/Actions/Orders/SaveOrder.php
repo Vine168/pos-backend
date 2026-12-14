@@ -16,8 +16,6 @@ use App\Events\OrderCreated;
 use App\Events\OrderUpdated;
 use App\Exceptions\ApiException;
 use App\Models\DiningTable;
-use App\Models\ExchangeRate;
-use App\Models\Modifier;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -28,10 +26,10 @@ use App\Services\Money\OrderCalculator;
 use App\Services\Money\OrderTotals;
 use App\Services\Pos\ClientIds;
 use App\Services\Pos\ManagerApproval;
+use App\Services\Pos\OrderNumbers;
 use App\Services\Pos\PosContext;
 use App\Services\Time\BusinessDay;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +52,7 @@ final readonly class SaveOrder
     public function __construct(
         private ManagerApproval $approvals,
         private AuditLogger $audit,
+        private LinePricer $pricer,
     ) {}
 
     public function handle(PosContext $context, OrderInput $input): SavedOrder
@@ -87,7 +86,7 @@ final readonly class SaveOrder
         $tenant = $context->branch->tenant;
         $openedAt = $existing !== null ? CarbonImmutable::instance($existing->opened_at) : $this->openedAt($input);
 
-        $rate = $existing->exchange_rate_snapshot ?? $this->rateAt($openedAt);
+        $rate = $existing->exchange_rate_snapshot ?? LinePricer::rateAt($openedAt);
         $rounding = $existing?->khrRounding() ?? $tenant->khrRounding();
         $taxBp = $existing->tax_rate_bp ?? $tenant->tax_rate_bp;
         $taxInclusive = $existing->tax_inclusive ?? $tenant->tax_inclusive;
@@ -143,7 +142,7 @@ final readonly class SaveOrder
 
                 $businessDate = BusinessDay::for($openedAt, $context->branch->effectiveTimezone(), (string) $context->branch->business_day_cutoff);
                 $order->setAttribute('business_date', $businessDate->toDateString());
-                $order->number = $this->nextNumber($context->branch->tenant_id, $context->branch->id, $businessDate->toDateString());
+                $order->number = OrderNumbers::next($context->branch->tenant_id, $context->branch->id, $businessDate->toDateString());
             }
 
             $sending = $input->sendToKitchen && $lines !== [];
@@ -254,42 +253,16 @@ final readonly class SaveOrder
         return $input->openedAt === null || $input->openedAt->gt($now) ? $now : $input->openedAt;
     }
 
-    /** The rate in effect when the order was opened (offline orders keep their rate). */
-    private function rateAt(CarbonImmutable $moment): int
-    {
-        $rate = ExchangeRate::query()->where('effective_from', '<=', $moment)->latestFirst()->first()
-            ?? ExchangeRate::query()->orderBy('effective_from')->orderBy('id')->first()
-            ?? throw new ApiException(ErrorCode::ExchangeRateNotSet);
-
-        return $rate->usd_to_khr;
-    }
-
     /**
      * @return list<PricedLine>
      */
     private function priceLines(PosContext $context, OrderInput $input, ?Order $existing): array
     {
-        $productIds = array_values(array_unique(array_map(fn (OrderItemInput $i): int => $i->productId, $input->items)));
-        $modifierIds = array_values(array_unique(array_merge([], ...array_map(fn (OrderItemInput $i): array => $i->modifierIds, $input->items))));
-
-        /** @var Collection<int, Product> $products */
-        $products = Product::query()
-            ->with(['variants', 'modifierGroups', 'branchSettings' => fn ($q) => $q->where('branch_id', $context->branch->id)])
-            ->whereIn('id', $productIds)
-            ->get()
-            ->keyBy('id');
-
-        /** @var Collection<int, Modifier> $modifiers */
-        $modifiers = Modifier::query()->whereIn('id', $modifierIds)->get()->keyBy('id');
-
-        $lines = [];
-
-        foreach ($input->items as $index => $item) {
-            $kept = $this->keptLine($index, $existing, $item);
-            $lines[] = $kept ?? $this->priceNewLine($index, $item, $products->get($item->productId), $modifiers);
-        }
-
-        return $lines;
+        return $this->pricer->price(
+            $context->branch->id,
+            $input->items,
+            fn (int $index, OrderItemInput $item): ?PricedLine => $this->keptLine($index, $existing, $item),
+        );
     }
 
     /** A line already on the order with the same product, variant and options keeps its prices. */
@@ -381,109 +354,6 @@ final readonly class SaveOrder
     }
 
     /**
-     * @param  Collection<int, Modifier>  $modifiers
-     */
-    private function priceNewLine(int $index, OrderItemInput $item, ?Product $product, Collection $modifiers): PricedLine
-    {
-        $unavailable = fn (): ApiException => new ApiException(ErrorCode::ProductUnavailable, errors: [
-            "items.{$index}.product_id" => [__('errors.product_unavailable')],
-        ]);
-
-        if ($product === null || ! $product->active) {
-            throw $unavailable();
-        }
-
-        $setting = $product->branchSettings->first();
-
-        if ($setting !== null && ! $setting->available) {
-            throw $unavailable();
-        }
-
-        $variant = null;
-
-        if ($item->variantId !== null) {
-            $variant = $product->variants->firstWhere('id', $item->variantId);
-
-            if ($variant === null || ! $variant->active) {
-                throw $unavailable();
-            }
-        }
-
-        $catalogPrice = ($setting->price_usd_cents_override ?? $product->price_usd_cents) + ($variant->price_delta_usd_cents ?? 0);
-        [$modifiersCents, $modifierSnapshots] = $this->priceModifiers($index, $item, $product, $modifiers);
-
-        $unitPrice = $catalogPrice;
-        $override = false;
-
-        if ($item->unitPriceUsdCents !== null && $item->unitPriceUsdCents !== $catalogPrice) {
-            if (! $item->priceOverride) {
-                throw new ApiException(ErrorCode::PriceMismatch, errors: [
-                    "items.{$index}.unit_price_usd_cents" => [__('errors.price_mismatch')],
-                ]);
-            }
-
-            $unitPrice = $item->unitPriceUsdCents;
-            $override = true;
-        }
-
-        return new PricedLine(
-            input: $item,
-            name: $product->name,
-            variantName: $variant?->name,
-            unitPriceCents: $unitPrice,
-            catalogUnitPriceCents: $catalogPrice,
-            priceOverridden: $override,
-            priceOverrideApprovedBy: null,
-            newOverride: $override,
-            modifiersCents: $modifiersCents,
-            modifiers: $modifierSnapshots,
-            kitchenStatus: KitchenStatus::Pending,
-        );
-    }
-
-    /**
-     * Checks the chosen options against the product's modifier groups (offered,
-     * active, min/max per group) and prices them at the current catalog price.
-     *
-     * @param  Collection<int, Modifier>  $modifiers
-     * @return array{0: int, 1: list<array{modifier_id: int|null, name: array<string, string>, price_usd_cents: int}>}
-     */
-    private function priceModifiers(int $index, OrderItemInput $item, Product $product, Collection $modifiers): array
-    {
-        $invalid = fn (): ApiException => new ApiException(ErrorCode::InvalidModifiers, errors: [
-            "items.{$index}.modifier_ids" => [__('errors.invalid_modifiers')],
-        ]);
-
-        $groups = $product->modifierGroups->keyBy('id');
-        $counts = [];
-        $total = 0;
-        $snapshots = [];
-
-        foreach ($item->modifierIds as $id) {
-            $modifier = $modifiers->get($id);
-
-            if ($modifier === null || ! $modifier->active || ! $groups->has($modifier->modifier_group_id)) {
-                throw $invalid();
-            }
-
-            $counts[$modifier->modifier_group_id] = ($counts[$modifier->modifier_group_id] ?? 0) + 1;
-            $total += $modifier->price_usd_cents;
-            $snapshots[] = ['modifier_id' => $modifier->id, 'name' => $modifier->name, 'price_usd_cents' => $modifier->price_usd_cents];
-        }
-
-        foreach ($groups as $group) {
-            $count = $counts[$group->id] ?? 0;
-            $min = max($group->min_select, $group->required ? 1 : 0);
-
-            if ($count < $min || ($group->max_select > 0 && $count > $group->max_select)) {
-                throw $invalid();
-            }
-        }
-
-        return [$total, $snapshots];
-    }
-
-    /**
      * @return array{0: bool, 1: bool} [discount changed, needs manager approval]
      */
     private function discountState(OrderInput $input, ?Order $existing, OrderTotals $totals, int $cashierLimitBp): array
@@ -502,22 +372,6 @@ final readonly class SaveOrder
         $alreadyApproved = ! $changed && $existing->discount_approved_by !== null;
 
         return [$changed, $overLimit && ! $alreadyApproved];
-    }
-
-    /**
-     * Next order number for the branch's business day, atomically (the row lock
-     * is held until the transaction commits, so numbers never repeat).
-     */
-    private function nextNumber(int $tenantId, int $branchId, string $businessDate): int
-    {
-        $row = DB::selectOne(
-            'insert into order_number_sequences (tenant_id, branch_id, business_date, last_number) values (?, ?, ?, 1)
-             on conflict (branch_id, business_date) do update set last_number = order_number_sequences.last_number + 1
-             returning last_number',
-            [$tenantId, $branchId, $businessDate],
-        );
-
-        return (int) $row->last_number;
     }
 
     /**
@@ -548,24 +402,11 @@ final readonly class SaveOrder
 
             /** @var OrderItem $item */
             $item = $order->items()->create([
-                'id' => $line->input->id,
-                'product_id' => $line->input->productId,
-                'variant_id' => $line->input->variantId,
-                'name' => $line->name,
-                'variant_name' => $line->variantName,
-                'qty' => $line->input->qty,
-                'unit_price_usd_cents' => $line->unitPriceCents,
-                'catalog_unit_price_usd_cents' => $line->catalogUnitPriceCents,
-                'price_overridden' => $line->priceOverridden,
+                ...$line->itemAttributes($i + 1, $totals->lineDiscountCents[$i], $lineTotals[$i]),
                 'price_override_approved_by' => $line->newOverride ? $approver?->id : $line->priceOverrideApprovedBy,
-                'modifiers_usd_cents' => $line->modifiersCents,
-                'discount_usd_cents' => $totals->lineDiscountCents[$i],
-                'total_usd_cents' => $lineTotals[$i],
-                'notes' => $line->input->notes,
                 'kitchen_status' => $status,
                 'sent_at' => $sentAt,
                 'kitchen_updated_at' => $kitchenUpdatedAt,
-                'line_no' => $i + 1,
             ]);
 
             foreach ($line->modifiers as $modifier) {

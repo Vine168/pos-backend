@@ -11,7 +11,7 @@ use App\Services\Money\OrderLine;
 /**
  * An order line with its server-side prices and name snapshots.
  *
- * @internal used by SaveOrder
+ * @internal used by SaveOrder, PlaceQrOrder and LinePricer
  */
 final readonly class PricedLine
 {
@@ -33,6 +33,31 @@ final readonly class PricedLine
         public array $modifiers,
         public KitchenStatus $kitchenStatus,
     ) {}
+
+    /**
+     * Columns of the order_items row (kitchen status and override approver are the caller's).
+     *
+     * @return array<string, mixed>
+     */
+    public function itemAttributes(int $lineNo, int $discountCents, int $totalCents): array
+    {
+        return [
+            'id' => $this->input->id,
+            'product_id' => $this->input->productId,
+            'variant_id' => $this->input->variantId,
+            'name' => $this->name,
+            'variant_name' => $this->variantName,
+            'qty' => $this->input->qty,
+            'unit_price_usd_cents' => $this->unitPriceCents,
+            'catalog_unit_price_usd_cents' => $this->catalogUnitPriceCents,
+            'price_overridden' => $this->priceOverridden,
+            'modifiers_usd_cents' => $this->modifiersCents,
+            'discount_usd_cents' => $discountCents,
+            'total_usd_cents' => $totalCents,
+            'notes' => $this->input->notes,
+            'line_no' => $lineNo,
+        ];
+    }
 
     public function toOrderLine(): OrderLine
     {
