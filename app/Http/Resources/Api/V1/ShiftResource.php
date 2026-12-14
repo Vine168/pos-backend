@@ -12,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * A cash drawer shift. While open, `expected_cash_*` is computed live; once
  * closed it is the stored figure, with the counted cash and the difference.
+ * `cash_summary` breaks the drawer down (cash sales, refunds, cash in / out,
+ * other payment methods, orders paid) for the close-shift screen.
  *
  * @mixin Shift
  */
@@ -20,8 +22,9 @@ class ShiftResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $summary = ShiftCash::summary($this->resource);
         $expected = $this->isOpen()
-            ? ShiftCash::expected($this->resource)
+            ? ShiftCash::expectedFrom($this->resource, $summary)
             : ['usd_cents' => $this->expected_cash_usd_cents, 'khr' => $this->expected_cash_khr];
 
         return [
@@ -43,6 +46,7 @@ class ShiftResource extends JsonResource
             'variance_total_usd_cents' => $this->variance_total_usd_cents,
             'exchange_rate' => $this->exchange_rate_snapshot,
             'variance_note' => $this->variance_note,
+            'cash_summary' => $summary,
             'opened_at' => $this->opened_at->toIso8601ZuluString(),
             'closed_at' => $this->closed_at?->toIso8601ZuluString(),
         ];

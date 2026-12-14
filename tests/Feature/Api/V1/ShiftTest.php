@@ -55,7 +55,13 @@ it('works out the expected cash per currency and the variance at close', functio
     // usd: 2000 + 500 − 200 = 2300; khr: 50000 − 6000 + 14000 + 10000 − 4000 = 64000
     $this->getJson('/api/v1/shifts/current', $manager)
         ->assertJsonPath('data.expected_cash_usd_cents', 2300)
-        ->assertJsonPath('data.expected_cash_khr', 64000);
+        ->assertJsonPath('data.expected_cash_khr', 64000)
+        ->assertJsonPath('data.cash_summary.cash_sales', ['usd_cents' => 500, 'khr' => 8000])
+        ->assertJsonPath('data.cash_summary.cash_refunds', ['usd_cents' => 0, 'khr' => 4000])
+        ->assertJsonPath('data.cash_summary.cash_in', ['usd_cents' => 0, 'khr' => 10000])
+        ->assertJsonPath('data.cash_summary.cash_out', ['usd_cents' => 200, 'khr' => 0])
+        ->assertJsonPath('data.cash_summary.other_payments', [['method' => 'card', 'usd_cents' => 350, 'count' => 1]])
+        ->assertJsonPath('data.cash_summary.orders', 3);
 
     // $2 short + ៛4,000 short = $3 short: needs a note.
     $close = ['counted_cash_usd_cents' => 2100, 'counted_cash_khr' => 60000];
