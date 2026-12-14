@@ -42,6 +42,7 @@ enum ErrorCode: string
     case OrderAlreadyPaid = 'ORDER_ALREADY_PAID';
     case OrderClosed = 'ORDER_CLOSED';
     case OrderHasPayments = 'ORDER_HAS_PAYMENTS';
+    case OrderHasDiscount = 'ORDER_HAS_DISCOUNT';
     case OrderNotPaid = 'ORDER_NOT_PAID';
     case ProductUnavailable = 'PRODUCT_UNAVAILABLE';
     case InvalidModifiers = 'INVALID_MODIFIERS';
@@ -90,7 +91,7 @@ enum ErrorCode: string
             self::NotADevice, self::TenantSuspended => 403,
             self::StaffLocked => 423,
             self::ExchangeRateNotSet => 409,
-            self::IdConflict, self::OrderNotEditable, self::OrderVersionConflict, self::OrderAlreadyPaid, self::OrderClosed, self::OrderHasPayments, self::OrderNotPaid, self::ShiftNotOpen, self::ShiftAlreadyOpen, self::ShiftClosed => 409,
+            self::IdConflict, self::OrderNotEditable, self::OrderVersionConflict, self::OrderAlreadyPaid, self::OrderClosed, self::OrderHasPayments, self::OrderHasDiscount, self::OrderNotPaid, self::ShiftNotOpen, self::ShiftAlreadyOpen, self::ShiftClosed => 409,
             self::ProductUnavailable, self::InvalidModifiers, self::PriceMismatch, self::ManagerApprovalInvalid, self::VarianceNoteRequired, self::InsufficientTender, self::AmountExceedsDue, self::RefundExceedsPaid, self::PaymentMethodNotSupported => 422,
             self::ManagerApprovalRequired => 403,
             self::PaymentGatewayError => 502,

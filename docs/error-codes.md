@@ -39,6 +39,7 @@ has shipped in v1.
 | `ORDER_ALREADY_PAID` | 409 | Payment on an order with nothing left to pay |
 | `ORDER_CLOSED` | 409 | Payment on a voided or refunded order |
 | `ORDER_HAS_PAYMENTS` | 409 | Void of an order with confirmed payments |
+| `ORDER_HAS_DISCOUNT` | 409 | Moving items (merge / split) from or to an order with a discount |
 | `ORDER_NOT_PAID` | 409 | Refund of an unpaid order |
 | `PRODUCT_UNAVAILABLE` | 422 | Inactive/deleted product or variant, or not sold at this branch |
 | `INVALID_MODIFIERS` | 422 | Modifier not offered for the product, or group min/max not met |

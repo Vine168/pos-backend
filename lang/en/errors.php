@@ -31,6 +31,7 @@ return [
     'order_already_paid' => 'This order is already paid.',
     'order_closed' => 'This order is voided or refunded.',
     'order_has_payments' => 'This order has payments. Refund it instead of voiding it.',
+    'order_has_discount' => 'Remove the discount from this order before moving its items.',
     'order_not_paid' => 'Only paid orders can be refunded.',
     'product_unavailable' => 'A product in this order is not available.',
     'invalid_modifiers' => 'The chosen options are not valid for this product.',

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Orders\MoveOrderItems;
 use App\Actions\Orders\SaveOrder;
 use App\Actions\Orders\VoidOrder;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListOrdersRequest;
+use App\Http\Requests\Api\V1\MoveOrderItemsRequest;
 use App\Http\Requests\Api\V1\SaveOrderRequest;
 use App\Http\Requests\Api\V1\VoidOrderRequest;
 use App\Http\Resources\Api\V1\OrderResource;
@@ -81,5 +83,42 @@ final class OrderController extends Controller
         $order = $void->handle($context, $order, (string) $request->validated('reason'), $request->approval());
 
         return new OrderResource($order->load(['items.modifiers', 'payments', 'refunds']));
+    }
+
+    /**
+     * Move items to another order.
+     *
+     * Merges tables or splits a bill by item: whole lines move from this unpaid
+     * order to `target_order_id` (an open order of the branch) or to a new order
+     * `new_order_id` (client UUID) on this order's table or `table_id`. Lines keep
+     * their prices and kitchen progress. An order left empty is closed. Orders with
+     * a discount are refused (`ORDER_HAS_DISCOUNT`). Returns both orders.
+     */
+    public function moveItems(MoveOrderItemsRequest $request, Order $order, MoveOrderItems $move): JsonResponse
+    {
+        $context = PosContext::fromRequest($request);
+        $context->assertBranch($order->branch_id);
+
+        $target = $request->validated('target_order_id');
+        $newId = $request->validated('new_order_id');
+        $table = $request->validated('table_id');
+        $version = $request->validated('version');
+
+        [$source, $into] = $move->handle(
+            $context,
+            $order,
+            $request->itemIds(),
+            is_string($target) ? $target : null,
+            is_string($newId) ? $newId : null,
+            is_numeric($table) ? (int) $table : null,
+            is_numeric($version) ? (int) $version : null,
+        );
+
+        $with = ['items.modifiers', 'payments', 'refunds'];
+
+        return response()->json([
+            'data' => new OrderResource($source->load($with)),
+            'target' => new OrderResource($into->load($with)),
+        ]);
     }
 }

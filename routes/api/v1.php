@@ -47,6 +47,7 @@ Route::middleware(['auth:sanctum', 'device'])->group(function (): void {
         Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:payments')->name('orders.store');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('orders/{order}/void', [OrderController::class, 'void'])->middleware('throttle:payments')->name('orders.void');
+        Route::post('orders/{order}/move-items', [OrderController::class, 'moveItems'])->name('orders.move-items');
         Route::post('orders/{order}/payments', [PaymentController::class, 'store'])->middleware('throttle:payments')->name('orders.payments.store');
         Route::post('orders/{order}/refunds', [RefundController::class, 'store'])->middleware('throttle:payments')->name('orders.refunds.store');
         Route::get('orders/{order}/tax-documents', [TaxDocumentController::class, 'index'])->name('orders.tax-documents.index');

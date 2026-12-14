@@ -74,6 +74,10 @@ authorising at `POST /api/v1/broadcasting/auth` with the device token. Events: `
 - Price override: an item with `unit_price_usd_cents` and `price_override: true`.
 - Discount above the cashier limit.
 - `POST /api/v1/orders/{id}/void` `{reason}` — unpaid orders only.
+- `POST /api/v1/orders/{id}/move-items` `{item_ids[], target_order_id | new_order_id, table_id?, version?}` —
+  merge tables or split a bill by item (restaurant module). Whole lines move with their prices and
+  kitchen progress; both orders must be unpaid and without a discount. An emptied order is closed
+  as voided. Online only (not a sync op). Returns `{data: source, target}`.
 - `POST /api/v1/orders/{id}/refunds` `{id, amount_usd_cents, reason, method?: cash|other, currency?: usd|khr}`.
 
 ## Drawer
