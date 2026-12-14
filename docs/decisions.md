@@ -178,7 +178,7 @@ Other choices:
    type (`RCT-000001`, `INV-…`, `CN-…`, taken inside the transaction); seller, buyer, lines,
    totals, rate and VAT are snapshotted; documents are **immutable** (only the e-invoicing state
    may change; delete is refused). Bilingual print view at `/print/tax-documents/{id}`.
-   `EInvoiceSubmitter` (driver `EINVOICE_DRIVER`, only `null` exists) receives each document
+   `EInvoiceSubmitter` (driver `EINVOICE_DRIVER`, only `none` exists) receives each document
    through the queued `SubmitTaxDocument` job (retries, then *failed*).
    ⚠️ *Needs from you:* the official CamInvoice documentation and credentials before a real
    driver is written; confirm the document layout and numbering against GDT rules, and whether

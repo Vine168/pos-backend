@@ -11,7 +11,8 @@ use App\Models\TaxDocument;
  *
  * Only a null implementation exists: the real one must be written from the
  * GDT's official CamInvoice documentation and credentials (formats, signing,
- * endpoints and statuses are NOT guessed here). Select it with EINVOICE_DRIVER.
+ * endpoints and statuses are NOT guessed here). Select it with EINVOICE_DRIVER
+ * (default "none").
  */
 interface EInvoiceSubmitter
 {

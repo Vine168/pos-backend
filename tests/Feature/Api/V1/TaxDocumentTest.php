@@ -182,3 +182,10 @@ it('lets the office issue and print tax invoices, for its own shop only', functi
     auth()->logout();
     $this->get("/print/tax-documents/{$invoice->id}")->assertForbidden();
 });
+
+it('works with any e-invoicing setting an .env may hold', function (?string $value) {
+    config(['einvoice.driver' => $value]);
+    app()->forgetInstance(EInvoiceSubmitter::class);
+
+    expect(app(EInvoiceSubmitter::class)->enabled())->toBeFalse();
+})->with([null, '', 'none']);

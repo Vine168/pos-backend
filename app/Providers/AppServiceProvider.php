@@ -49,9 +49,9 @@ class AppServiceProvider extends ServiceProvider
         // One tenant context per request / job lifecycle.
         $this->app->scoped(TenantContext::class);
 
-        // E-invoicing (CamInvoice) driver: "null" until the official integration exists.
+        // E-invoicing (CamInvoice) driver: "none" until the official integration exists.
         $this->app->singleton(EInvoiceSubmitter::class, function ($app): EInvoiceSubmitter {
-            $driver = (string) config('einvoice.driver', 'null');
+            $driver = (string) (config('einvoice.driver') ?: 'none');
             $class = config("einvoice.drivers.{$driver}") ?? throw new InvalidArgumentException("Unknown EINVOICE_DRIVER [{$driver}].");
 
             return $app->make($class);

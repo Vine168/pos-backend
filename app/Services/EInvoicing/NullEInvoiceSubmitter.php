@@ -17,6 +17,6 @@ final class NullEInvoiceSubmitter implements EInvoiceSubmitter
 
     public function submit(TaxDocument $document): EInvoiceResult
     {
-        throw new LogicException('E-invoicing is not configured (EINVOICE_DRIVER=null).');
+        throw new LogicException('E-invoicing is not configured (EINVOICE_DRIVER=none).');
     }
 }
