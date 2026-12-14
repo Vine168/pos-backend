@@ -26,6 +26,7 @@ return [
         'shift' => ['singular' => 'វេនការងារ', 'plural' => 'វេនការងារ'],
         'tenant' => ['singular' => 'អតិថិជន (ហាង)', 'plural' => 'អតិថិជន (ហាង)'],
         'user' => ['singular' => 'អ្នកប្រើប្រាស់', 'plural' => 'អ្នកប្រើប្រាស់'],
+        'telegram_setting' => ['singular' => 'សង្ខេប Telegram', 'plural' => 'សង្ខេប Telegram'],
     ],
     'fields' => [
         'name' => 'ឈ្មោះ',
@@ -124,6 +125,10 @@ return [
         'counted_cash' => 'ប្រាក់រាប់បាន',
         'variance_total_usd_cents' => 'ភាពខុសគ្នា',
         'variance_note' => 'កំណត់ចំណាំ',
+        'chat_id' => 'លេខសម្គាល់ឆាត Telegram',
+        'daily_summary_time' => 'ផ្ញើសង្ខេបប្រចាំថ្ងៃនៅម៉ោង',
+        'enabled' => 'បើក',
+        'last_summary_for' => 'សង្ខេបចុងក្រោយ',
     ],
     'devices' => [
         'pair' => 'លេខកូដភ្ជាប់',
@@ -157,5 +162,11 @@ return [
     ],
     'shifts' => [
         'open' => 'កំពុងបើក',
+    ],
+    'telegram' => [
+        'chat_id_hint' => 'បន្ថែម bot ទៅក្រុមរបស់អ្នក រួចប្រើលេខសម្គាល់ក្រុម (ឧ. -1001234567890) ឬឈ្មោះឆានែល @name។',
+        'send_test' => 'ផ្ញើសារសាកល្បង',
+        'test_sent' => 'បានផ្ញើសារសាកល្បង',
+        'test_failed' => 'Telegram មិនទទួលសារទេ។ សូមពិនិត្យលេខសម្គាល់ឆាត និងថា bot នៅក្នុងឆាត។',
     ],
 ];

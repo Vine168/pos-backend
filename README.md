@@ -47,6 +47,8 @@ On Linux, set `DOCKER_UID` / `DOCKER_GID` in `.env` to the output of `id -u` / `
 | Staff PINs (POS) | Riverside branch | Sokha (manager) `1111`, Dara (cashier) `1234`, Bopha (waiter) `2222`; Vuthy `3333` works at Toul Tom Poung |
 
 Pair a POS from **Office → Devices → Pairing code**. API flows: [docs/pos-api.md](docs/pos-api.md).
+KHQR uses the development `fake` gateway: settle a payment with `php artisan pos:fake-pay {payment-id}`.
+Telegram daily summaries need `TELEGRAM_BOT_TOKEN` in `.env` and a chat in **Office → Telegram summaries**.
 
 ### Services
 

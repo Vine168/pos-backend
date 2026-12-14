@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\Branch;
+use App\Models\CashMovement;
 use App\Models\Category;
 use App\Models\Device;
 use App\Models\ExchangeRate;
 use App\Models\Modifier;
 use App\Models\ModifierGroup;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\PersonalAccessToken;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Refund;
+use App\Models\Shift;
 use App\Models\Staff;
+use App\Models\TelegramSetting;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Tenancy\TenantContext;
@@ -51,12 +58,13 @@ class AppServiceProvider extends ServiceProvider
             'modifier_group' => ModifierGroup::class,
             'modifier' => Modifier::class,
             'exchange_rate' => ExchangeRate::class,
-            'order' => \App\Models\Order::class,
-            'order_item' => \App\Models\OrderItem::class,
-            'payment' => \App\Models\Payment::class,
-            'refund' => \App\Models\Refund::class,
-            'shift' => \App\Models\Shift::class,
-            'cash_movement' => \App\Models\CashMovement::class,
+            'order' => Order::class,
+            'order_item' => OrderItem::class,
+            'payment' => Payment::class,
+            'refund' => Refund::class,
+            'shift' => Shift::class,
+            'cash_movement' => CashMovement::class,
+            'telegram_setting' => TelegramSetting::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);

@@ -95,3 +95,18 @@ Other choices:
    a device can join only its own branch channel.
 6. **Webhooks** are at `POST /webhooks/payments/{provider}`, rate-limited per IP (600/min),
    signature checked before anything is read; unknown references get `200` and are logged.
+
+## Phase 4 (2026-12-14)
+
+1. **Sales = paid or refunded orders**, by business date (branch cutoff). Refunds are counted on
+   the order's business day, so a day's net sales stay put once it is closed.
+   ⚠️ *To confirm:* some shops count refunds on the day they are given instead.
+2. **Reports** (`/office/reports`): summary, daily, by item (line snapshot names), by staff, by
+   payment method, each downloadable as CSV (UTF-8 with BOM for Excel; dollars as `12.50`).
+   Dashboard: today's net sales, orders, average order, open shifts; last 7 days chart.
+   "Today" on shop-wide screens uses the shop time zone with the 04:00 cutoff.
+3. **Telegram**: one platform bot (`TELEGRAM_BOT_TOKEN`); each branch sets a chat id and a local
+   time (default 22:00). The scheduler checks every 5 minutes, claims the business date so a
+   summary is sent once, and releases it if sending fails for good. A time after midnight but
+   before the cutoff summarises the business day that just ended. The token never appears in
+   errors. ⚠️ *To confirm:* per-shop bots instead of one platform bot.

@@ -25,6 +25,7 @@ return [
         'shift' => ['singular' => 'Shift', 'plural' => 'Shifts'],
         'tenant' => ['singular' => 'Tenant', 'plural' => 'Tenants'],
         'user' => ['singular' => 'User', 'plural' => 'Users'],
+        'telegram_setting' => ['singular' => 'Telegram summary', 'plural' => 'Telegram summaries'],
     ],
     'fields' => [
         'name' => 'Name',
@@ -123,6 +124,10 @@ return [
         'counted_cash' => 'Counted cash',
         'variance_total_usd_cents' => 'Difference',
         'variance_note' => 'Note',
+        'chat_id' => 'Telegram chat id',
+        'daily_summary_time' => 'Send daily summary at',
+        'enabled' => 'Enabled',
+        'last_summary_for' => 'Last summary',
     ],
     'devices' => [
         'pair' => 'Pairing code',
@@ -156,5 +161,11 @@ return [
     ],
     'shifts' => [
         'open' => 'Open',
+    ],
+    'telegram' => [
+        'chat_id_hint' => 'Add the bot to your group, then use the group id (e.g. -1001234567890) or a channel @name.',
+        'send_test' => 'Send test',
+        'test_sent' => 'Test message sent',
+        'test_failed' => 'Telegram did not accept the message. Check the chat id and that the bot is in the chat.',
     ],
 ];
