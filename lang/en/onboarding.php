@@ -20,6 +20,7 @@ return [
 
     'otp' => [
         'sms_help' => 'We send a 6-digit code by SMS.',
+        'sms_text' => 'Your POS code is :code. It expires in :minutes minutes. Never share it.',
         'sms_help_telegram' => 'We send a 6-digit code by SMS. You can also use Telegram.',
         'enter' => 'Enter the code sent to :phone',
         'digit' => 'Digit :n',

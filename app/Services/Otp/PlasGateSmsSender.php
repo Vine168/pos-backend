@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Otp;
+
+use App\Enums\OtpChannel;
+use App\Enums\OtpPurpose;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * SMS through PlasGate, the Cambodian gateway licensed with Smart, Cellcard,
+ * Metfone, qb and CooTel. Request format from PlasGate's own client
+ * (github.com/plasgateCoLTD/python): POST /rest/send?private_key=…, header
+ * X-Secret, JSON {sender (registered sender ID, max 11), to (digits, no "+"),
+ * content (max 1500)}. A refusal answers 4xx with {"message": {field: reason}}.
+ */
+final readonly class PlasGateSmsSender implements OtpSender
+{
+    public function supports(OtpChannel $channel): bool
+    {
+        return $channel === OtpChannel::Sms
+            && (string) config('pos.otp.plasgate.private_key') !== ''
+            && (string) config('pos.otp.plasgate.secret') !== ''
+            && (string) config('pos.otp.plasgate.sender') !== '';
+    }
+
+    public function send(string $phone, string $code, OtpPurpose $purpose, OtpChannel $channel): void
+    {
+        if (! $this->supports($channel)) {
+            throw new OtpDeliveryFailed('PlasGate is not set up.');
+        }
+
+        $url = rtrim((string) config('pos.otp.plasgate.base_url'), '/').'/rest/send?'.http_build_query(['private_key' => (string) config('pos.otp.plasgate.private_key')]);
+
+        try {
+            $response = Http::withHeaders(['X-Secret' => (string) config('pos.otp.plasgate.secret')])
+                ->asJson()->acceptJson()->timeout(10)
+                ->post($url, [
+                    'sender' => (string) config('pos.otp.plasgate.sender'),
+                    'to' => ltrim($phone, '+'),
+                    'content' => __('onboarding.otp.sms_text', ['code' => $code, 'minutes' => (int) config('pos.otp.ttl_minutes')]),
+                ]);
+        } catch (ConnectionException $e) {
+            throw new OtpDeliveryFailed('PlasGate could not be reached.', previous: $e);
+        }
+
+        if (! $response->successful()) {
+            $reason = json_encode($response->json('message') ?? $response->status());
+            Log::warning('PlasGate refused an SMS.', ['status' => $response->status(), 'reason' => $reason, 'purpose' => $purpose->value]);
+
+            throw new OtpDeliveryFailed("PlasGate: {$reason}");
+        }
+    }
+}

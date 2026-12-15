@@ -46,6 +46,7 @@ use App\Services\EInvoicing\EInvoiceSubmitter;
 use App\Services\Otp\ChainOtpSender;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\OtpSender;
+use App\Services\Otp\PlasGateSmsSender;
 use App\Services\Otp\TelegramGatewayOtpSender;
 use App\Services\Tenancy\TenantContext;
 use Filament\Tables\Table;
@@ -81,6 +82,7 @@ class AppServiceProvider extends ServiceProvider
             return new ChainOtpSender(array_map(fn (string $driver): OtpSender => match ($driver) {
                 'log' => $app->make(LogOtpSender::class),
                 'telegram' => $app->make(TelegramGatewayOtpSender::class),
+                'plasgate' => $app->make(PlasGateSmsSender::class),
                 default => throw new InvalidArgumentException("Unknown OTP_DRIVER [{$driver}]."),
             }, $drivers));
         });

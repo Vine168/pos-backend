@@ -53,3 +53,38 @@ it('reports a refused code as failed (e.g. no Telegram on that number)', functio
     expect(fn () => codesWith('telegram')->send('+85512345678', OtpPurpose::Login, OtpChannel::Telegram))
         ->toThrow(fn (OtpException $e) => expect($e->reason)->toBe('failed'));
 });
+
+function smsCodes(string $sender = 'POSKH'): OneTimeCodes
+{
+    config([
+        'pos.otp.driver' => 'plasgate',
+        'pos.otp.plasgate' => ['base_url' => 'https://cloudapi.plasgate.com', 'private_key' => 'pk-1', 'secret' => '$5$secret', 'sender' => $sender],
+    ]);
+    app()->forgetInstance(OtpSender::class);
+
+    return app(OneTimeCodes::class);
+}
+
+it('sends the code by SMS through PlasGate in the documented format', function () {
+    Http::fake(['cloudapi.plasgate.com/*' => Http::response(['queue_id' => 'q1'])]);
+    app()->setLocale('km');
+
+    smsCodes()->send('+85512345678', OtpPurpose::Signup, OtpChannel::Sms);
+
+    Http::assertSent(fn (Request $r) => $r->url() === 'https://cloudapi.plasgate.com/rest/send?private_key=pk-1'
+        && $r->hasHeader('X-Secret', '$5$secret')
+        && $r['sender'] === 'POSKH'
+        && $r['to'] === '85512345678'
+        && preg_match('/^លេខកូដ POS របស់អ្នក៖ \d{6}។ ផុតកំណត់ក្នុង 10 នាទី។/u', $r['content']) === 1);
+});
+
+it('offers SMS only when PlasGate is fully set up, and reports refusals as failed', function () {
+    expect(smsCodes('')->available(OtpChannel::Sms))->toBeFalse()
+        ->and(smsCodes()->available(OtpChannel::Sms))->toBeTrue()
+        ->and(smsCodes()->available(OtpChannel::Telegram))->toBeFalse();
+
+    Http::fake(['cloudapi.plasgate.com/*' => Http::response(['message' => ['to' => 'Invalid phone number']], 400)]);
+
+    expect(fn () => smsCodes()->send('+85512345678', OtpPurpose::Login, OtpChannel::Sms))
+        ->toThrow(fn (OtpException $e) => expect($e->reason)->toBe('failed'));
+});

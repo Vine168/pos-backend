@@ -28,14 +28,22 @@ return [
 
     // One-time codes for owner sign-up / sign-in / password reset.
     // OTP_DRIVER lists senders, the first that supports a channel sends it:
-    //   telegram = Telegram Gateway (Telegram channel), log = writes codes to the log
-    //   (development only; refused in production). E.g. "telegram,log" or "telegram".
+    //   telegram = Telegram Gateway (Telegram channel), plasgate = PlasGate (SMS channel),
+    //   log = writes codes to the log (development only; refused in production).
+    //   E.g. production "telegram,plasgate", local "telegram,log".
     'otp' => [
         'driver' => env('OTP_DRIVER', 'log'),
         // From gateway.telegram.org › Account › API. sender = optional verified channel username.
         'telegram_gateway' => [
             'token' => env('TELEGRAM_GATEWAY_TOKEN'),
             'sender' => env('TELEGRAM_GATEWAY_SENDER'),
+        ],
+        // From cloud.plasgate.com › API keys; sender = the sender ID PlasGate registered (max 11).
+        'plasgate' => [
+            'base_url' => env('PLASGATE_BASE_URL', 'https://cloudapi.plasgate.com'),
+            'private_key' => env('PLASGATE_PRIVATE_KEY'),
+            'secret' => env('PLASGATE_SECRET'),
+            'sender' => env('PLASGATE_SENDER'),
         ],
         'ttl_minutes' => (int) env('OTP_TTL_MINUTES', 10),
         'resend_seconds' => (int) env('OTP_RESEND_SECONDS', 60),
