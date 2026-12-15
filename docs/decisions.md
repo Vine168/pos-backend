@@ -286,7 +286,7 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - ⚠️ **KHQR: "Connected" is shown as "Details saved"**, with the existing note that payments start once the account is connected on our side. There is no "$0.01 test" (no live gateway). "Disconnect" clears the saved details.
 - Telegram: each chat can include or leave out the comparison with the same day last week (new), low stock (now ingredients too), shift cash differences over $1, and refunds & voids. New: a message goes out the moment a shift closes more than $1 off, if that chat has it on. All parts are on by default; the board shows refunds off.
 - Language: new back office default (a person's own choice still wins), receipt language and which product name shows first. They are saved now; receipts use them with BO-Receipt.
-- ⚠️ **Modules are shown read-only** (On / Off). The board has switches with monthly prices, but plans have no per-module prices and changing modules changes the bill, so it stays with support. Say if owners should switch modules themselves.
+- ~~⚠️ **Modules are shown read-only** (On / Off).~~ (owners now add priced add-ons themselves, see Follow-ups › Module add-ons) The board has switches with monthly prices, but plans have no per-module prices and changing modules changes the bill, so it stays with support. Say if owners should switch modules themselves.
 
 ## Receipt template (BO-Receipt, 2026-12-15)
 
