@@ -217,3 +217,11 @@ it('lets the order be paid in cash instead while a QR is pending', function () {
     fakeWebhook(['ref' => 'fake_'.$id, 'status' => 'paid', 'amount' => 350, 'currency' => 'usd'])->assertOk();
     expect(asTenant($this->world->tenant, fn () => AuditLog::query()->where('action', 'payment.received_needs_review')->count()))->toBe(1);
 });
+
+it('settles the newest pending fake KHQR from the command line', function () {
+    $id = khqr($this->order['id'], $this->headers)->json('data.id');
+
+    $this->artisan('pos:fake-pay')->expectsOutputToContain("Payment {$id} is now confirmed.")->assertSuccessful();
+
+    $this->getJson("/api/v1/orders/{$this->order['id']}", $this->headers)->assertJsonPath('data.status', 'paid');
+});

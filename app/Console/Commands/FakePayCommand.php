@@ -17,7 +17,7 @@ use Illuminate\Console\Command;
  * Development helper: pretend the customer paid (or the bank refused) a KHQR
  * payment made with the fake gateway, then apply it like a status check would.
  */
-#[Signature('pos:fake-pay {payment : Payment id} {--fail : Refuse instead of pay}')]
+#[Signature('pos:fake-pay {payment=latest : Payment id, or "latest" for the newest pending one} {--fail : Refuse instead of pay}')]
 #[Description('Settle a pending fake-gateway KHQR payment (development only)')]
 final class FakePayCommand extends Command
 {
@@ -29,8 +29,11 @@ final class FakePayCommand extends Command
             return self::FAILURE;
         }
 
+        $id = (string) $this->argument('payment');
         /** @var Payment|null $payment */
-        $payment = $tenancy->withoutTenancy(fn () => Payment::query()->find((string) $this->argument('payment')));
+        $payment = $tenancy->withoutTenancy(fn () => $id === 'latest'
+            ? Payment::query()->where('provider', FakeGateway::NAME)->where('status', PaymentStatus::Pending)->latest()->first()
+            : Payment::query()->find($id));
 
         if ($payment === null || $payment->provider !== FakeGateway::NAME || $payment->provider_ref === null) {
             $this->error('No fake-gateway payment with that id.');
