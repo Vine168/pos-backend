@@ -43,8 +43,10 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Billing\ModuleAddons;
 use App\Services\EInvoicing\EInvoiceSubmitter;
+use App\Services\Otp\ChainOtpSender;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\OtpSender;
+use App\Services\Otp\TelegramGatewayOtpSender;
 use App\Services\Tenancy\TenantContext;
 use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -72,14 +74,15 @@ class AppServiceProvider extends ServiceProvider
             return $app->make($class);
         });
 
-        // One-time codes: only the development "log" driver exists until an SMS / Telegram provider is chosen.
+        // One-time codes: OTP_DRIVER lists senders, first match per channel ("telegram,log").
         $this->app->singleton(OtpSender::class, function ($app): OtpSender {
-            $driver = (string) (config('pos.otp.driver') ?: 'log');
+            $drivers = array_values(array_filter(array_map('trim', explode(',', (string) (config('pos.otp.driver') ?: 'log')))));
 
-            return match ($driver) {
+            return new ChainOtpSender(array_map(fn (string $driver): OtpSender => match ($driver) {
                 'log' => $app->make(LogOtpSender::class),
+                'telegram' => $app->make(TelegramGatewayOtpSender::class),
                 default => throw new InvalidArgumentException("Unknown OTP_DRIVER [{$driver}]."),
-            };
+            }, $drivers));
         });
     }
 

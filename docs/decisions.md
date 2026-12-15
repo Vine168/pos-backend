@@ -194,8 +194,10 @@ Built from the ONB-* boards of `pos-design-handoff`.
    field; one was added because the sign-in board signs in with phone + password.
    Codes: only an HMAC is stored, 10 minutes, single use, 5 wrong tries burn a code, a new code
    every 60 s, at most 5 per number and 20 per IP an hour (`OTP_*` in `.env`).
-   ⚠️ **Needed from you: an SMS provider (and whether to send codes by Telegram).** Only the
-   development driver `OTP_DRIVER=log` exists (writes codes to the log, refuses to run in
+   ~~⚠️ Needed from you: an SMS provider (and whether to send codes by Telegram).~~ Telegram
+   codes are built (Telegram Gateway, see "One-time codes: Telegram Gateway" below); SMS still
+   waits for a provider. Before that, only the
+   development driver `OTP_DRIVER=log` existed (writes codes to the log, refuses to run in
    production). Until a real sender exists, sign-up shows "not open yet" in production and
    the Telegram options are hidden.
 2. **A new shop starts in the setup wizard** (`/office/setup`, owner only): business type
@@ -415,4 +417,28 @@ Built from developer.payway.com.kh (QR API, Check transaction, Close transaction
 - ⚠️ **Not built:**
   - refunds through PayWay (needs ABA's RSA public key for `merchant_auth`); refunds stay manual in the PayWay portal
   - over-payments flagged `payment.received_needs_review` are still refunded by a person
+
+### One-time codes: Telegram Gateway
+- **Chosen first: Telegram Gateway** (core.telegram.org/gateway), Telegram's own service for verification codes:
+  - Telegram delivers the code from its official "Verification Codes" chat to the Telegram account of that phone number. No bot or chat has to exist first.
+  - Price: $0.01 per delivered code (Telegram says up to 50× cheaper than SMS).
+  - Free to the account's own number, so you can test it at no cost. A code that isn't delivered within its lifetime is refunded, and refused requests (e.g. no Telegram on that number) are not charged.
+  - Telegram is widely used in Cambodia, so most owners can receive it.
+- **How it works:** `OTP_DRIVER` now lists senders, and the first one that supports a channel sends it.
+  - `telegram` uses `TELEGRAM_GATEWAY_TOKEN` and only takes the Telegram channel. Sign-up and sign-in show the Telegram option only when it is set.
+  - `log` is for development.
+  - Production: `OTP_DRIVER=telegram`. Local: `telegram,log` (Telegram for real, SMS to the log).
+  - The code is still ours: generated, HMAC-stored and checked by `OneTimeCodes`. Telegram only delivers it (`sendVerificationMessage` with `code`, `ttl` = OTP_TTL_MINUTES, `payload` = purpose).
+- **Not used yet:** delivery reports (`callback_url`, signed `X-Request-Signature`) and `checkVerificationStatus`. Neither is needed, because we check the code ourselves.
+- ⚠️ **SMS:** PlasGate is the natural choice for Cambodia. It is licensed with Smart, Cellcard, Metfone, qb and CooTel, and offers "Start for free". But its API documentation is only shown inside the console after sign-up, so no SMS driver is written until those docs are in hand. Sign up at cloud.plasgate.com, register a sender ID, and share the API page.
+
+### E-invoicing: CamInvoice research
+- **What it is:** CamInvoice is run by GDDE (MEF) and was launched by Prakas 075 (22 Jan 2025). It is a clearance system: invoices are submitted as structured documents, validated, and returned with a verification QR.
+- **Who must use it:** today it is mandatory only for **B2G**, i.e. suppliers invoicing the listed ministries (28 institutions by 2026, per MEF circulars 003/012/017/007). B2B is voluntary and has no published date. B2C, i.e. café and shop receipts, is not covered. So a small shop's POS receipts don't need CamInvoice today.
+- **API docs:** the official developer site (e-invoice.gov.kh / developer.e-invoice.gov.kh) refuses automated access. Vendor pages describe OAuth client credentials, UBL 2.1 XML and submit/status/download endpoints, but none of that is from an official source. So **no driver is written**: `EINVOICE_DRIVER=none` stays, and the tax-document pipeline (`EInvoiceSubmitter`, immutable documents, `SubmitTaxDocument`) is ready for one.
+- **Best path (recommended):**
+  1. Register the platform as a CamInvoice **system-provider member**, so one integration serves every shop (not each shop on its own). The steps vendors describe: Ministry of Commerce + GDT registration, a CamDigiKey account, apply on the e-Invoice Portal, NDA, integration tests on their test environment, then an MOU.
+  2. Then build the driver from the docs and test credentials GDDE gives.
+  3. Shops that sell to government would then opt in under Settings › Tax.
+- Don't pay a third-party connector (e.g. Odoo modules): none is accredited, and they target Odoo rather than this system.
 

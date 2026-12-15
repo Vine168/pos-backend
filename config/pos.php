@@ -27,9 +27,16 @@ return [
     'qr_orders_per_code' => (int) env('POS_QR_ORDERS_PER_CODE', 30),
 
     // One-time codes for owner sign-up / sign-in / password reset.
-    // Driver "log" writes codes to the log (development only; refused in production).
+    // OTP_DRIVER lists senders, the first that supports a channel sends it:
+    //   telegram = Telegram Gateway (Telegram channel), log = writes codes to the log
+    //   (development only; refused in production). E.g. "telegram,log" or "telegram".
     'otp' => [
         'driver' => env('OTP_DRIVER', 'log'),
+        // From gateway.telegram.org › Account › API. sender = optional verified channel username.
+        'telegram_gateway' => [
+            'token' => env('TELEGRAM_GATEWAY_TOKEN'),
+            'sender' => env('TELEGRAM_GATEWAY_SENDER'),
+        ],
         'ttl_minutes' => (int) env('OTP_TTL_MINUTES', 10),
         'resend_seconds' => (int) env('OTP_RESEND_SECONDS', 60),
         'max_attempts' => (int) env('OTP_MAX_ATTEMPTS', 5),

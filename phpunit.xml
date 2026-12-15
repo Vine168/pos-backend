@@ -34,6 +34,8 @@
         <env name="PAYWAY_MERCHANT_ID" value=""/>
         <env name="PAYWAY_API_KEY" value=""/>
         <env name="TELEGRAM_BOT_TOKEN" value=""/>
+        <env name="OTP_DRIVER" value="log"/>
+        <env name="TELEGRAM_GATEWAY_TOKEN" value=""/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
