@@ -29,11 +29,13 @@ use App\Http\Resources\Api\V1\RefundResource;
 use App\Http\Resources\Api\V1\ShiftResource;
 use App\Models\Order;
 use App\Models\Shift;
+use App\Models\SyncError;
 use App\Services\Pos\PosContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -86,7 +88,39 @@ final readonly class RunSyncBatch
             }
         }
 
+        $this->recordErrors($context, $operations, $results);
+
         return $results;
+    }
+
+    /**
+     * Refused operations are kept for support (Admin-Client "Sync errors").
+     * Never stops the sync: a failure to record is only reported.
+     *
+     * @param  list<array{op: string, order_id?: string|null, shift_id?: string|null, data?: array<string, mixed>|null}>  $operations
+     * @param  list<array<string, mixed>>  $results
+     */
+    private function recordErrors(PosContext $context, array $operations, array $results): void
+    {
+        foreach ($results as $result) {
+            if (! isset($result['code'])) {
+                continue;
+            }
+
+            $operation = $operations[$result['index']];
+
+            try {
+                SyncError::query()->create([
+                    'device_id' => $context->device->id,
+                    'op' => Str::limit((string) $operation['op'], 32, ''),
+                    'ref' => Str::limit((string) ($operation['order_id'] ?? $operation['shift_id'] ?? ''), 64, '') ?: null,
+                    'code' => (string) $result['code'],
+                    'message' => Str::limit((string) ($result['message'] ?? ''), 500, ''),
+                ]);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     /**

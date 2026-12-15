@@ -8,6 +8,7 @@ use App\Filament\Office\Auth\ForgotPassword;
 use App\Filament\Office\Auth\Login;
 use App\Filament\Office\Auth\Signup;
 use App\Http\Middleware\Panels\EnsureShopSetUp;
+use App\Http\Middleware\Panels\EnsureViewOnly;
 use App\Http\Middleware\Panels\RestrictSuspendedOffice;
 use App\Http\Middleware\Panels\SetGuestLocale;
 use App\Http\Middleware\Panels\SetOfficeTenant;
@@ -41,6 +42,7 @@ class OfficePanelProvider extends PanelProvider
             ->registration(Signup::class)
             ->passwordReset(ForgotPassword::class, ForgotPassword::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('pos.partials.assets'))
+            ->renderHook(PanelsRenderHook::BODY_START, fn (): View => view('pos.office.view-as-banner'))
             // BO-Dashboard shell: no top bar; product mark, shop/branch switcher, nav, then who is signed in.
             ->brandName(config('app.name'))
             ->brandLogo(fn (): View => view('pos.office.brand'))
@@ -77,6 +79,7 @@ class OfficePanelProvider extends PanelProvider
                 SetGuestLocale::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
+                EnsureViewOnly::class, // not persistent: see bootstrap/app.php
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])

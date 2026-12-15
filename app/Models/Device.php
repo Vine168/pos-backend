@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Date;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -120,5 +121,17 @@ class Device extends Model implements AuthenticatableContract
     public function staffSessions(): HasMany
     {
         return $this->hasMany(StaffSession::class);
+    }
+
+    /** @return HasOne<SyncError, $this> */
+    public function latestSyncError(): HasOne
+    {
+        return $this->hasOne(SyncError::class)->latestOfMany();
+    }
+
+    /** @return HasMany<SyncError, $this> */
+    public function syncErrors(): HasMany
+    {
+        return $this->hasMany(SyncError::class);
     }
 }

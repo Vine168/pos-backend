@@ -62,7 +62,7 @@
                     <p class="muted card-pad" style="margin:0;padding-top:0">{{ __('admin.client.no_devices') }}</p>
                 @else
                     <table class="t">
-                        <thead><tr><th>{{ __('admin.client.device') }}</th><th>{{ __('admin.client.branch') }}</th><th>{{ __('admin.client.hardware') }}</th><th>{{ __('admin.clients.last_sync') }}</th><th>{{ __('admin.client.status') }}</th></tr></thead>
+                        <thead><tr><th>{{ __('admin.client.device') }}</th><th>{{ __('admin.client.branch') }}</th><th>{{ __('admin.client.hardware') }}</th><th>{{ __('admin.clients.last_sync') }}</th><th>{{ __('admin.client.status') }}</th><th>{{ __('admin.sync_errors.last') }}</th><th><span class="sr-only">{{ __('admin.resync.one') }}</span></th></tr></thead>
                         <tbody>
                             @foreach ($devices as $device)
                                 <tr>
@@ -77,12 +77,50 @@
                                             <span class="badge badge-sm {{ ClientHealth::isStale($device) ? 'b-danger' : 'b-warning' }}"><x-filament::icon :icon="H::SignalSlash" />{{ __('admin.client.offline_one') }}</span>
                                         @endif
                                     </td>
+                                    <td>
+                                        @if ($error = $device->latestSyncError)
+                                            <span class="stack" style="gap:0">
+                                                <span class="badge badge-sm b-danger"><x-filament::icon :icon="H::ExclamationTriangle" />{{ $error->code }}</span>
+                                                <span class="muted" style="font-size:13px">{{ TenantResource::ago($error->created_at) }}</span>
+                                            </span>
+                                        @else
+                                            <span class="muted">—</span>
+                                        @endif
+                                    </td>
+                                    <td class="r">
+                                        <button type="button" class="btn btn-secondary btn-sm" wire:click="resyncDevice({{ $device->id }})" wire:loading.attr="disabled" wire:target="resyncDevice({{ $device->id }})">
+                                            <x-filament::icon :icon="H::OutlinedArrowPath" />{{ __('admin.resync.one') }}
+                                        </button>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 @endif
             </section>
+
+            @if ($syncErrors->isNotEmpty())
+                <section class="card" style="overflow-x:auto">
+                    <div class="card-pad stack" style="gap:2px">
+                        <h3 class="pos-card-title" style="margin:0">{{ __('admin.sync_errors.title') }}</h3>
+                        <span class="muted" style="font-size:14px">{{ __('admin.sync_errors.help', ['days' => \App\Models\SyncError::KEEP_DAYS]) }}</span>
+                    </div>
+                    <table class="t">
+                        <thead><tr><th>{{ __('admin.sync_errors.when') }}</th><th>{{ __('admin.client.device') }}</th><th>{{ __('admin.sync_errors.op') }}</th><th>{{ __('admin.sync_errors.code') }}</th><th>{{ __('admin.sync_errors.message') }}</th></tr></thead>
+                        <tbody>
+                            @foreach ($syncErrors as $error)
+                                <tr>
+                                    <td class="num">{{ $error->created_at->timezone($tz)->translatedFormat('j M H:i') }}</td>
+                                    <td>{{ $error->device->name ?? '—' }}</td>
+                                    <td class="muted">{{ $error->op }}@if ($error->ref) <span class="num">· {{ \Illuminate\Support\Str::limit($error->ref, 8, '') }}</span>@endif</td>
+                                    <td><span class="badge badge-sm b-danger"><x-filament::icon :icon="H::ExclamationTriangle" />{{ $error->code }}</span></td>
+                                    <td class="muted">{{ $error->message }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </section>
+            @endif
 
             <div class="pos-admin-two">
                 <section class="card" style="overflow-x:auto">

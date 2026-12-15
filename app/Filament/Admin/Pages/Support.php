@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Pages;
 
+use App\Actions\Admin\ReplyToTicket;
 use App\Actions\Billing\ChangePlan;
 use App\Enums\SupportTicketStatus;
 use App\Models\Device;
@@ -22,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Date;
 use Livewire\Attributes\Url;
+use RuntimeException;
 
 /**
  * Admin-Support: the inbox of support tickets from the back office, one open
@@ -92,7 +94,7 @@ class Support extends Page
     /** @return Collection<int, Device> */
     public function devices(SupportTicket $ticket): Collection
     {
-        return app(TenantContext::class)->run($ticket->tenant_id, fn () => Device::query()->with('branch:id,name')
+        return app(TenantContext::class)->run($ticket->tenant_id, fn () => Device::query()->with(['branch:id,name', 'latestSyncError'])
             ->whereNull('revoked_at')->whereNotNull('paired_at')->orderBy('last_seen_at')->get());
     }
 
@@ -131,6 +133,33 @@ class Support extends Page
                 $notes[] = ['by' => $user instanceof User ? $user->name : '—', 'at' => Date::now()->toIso8601String(), 'text' => (string) $data['note']];
                 $ticket->update(['meta' => [...($ticket->meta ?? []), 'notes' => $notes]]);
                 $this->audit($ticket, 'support.note');
+            });
+    }
+
+    /** Answer the client on their Telegram chats; the ticket then waits for them. */
+    public function replyAction(): Action
+    {
+        return Action::make('reply')
+            ->label(__('admin.support.reply'))
+            ->icon(Heroicon::OutlinedPaperAirplane)
+            ->disabled(fn (): bool => ($ticket = $this->current()) === null || app(ReplyToTicket::class)->chats($ticket) === [])
+            ->tooltip(fn (): ?string => ($ticket = $this->current()) !== null && app(ReplyToTicket::class)->chats($ticket) === [] ? __('admin.support.reply_no_chat') : null)
+            ->modalDescription(__('admin.support.reply_help'))
+            ->modalSubmitActionLabel(__('admin.support.reply_send'))
+            ->schema([Textarea::make('text')->label(__('admin.support.reply_text'))->required()->maxLength(3000)->rows(5)])
+            ->action(function (array $data, ReplyToTicket $reply): void {
+                $ticket = $this->current();
+                $user = auth()->user();
+                if ($ticket === null || ! $user instanceof User) {
+                    return;
+                }
+
+                try {
+                    $reply->handle($ticket, $user, (string) $data['text']);
+                    Notification::make()->success()->title(__('admin.support.reply_sent'))->send();
+                } catch (RuntimeException) {
+                    Notification::make()->danger()->title(__('admin.support.reply_failed'))->send();
+                }
             });
     }
 

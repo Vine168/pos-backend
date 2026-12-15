@@ -64,7 +64,7 @@
                             <p class="muted card-pad" style="margin:0;padding-top:0">{{ __('admin.client.no_devices') }}</p>
                         @else
                             <table class="t">
-                                <thead><tr><th>{{ __('admin.client.device') }}</th><th>{{ __('admin.client.branch') }}</th><th>{{ __('admin.clients.last_sync') }}</th><th>{{ __('admin.client.status') }}</th></tr></thead>
+                                <thead><tr><th>{{ __('admin.client.device') }}</th><th>{{ __('admin.client.branch') }}</th><th>{{ __('admin.clients.last_sync') }}</th><th>{{ __('admin.client.status') }}</th><th>{{ __('admin.sync_errors.last') }}</th></tr></thead>
                                 <tbody>
                                     @foreach ($devices as $device)
                                         <tr>
@@ -76,6 +76,14 @@
                                                     <span class="badge badge-sm b-success"><x-filament::icon :icon="H::CheckCircle" />{{ __('admin.client.online') }}</span>
                                                 @else
                                                     <span class="badge badge-sm {{ ClientHealth::isStale($device) ? 'b-danger' : 'b-warning' }}"><x-filament::icon :icon="H::SignalSlash" />{{ __('admin.client.offline_one') }}</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if ($error = $device->latestSyncError)
+                                                    <span class="badge badge-sm b-danger" title="{{ $error->message }}"><x-filament::icon :icon="H::ExclamationTriangle" />{{ $error->code }}</span>
+                                                    <div class="muted" style="font-size:13px">{{ $error->created_at->setTimezone($tz)->translatedFormat('j M H:i') }}</div>
+                                                @else
+                                                    <span class="muted">—</span>
                                                 @endif
                                             </td>
                                         </tr>
@@ -91,9 +99,16 @@
                             @if ($this->applyPlanAction->isVisible())
                                 {{ $this->applyPlanAction }}
                             @endif
+                            {{ $this->replyAction }}
                             {{ $this->noteAction }}
                             <a class="btn btn-secondary btn-sm" href="{{ TenantResource::getUrl('view', ['record' => $tenant]) }}">{{ __('admin.support.open_client') }}</a>
                         </div>
+                        @foreach ($current->meta['replies'] ?? [] as $reply)
+                            <div class="panel" style="padding:12px;border-left:3px solid var(--color-info-fill)">
+                                <div class="muted" style="font-size:12px"><x-filament::icon :icon="H::OutlinedPaperAirplane" style="width:14px;height:14px;display:inline" /> {{ __('admin.support.replied', ['name' => $reply['by']]) }} · {{ \Illuminate\Support\Carbon::parse($reply['at'])->setTimezone($tz)->translatedFormat('j M H:i') }}</div>
+                                <div style="white-space:pre-line">{{ $reply['text'] }}</div>
+                            </div>
+                        @endforeach
                         @foreach ($current->meta['notes'] ?? [] as $note)
                             <div class="panel" style="padding:12px">
                                 <div class="muted" style="font-size:12px">{{ $note['by'] }} · {{ \Illuminate\Support\Carbon::parse($note['at'])->setTimezone($tz)->translatedFormat('j M H:i') }}</div>

@@ -18,3 +18,12 @@ Route::get('/m/{code}', App\Http\Controllers\QrMenuController::class)
 Route::get('/print/tax-documents/{taxDocument}', App\Http\Controllers\PrintTaxDocumentController::class)
     ->whereNumber('taxDocument')
     ->name('tax-documents.print');
+
+// Admin-Client "View as client": the banner's Stop viewing button.
+Route::post('/view-as/stop', App\Http\Controllers\StopViewAsController::class)->name('view-as.stop');
+
+// Admin-Client "Copy reset link": an owner without email sets a new password (signed, one use).
+Route::get('/office/set-password/{user}', [App\Http\Controllers\OwnerSetPasswordController::class, 'show'])
+    ->middleware('signed')->name('owner.set-password');
+Route::post('/office/set-password/{user}', [App\Http\Controllers\OwnerSetPasswordController::class, 'store'])
+    ->middleware(['signed', 'throttle:6,1'])->name('owner.set-password.store');

@@ -84,6 +84,15 @@ final class TenantContext
     }
 
     /**
+     * Every tenant, for the rest of this request (the instance is scoped to the request).
+     * Only for /admin's Livewire updates: see AdminWithoutTenancy.
+     */
+    public function bypassForRequest(): void
+    {
+        $this->bypassDepth++;
+    }
+
+    /**
      * Run a callback with tenant scoping switched off. Only for platform-level
      * code (super_admin, cross-tenant jobs); never in tenant-facing requests.
      *

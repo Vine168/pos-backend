@@ -42,10 +42,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // The device sets the shop (tenant) before route-model binding looks up
         // tenant-owned models such as {order}; otherwise the lookup has no tenant.
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureDevice::class);
+        // Admin "View as client": view only on the real request, which for a back-office
+        // action is Livewire's update endpoint in the web group (Livewire's persistent
+        // middleware only replays a GET of the page, too late to guard the action).
+        $middleware->web(append: [App\Http\Middleware\Panels\EnsureViewOnly::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => ApiExceptionRenderer::shouldRender($request),
         );
         $exceptions->render(new ApiExceptionRenderer);
+        // A write while an admin views the back office as the client (EnsureViewOnly): view only.
+        $exceptions->map(fn (Illuminate\Database\QueryException $e): Throwable => $e->getCode() === '25006'
+            ? new Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException(__('admin.view_as.blocked'), $e)
+            : $e);
     })->create();
