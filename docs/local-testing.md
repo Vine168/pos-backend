@@ -7,7 +7,8 @@ A checklist to try every feature on your own machine before hosting. Tick each b
 | What | How |
 |---|---|
 | Backend (API, back office, admin, QR menu) | `cd pos-backend && docker compose up -d` → http://localhost:8001 |
-| POS app | `cd pos-web && npm run dev -- --host` → http://localhost:5173 (and your computer's Wi-Fi IP, port 5173, from a tablet or phone) |
+| POS app | `cd pos-web && npm run dev -- --host` → http://localhost:5173 |
+| From a phone or tablet (same Wi-Fi) | Use the Mac's name instead of localhost, e.g. http://Chim-Vine.local:5173 and http://Chim-Vine.local:8001/m/{code}. It keeps working when the Wi-Fi IP changes. If a phone can't open `.local` names, use the IP from System Settings › Wi-Fi › Details. |
 | Emails (password resets, invoices) | Mailpit: http://localhost:8025 |
 | Queue dashboard | http://localhost:8001/horizon |
 
