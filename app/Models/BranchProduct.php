@@ -40,6 +40,12 @@ class BranchProduct extends Model
         ];
     }
 
+    /** Marked sold out, and not past the time it ends (ClearSoldOutCommand clears it a little later). */
+    public function isSoldOut(): bool
+    {
+        return $this->sold_out && ($this->sold_out_until === null || $this->sold_out_until->isFuture());
+    }
+
     /** @return BelongsTo<Branch, $this> */
     public function branch(): BelongsTo
     {

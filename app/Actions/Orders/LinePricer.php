@@ -80,7 +80,7 @@ final readonly class LinePricer
 
         $setting = $product->branchSettings->first();
 
-        if ($setting !== null && ! $setting->available) {
+        if ($setting !== null && (! $setting->available || ($qrMenu && $setting->isSoldOut()))) {
             throw $unavailable();
         }
 

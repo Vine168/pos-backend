@@ -12,6 +12,7 @@ use App\Enums\KitchenStatus;
 use App\Enums\Module;
 use App\Enums\OrderStatus;
 use App\Exceptions\ApiException;
+use App\Models\Branch;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\QrCode;
@@ -19,16 +20,22 @@ use App\Services\Money\ExchangeRate as Rate;
 use App\Services\Money\OrderCalculator;
 use App\Services\Money\OrderTotals;
 use App\Services\QrMenu\QrMenuCatalog;
+use App\Services\QrMenu\QrOrdering;
 use App\Services\Tenancy\TenantContext;
+use App\Services\Time\OpeningHours;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * The public QR menu (/m/{code}): browse, build a cart, place an order.
+ * The public QR menu (/m/{code}), QR-Journey 1–3, QR-Edge 1–2: landing and
+ * language, menu, item options, checkout, order status; closed, sold out and
+ * rejected states.
  *
  * Everything the customer sends is only a wish list (product, variant, options,
  * qty, notes): prices and totals always come from the server (LinePricer), and
@@ -37,7 +44,8 @@ use Livewire\Component;
  */
 final class QrMenu extends Component
 {
-    public const array LOCALES = ['km', 'en'];
+    /** Every language the menu can show; the shop picks which (QrOrdering languages). */
+    public const array LOCALES = ['km', 'en', 'zh'];
 
     #[Locked]
     public string $code = '';
@@ -47,12 +55,22 @@ final class QrMenu extends Component
 
     public string $locale = 'km';
 
+    /** landing, menu, cart or order */
+    public string $screen = 'menu';
+
+    public string $search = '';
+
+    public bool $langSheet = false;
+
     /** @var array<string, array{product_id: int, variant_id: int|null, modifier_ids: list<int>, qty: int, notes: string}> */
     public array $cart = [];
 
     public string $notes = '';
 
     public ?int $picking = null;
+
+    /** The cart line being edited in the options sheet. */
+    public ?string $editing = null;
 
     public ?int $pickVariant = null;
 
@@ -63,11 +81,17 @@ final class QrMenu extends Component
 
     public string $pickNotes = '';
 
-    public bool $showCart = false;
+    /** The placed order shown on the status screen (one of this phone's orders). */
+    public ?string $viewing = null;
 
     public ?string $error = null;
 
     public ?string $flash = null;
+
+    /** QR-Edge-1 "… just sold out": the product taken out of the cart. */
+    public ?string $soldOut = null;
+
+    public ?int $soldOutCategory = null;
 
     private ?QrCode $qr = null;
 
@@ -82,55 +106,119 @@ final class QrMenu extends Component
             $qr->forceFill(['last_scanned_at' => Date::now()])->saveQuietly();
         }
 
+        $locales = $this->locales();
         $saved = $lang ?? session('qr.locale');
-        $this->locale = in_array($saved, self::LOCALES, true) ? $saved : (in_array($qr->branch->tenant->locale, self::LOCALES, true) ? $qr->branch->tenant->locale : 'km');
+        $shop = $qr->branch->tenant->locale;
+        $this->locale = in_array($saved, $locales, true) ? $saved : (in_array($shop, $locales, true) ? $shop : 'km');
+        // First scan: choose a language (QR-Journey-1 landing). The back office preview starts on the menu.
+        $this->screen = $saved === null && ! request()->boolean('preview') ? 'landing' : 'menu';
         $this->orderId = (string) Str::uuid();
     }
 
     public function setLocale(string $locale): void
     {
-        if (in_array($locale, self::LOCALES, true)) {
+        if (in_array($locale, $this->locales(), true)) {
             $this->locale = $locale;
             session(['qr.locale' => $locale]);
+        }
+
+        $this->langSheet = false;
+
+        if ($this->screen === 'landing') {
+            $this->screen = 'menu';
+        }
+    }
+
+    /** Landing → menu (with the language shown, so it is remembered). */
+    public function start(): void
+    {
+        $this->setLocale($this->locale);
+        $this->screen = 'menu';
+    }
+
+    public function show(string $screen): void
+    {
+        if (in_array($screen, ['menu', 'cart'], true)) {
+            $this->screen = $screen;
+            $this->picking = null;
         }
     }
 
     public function pick(int $productId): void
     {
         $this->qr();
-        $this->reset('pickVariant', 'pickModifiers', 'pickNotes', 'error');
+        $this->reset('pickVariant', 'pickModifiers', 'pickNotes', 'error', 'editing', 'flash');
         $this->pickQty = 1;
         $this->picking = $productId;
+
+        // QR-Journey-1: a product with sizes starts on its first size; options marked as the default start chosen.
+        $product = $this->pickedProduct();
+        $this->pickVariant = $product['variants'][0]['id'] ?? null;
+
+        foreach ($product['groups'] ?? [] as $group) {
+            foreach ($group['modifiers'] as $modifier) {
+                if ($modifier['default'] && ($group['max'] === 0 || count(array_intersect($this->pickModifiers, array_column($group['modifiers'], 'id'))) < $group['max'])) {
+                    $this->pickModifiers[] = $modifier['id'];
+                }
+            }
+        }
+    }
+
+    /** QR-Journey-2 "Edit": the line's choices back in the options sheet. */
+    public function edit(string $key): void
+    {
+        if (! isset($this->cart[$key])) {
+            return;
+        }
+
+        $line = $this->cart[$key];
+        $this->pick($line['product_id']);
+        $this->editing = $key;
+        $this->pickVariant = $line['variant_id'];
+        $this->pickModifiers = $line['modifier_ids'];
+        $this->pickQty = $line['qty'];
+        $this->pickNotes = $line['notes'];
     }
 
     public function closePick(): void
     {
         $this->picking = null;
+        $this->editing = null;
     }
 
-    public function toggleModifier(int $modifierId, int $groupId, int $max): void
+    /** $max is ignored: the group's own limits apply. */
+    public function toggleModifier(int $modifierId, int $groupId, ?int $max = null): void
     {
-        $catalogGroup = $this->pickedGroup($groupId);
+        $group = $this->pickedGroup($groupId);
 
-        if ($catalogGroup === null || ! in_array($modifierId, array_column($catalogGroup['modifiers'], 'id'), true)) {
+        if ($group === null || ! in_array($modifierId, array_column($group['modifiers'], 'id'), true)) {
             return;
         }
 
-        $inGroup = array_column($catalogGroup['modifiers'], 'id');
+        $inGroup = array_column($group['modifiers'], 'id');
+        $chosen = array_values(array_intersect($this->pickModifiers, $inGroup));
 
         if (in_array($modifierId, $this->pickModifiers, true)) {
-            $this->pickModifiers = array_values(array_diff($this->pickModifiers, [$modifierId]));
+            // A required single choice stays chosen until another is picked.
+            if (! ($group['max'] === 1 && $group['min'] >= 1)) {
+                $this->pickModifiers = array_values(array_diff($this->pickModifiers, [$modifierId]));
+            }
 
             return;
         }
 
-        if ($max === 1) {
+        if ($group['max'] === 1) {
             $this->pickModifiers = array_values(array_diff($this->pickModifiers, $inGroup));
-        } elseif ($max > 0 && count(array_intersect($this->pickModifiers, $inGroup)) >= $max) {
+        } elseif ($group['max'] > 0 && count($chosen) >= $group['max']) {
             return;
         }
 
         $this->pickModifiers[] = $modifierId;
+    }
+
+    public function stepPick(int $delta): void
+    {
+        $this->pickQty = max(1, min(PlaceQrOrder::MAX_QTY, $this->pickQty + $delta));
     }
 
     public function addToCart(): void
@@ -138,6 +226,12 @@ final class QrMenu extends Component
         $qr = $this->qr();
 
         if ($this->picking === null) {
+            return;
+        }
+
+        if (! QrOrdering::isTakingOrders($qr->branch)) {
+            $this->error = __('qr.closed.cannot_order');
+
             return;
         }
 
@@ -157,16 +251,20 @@ final class QrMenu extends Component
             return;
         }
 
-        if (count($this->cart) >= PlaceQrOrder::MAX_LINES) {
+        if ($this->editing !== null && isset($this->cart[$this->editing])) {
+            $this->cart[$this->editing] = $line;
+        } elseif (count($this->cart) >= PlaceQrOrder::MAX_LINES) {
             $this->error = __('qr.cart_full');
 
             return;
+        } else {
+            $this->cart[(string) Str::uuid()] = $line;
         }
 
-        $this->cart[(string) Str::uuid()] = $line;
         $this->picking = null;
+        $this->editing = null;
         $this->error = null;
-        $this->flash = __('qr.added');
+        $this->soldOut = null;
     }
 
     public function changeQty(string $key, int $delta): void
@@ -181,6 +279,10 @@ final class QrMenu extends Component
             unset($this->cart[$key]);
         } else {
             $this->cart[$key]['qty'] = min(PlaceQrOrder::MAX_QTY, $qty);
+        }
+
+        if ($this->cart === [] && $this->screen === 'cart') {
+            $this->screen = 'menu';
         }
     }
 
@@ -210,38 +312,212 @@ final class QrMenu extends Component
         $placed = array_slice(array_unique([$order->id, ...$this->placedIds()]), 0, 10);
         session([$this->sessionKey() => $placed]);
 
-        $this->reset('cart', 'notes', 'showCart');
+        $this->reset('cart', 'notes', 'soldOut', 'soldOutCategory');
         $this->orderId = (string) Str::uuid();
-        $this->flash = __('qr.placed', ['number' => $order->displayNumber()]);
+        $this->viewing = $order->id;
+        $this->screen = 'order';
+    }
+
+    public function showOrder(string $id): void
+    {
+        if (in_array($id, $this->placedIds(), true)) {
+            $this->viewing = $id;
+            $this->screen = 'order';
+        }
     }
 
     public function render(): View
     {
         $qr = $this->qr();
+        $branch = $qr->branch;
+        $tenant = $branch->tenant;
         app()->setLocale($this->locale);
-        $catalog = new QrMenuCatalog($qr->branch, $this->locale);
+        $catalog = new QrMenuCatalog($branch, $this->locale);
         $categories = $catalog->categories();
-        [$lines, $totals] = $this->pricedCart($qr);
+        [$lines, $totals] = $this->pricedCart($qr, $categories);
+        $settings = QrOrdering::settings($tenant);
+        $placed = $this->placedOrders($qr);
+        $current = $this->screen === 'order' ? collect($placed)->firstWhere('id', $this->viewing) : null;
+
+        if ($this->screen === 'order' && $current === null) {
+            $this->screen = 'menu';
+        }
+
+        $picked = $this->picking !== null ? $this->findProduct($categories, $this->picking) : null;
 
         return view('livewire.qr-menu', [
-            'shop' => $qr->branch->tenant->name,
-            'branch' => $qr->branch->name,
-            'table' => $qr->diningTable?->name,
-            'categories' => $categories,
-            'picked' => $this->picking !== null ? $this->findProduct($categories, $this->picking) : null,
+            'shop' => $tenant->name,
+            'shopKm' => $tenant->name_km,
+            'branch' => $branch->name,
+            'logo' => $tenant->logo_path !== null ? Storage::disk('public')->url($tenant->logo_path) : null,
+            'accent' => is_string($settings['accent']) ? QrOrdering::usableAccent($settings['accent']) : null,
+            'isTable' => $qr->kind === QrCode::KIND_TABLE,
+            'place' => $qr->diningTable->name ?? $qr->label,
+            'locales' => $this->locales(),
+            'open' => QrOrdering::isTakingOrders($branch),
+            'hours' => $this->hours($branch),
+            'categories' => $this->search !== '' ? $this->filter($categories, $this->search) : $categories,
+            'hasMenu' => $categories !== [],
+            'picked' => $picked,
+            'pickTotal' => $picked !== null ? $this->pickTotal($picked) : 0,
+            'pickReady' => $picked !== null && $this->pickReady($picked),
+            'inCart' => $this->countsInCart(),
             'lines' => $lines,
             'totals' => $totals,
+            'taxInclusive' => $tenant->tax_inclusive,
             'khr' => fn (int $cents): int => $catalog->khr($cents),
-            'placed' => $this->placedOrders($qr),
+            'placed' => $placed,
+            'current' => $current,
+            'suggestions' => $this->soldOut !== null ? $this->suggestions($categories) : [],
         ]);
     }
 
+    /** @return list<string> */
+    private function locales(): array
+    {
+        return array_values(array_intersect(self::LOCALES, QrOrdering::settings($this->qr()->branch->tenant)['languages']));
+    }
+
     /**
-     * The cart priced by the server. Lines that can no longer be ordered are dropped.
+     * Opening state for the header and QR-Edge-2 "closed".
      *
+     * @return array{until: string|null, opens: string|null, off: bool, week: list<array{days: string, hours: string, today: bool}>}
+     */
+    private function hours(Branch $branch): array
+    {
+        $local = CarbonImmutable::now()->setTimezone($branch->effectiveTimezone());
+        $hours = $branch->hours();
+        $today = $hours->on(OpeningHours::dayOf($local));
+        $open = QrOrdering::isTakingOrders($branch);
+        $next = $open ? null : $hours->nextOpening($local);
+        $opens = null;
+
+        if ($next !== null) {
+            $opens = $next->isSameDay($local) ? $next->format('H:i') : $next->locale($this->locale)->isoFormat('ddd').' '.$next->format('H:i');
+        }
+
+        return [
+            'until' => $open && $today !== null && $hours->isOpenAt($local) ? $today['close'] : null,
+            'opens' => $opens,
+            'off' => ! $branch->qr_ordering,
+            'week' => $hours->isUnset() ? [] : $this->week($hours, $local),
+        ];
+    }
+
+    /**
+     * "Mon – Fri 06:30 – 21:30", days in a row with the same hours together; today first.
+     *
+     * @return list<array{days: string, hours: string, today: bool}>
+     */
+    private function week(OpeningHours $hours, CarbonInterface $local): array
+    {
+        $dayName = fn (int $i): string => $local->copy()->startOfWeek()->addDays($i)->locale($this->locale)->isoFormat('ddd');
+        $todayIndex = $local->dayOfWeekIso - 1;
+        $label = fn (string $day): string => $hours->label($day) !== null ? str_replace('–', ' – ', (string) $hours->label($day)) : __('qr.closed.closed_day');
+
+        $rows = [['days' => __('qr.closed.today', ['day' => $dayName($todayIndex)]), 'hours' => $label(OpeningHours::DAYS[$todayIndex]), 'today' => true]];
+        $start = null;
+
+        foreach (OpeningHours::DAYS as $i => $day) {
+            $start ??= $i;
+            $nextDay = OpeningHours::DAYS[$i + 1] ?? null;
+
+            if ($nextDay === null || $label($nextDay) !== $label($day)) {
+                $rows[] = ['days' => $start === $i ? $dayName($i) : $dayName($start).' – '.$dayName($i), 'hours' => $label($day), 'today' => false];
+                $start = null;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<array{id: int, name: string, products: list<array<string, mixed>>}>  $categories
+     * @return list<array{id: int, name: string, products: list<array<string, mixed>>}>
+     */
+    private function filter(array $categories, string $search): array
+    {
+        $needle = Str::lower(trim($search));
+
+        return array_values(array_filter(array_map(fn (array $c): array => [
+            ...$c,
+            'products' => array_values(array_filter($c['products'], fn (array $p): bool => Str::contains(Str::lower(implode(' ', [$p['name'], $p['alt_name'] ?? '', $p['description'] ?? ''])), $needle))),
+        ], $categories), fn (array $c): bool => $c['products'] !== []));
+    }
+
+    /** @return array<int, int> product id → how many are in the cart */
+    private function countsInCart(): array
+    {
+        $counts = [];
+
+        foreach ($this->cart as $line) {
+            $counts[$line['product_id']] = ($counts[$line['product_id']] ?? 0) + $line['qty'];
+        }
+
+        return $counts;
+    }
+
+    /** @param  array<string, mixed>  $product */
+    private function pickTotal(array $product): int
+    {
+        $unit = $product['price_usd_cents'];
+
+        foreach ($product['variants'] as $variant) {
+            if ($variant['id'] === $this->pickVariant) {
+                $unit = $variant['price_usd_cents'];
+            }
+        }
+
+        foreach ($product['groups'] as $group) {
+            foreach ($group['modifiers'] as $modifier) {
+                if (in_array($modifier['id'], $this->pickModifiers, true)) {
+                    $unit += $modifier['price_usd_cents'];
+                }
+            }
+        }
+
+        return $unit * $this->pickQty;
+    }
+
+    /**
+     * Every required group has enough choices (the server checks again).
+     *
+     * @param  array<string, mixed>  $product
+     */
+    private function pickReady(array $product): bool
+    {
+        foreach ($product['groups'] as $group) {
+            if (count(array_intersect($this->pickModifiers, array_column($group['modifiers'], 'id'))) < $group['min']) {
+                return false;
+            }
+        }
+
+        return ! $product['sold_out'];
+    }
+
+    /**
+     * QR-Edge-1 "Try instead": two products of the sold-out one's category.
+     *
+     * @param  list<array{id: int, name: string, products: list<array<string, mixed>>}>  $categories
+     * @return list<array<string, mixed>>
+     */
+    private function suggestions(array $categories): array
+    {
+        $category = collect($categories)->firstWhere('id', $this->soldOutCategory);
+
+        return collect($category['products'] ?? [])
+            ->reject(fn (array $p): bool => $p['sold_out'] || isset($this->countsInCart()[$p['id']]))
+            ->take(2)->values()->all();
+    }
+
+    /**
+     * The cart priced by the server. Lines that can no longer be ordered are
+     * dropped, and the customer is told which (QR-Edge-1).
+     *
+     * @param  list<array{id: int, name: string, products: list<array<string, mixed>>}>  $categories
      * @return array{0: list<array{key: string, line: PricedLine, total_usd_cents: int}>, 1: OrderTotals|null}
      */
-    private function pricedCart(QrCode $qr): array
+    private function pricedCart(QrCode $qr, array $categories): array
     {
         while ($this->cart !== []) {
             $keys = array_keys($this->cart);
@@ -250,8 +526,16 @@ final class QrMenu extends Component
                 $priced = app(LinePricer::class)->price($qr->branch_id, array_map(fn (array $l): OrderItemInput => $this->input($l), array_values($this->cart)), qrMenu: true);
             } catch (ApiException $e) {
                 $index = (int) Str::between((string) array_key_first($e->errors), 'items.', '.');
-                unset($this->cart[$keys[$index] ?? $keys[0]]);
-                $this->error = __('qr.item_removed');
+                $key = $keys[$index] ?? $keys[0];
+                $product = $this->findProduct($categories, $this->cart[$key]['product_id']);
+                unset($this->cart[$key]);
+
+                if ($product !== null && $product['sold_out']) {
+                    $this->soldOut = $product['name'];
+                    $this->soldOutCategory = $product['category_id'];
+                } else {
+                    $this->error = __('qr.item_removed');
+                }
 
                 continue;
             }
@@ -281,7 +565,9 @@ final class QrMenu extends Component
     }
 
     /**
-     * @return list<array{number: string, status: string, total_usd_cents: int, total_khr: int, items: list<string>}>
+     * This phone's orders of the last 12 hours, newest first, as the status screen shows them.
+     *
+     * @return list<array<string, mixed>>
      */
     private function placedOrders(QrCode $qr): array
     {
@@ -291,20 +577,51 @@ final class QrMenu extends Component
             return [];
         }
 
+        $tz = $qr->branch->effectiveTimezone();
+        $time = fn (?CarbonInterface $at): ?string => $at?->copy()->setTimezone($tz)->format('H:i');
+
         return Order::query()
             ->whereKey($ids)
             ->where('qr_code_id', $qr->id)
             ->where('opened_at', '>=', CarbonImmutable::now()->subHours(12))
-            ->with('items')
+            ->with(['items', 'payments'])
             ->orderByDesc('opened_at')
             ->get()
-            ->map(fn (Order $order): array => [
-                'number' => $order->displayNumber(),
-                'status' => self::customerStatus($order),
-                'total_usd_cents' => $order->total_usd_cents,
-                'total_khr' => $order->total_khr,
-                'items' => $order->items->map(fn (OrderItem $i): string => $i->qty.' × '.$i->translate('name', $this->locale))->values()->all(),
-            ])->values()->all();
+            ->map(function (Order $order) use ($qr, $time): array {
+                $status = self::customerStatus($order);
+                $isTable = $qr->kind === QrCode::KIND_TABLE;
+                $reached = ['received' => 0, 'paid' => 0, 'sent' => 1, 'preparing' => 1, 'ready' => 2, 'served' => 3][$status] ?? 0;
+                $lastKitchen = $order->items->max('kitchen_updated_at');
+                $steps = [
+                    ['label' => __('qr.order.received'), 'done' => true, 'time' => $time($order->opened_at)],
+                    ['label' => __('qr.order.preparing'), 'done' => $reached >= 1, 'time' => $reached >= 1 ? $time($order->sent_at) : null],
+                    $isTable
+                        ? ['label' => __('qr.order.served'), 'done' => $reached >= 3, 'time' => $reached >= 3 ? $time($lastKitchen) : null]
+                        : ['label' => __('qr.order.ready'), 'done' => $reached >= 2, 'time' => $reached >= 2 ? $time($lastKitchen) : null],
+                ];
+
+                return [
+                    'id' => $order->id,
+                    'number' => (string) $order->number,
+                    'display' => $order->displayNumber(),
+                    'status' => $status,
+                    'paid' => in_array($order->status, [OrderStatus::Paid, OrderStatus::Refunded], true),
+                    'method' => $order->payments->first()?->method?->label(),
+                    'reason' => $order->void_reason,
+                    'at' => $time($order->opened_at),
+                    'steps' => $steps,
+                    'total_usd_cents' => $order->total_usd_cents,
+                    'total_khr' => $order->total_khr,
+                    'service_usd_cents' => $order->service_usd_cents,
+                    'service_bp' => $order->service_charge_bp,
+                    'tax_usd_cents' => $order->tax_inclusive ? 0 : $order->tax_usd_cents,
+                    'items' => $order->items->map(fn (OrderItem $i): array => [
+                        'qty' => $i->qty,
+                        'name' => $i->translate('name', $this->locale),
+                        'total_usd_cents' => $i->total_usd_cents,
+                    ])->values()->all(),
+                ];
+            })->values()->all();
     }
 
     /** What the customer sees: waiting for staff, in the kitchen, ready, served, paid, cancelled. */
@@ -358,12 +675,17 @@ final class QrMenu extends Component
     }
 
     /** @return array<string, mixed>|null */
-    private function pickedGroup(int $groupId): ?array
+    private function pickedProduct(): ?array
     {
         $qr = $this->qr();
-        $product = $this->picking !== null ? $this->findProduct((new QrMenuCatalog($qr->branch, $this->locale))->categories(), $this->picking) : null;
 
-        foreach ($product['groups'] ?? [] as $group) {
+        return $this->picking !== null ? $this->findProduct((new QrMenuCatalog($qr->branch, $this->locale))->categories(), $this->picking) : null;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function pickedGroup(int $groupId): ?array
+    {
+        foreach ($this->pickedProduct()['groups'] ?? [] as $group) {
             if ($group['id'] === $groupId) {
                 return $group;
             }
@@ -396,13 +718,19 @@ final class QrMenu extends Component
         }
 
         $tenancy = app(TenantContext::class);
-        $qr = $tenancy->withoutTenancy(fn (): ?QrCode => QrCode::query()->with('branch.tenant')->where('code', $this->code)->first());
+        $qr = $tenancy->withoutTenancy(fn (): ?QrCode => QrCode::query()->with(['branch.tenant', 'diningTable'])->where('code', $this->code)->first());
 
-        abort_if($qr === null || ! $qr->active || ! $qr->branch->tenant->isActive() || ! $qr->branch->tenant->hasModule(Module::QrMenu), 404);
+        abort_if(! self::usable($qr), 404);
 
         $tenancy->set($qr->tenant_id);
         app()->setLocale(in_array($this->locale, self::LOCALES, true) ? $this->locale : 'km');
 
         return $this->qr = $qr;
+    }
+
+    /** @phpstan-assert-if-true QrCode $qr */
+    public static function usable(?QrCode $qr): bool
+    {
+        return $qr !== null && $qr->active && $qr->branch->tenant->isActive() && $qr->branch->tenant->hasModule(Module::QrMenu);
     }
 }

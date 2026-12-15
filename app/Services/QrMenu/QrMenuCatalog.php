@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\QrMenu;
 
 use App\Actions\Orders\LinePricer;
+use App\Enums\OrderStatus;
 use App\Models\Branch;
 use App\Models\Modifier;
 use App\Models\ModifierGroup;
@@ -14,6 +15,8 @@ use App\Services\Money\ExchangeRate as Rate;
 use App\Services\Money\KhrRounding;
 use App\Services\Money\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -62,6 +65,7 @@ final readonly class QrMenuCatalog
             ->filter(fn (Product $p): bool => $p->category === null || $p->category->active);
 
         $categories = [];
+        $popular = $this->popular();
 
         foreach ($products as $product) {
             $category = $product->category;
@@ -72,7 +76,7 @@ final readonly class QrMenuCatalog
                 'sort' => $category->sort ?? PHP_INT_MAX,
                 'products' => [],
             ];
-            $categories[$key]['products'][] = $this->product($product);
+            $categories[$key]['products'][] = $this->product($product, $key, in_array($product->id, $popular, true));
         }
 
         uasort($categories, fn (array $a, array $b): int => [$a['sort'], $a['id']] <=> [$b['sort'], $b['id']]);
@@ -80,14 +84,46 @@ final readonly class QrMenuCatalog
         return array_values(array_map(fn (array $c): array => ['id' => $c['id'], 'name' => $c['name'], 'products' => $c['products']], $categories));
     }
 
-    /** @return array<string, mixed> */
-    private function product(Product $product): array
+    /**
+     * QR-Journey-1 "Popular": the branch's three best sellers of the last 30
+     * days (at least 3 sold), worked out at most every 10 minutes.
+     *
+     * @return list<int>
+     */
+    public function popular(): array
     {
-        $price = $product->branchSettings->first()->price_usd_cents_override ?? $product->price_usd_cents;
+        return Cache::remember("qr-popular:{$this->branch->id}", 600, fn (): array => DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.tenant_id', $this->branch->tenant_id)
+            ->where('orders.branch_id', $this->branch->id)
+            ->where('orders.status', OrderStatus::Paid->value)
+            ->where('orders.opened_at', '>=', CarbonImmutable::now()->subDays(30))
+            ->whereNotNull('order_items.product_id')
+            ->groupBy('order_items.product_id')
+            ->havingRaw('sum(order_items.qty) >= 3')
+            ->orderByRaw('sum(order_items.qty) desc')
+            ->limit(3)
+            ->pluck('order_items.product_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all());
+    }
+
+    /** @return array<string, mixed> */
+    private function product(Product $product, int $categoryId, bool $popular): array
+    {
+        $setting = $product->branchSettings->first();
+        $price = $setting->price_usd_cents_override ?? $product->price_usd_cents;
+        $name = $product->translate('name', $this->locale);
+        // QR-Languages: the other name under it (English under Khmer, Khmer under English or Chinese).
+        $alt = $product->translate('name', $this->locale === 'km' ? 'en' : 'km');
 
         return [
             'id' => $product->id,
-            'name' => $product->translate('name', $this->locale),
+            'category_id' => $categoryId,
+            'name' => $name,
+            'alt_name' => $alt !== $name ? $alt : null,
+            'sold_out' => $setting?->isSoldOut() ?? false,
+            'popular' => $popular,
             'description' => $product->translate('description', $this->locale),
             'image_url' => $product->image_path !== null ? Storage::disk('public')->url($product->image_path) : null,
             'price_usd_cents' => $price,
@@ -96,6 +132,7 @@ final readonly class QrMenuCatalog
                 'id' => $v->id,
                 'name' => $v->translate('name', $this->locale),
                 'price_usd_cents' => Money::add($price, $v->price_delta_usd_cents),
+                'delta_usd_cents' => $v->price_delta_usd_cents,
                 'price_khr' => $this->khr(Money::add($price, $v->price_delta_usd_cents)),
             ])->values()->all(),
             'groups' => $product->modifierGroups->sortBy('pivot.sort')

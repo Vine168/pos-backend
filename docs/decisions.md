@@ -346,3 +346,20 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Usage: sales processed in the last 30 days, devices active today, how fast KHQR payments are confirmed (under 10 s, expired, failed), sales per day, feature use as a share of clients, top 10 clients.
 - Support tools: an inbox of tickets from the back office (open first), the ticket with the client's health and devices, status buttons (open, waiting, solved), private notes, and for a plan change request "Change plan to …", which changes the plan and solves the ticket. Every tool use is written to the audit log. ⚠️ **No reply from here**: answering the shop by Telegram or SMS isn't built.
 - Audit log: every client's entries, newest first, read only.
+
+## Customer QR menu (QR-Journey 1–3, QR-Edge 1–2, QR-Languages, QR-Branding, 2026-12-15)
+
+- First scan opens on the shop (logo or first letter, name, Khmer name, branch, "Open until …", the table) and a language choice; the choice is remembered on the phone, so the next scan opens the menu. The back office preview opens on the menu.
+- Menu: search (names in both languages and descriptions), category chips that follow the scroll, the other-language name under each dish, photo only when there is one, "Popular" and "Sold out". Popular = the branch's three best sellers of the last 30 days (paid orders, at least 3 sold), refreshed every 10 minutes.
+- Item options: a product with sizes starts on its first size (no separate "Regular"); options marked as the default start chosen; a required single choice can only be changed, not cleared; the price updates live; "Add to order" waits for every required group. Lines can be edited from the cart.
+- **Sold out now counts on the QR menu**: a dish marked sold out at the branch can't be added or ordered from the QR menu (the POS is unchanged). If one sells out while it's in the cart, it's removed and the cart says so, with two other dishes of the same category to try.
+- Checkout: lines with options, edit and quantity, note for the shop, items, service charge, VAT when added on top, total in dollars and riel, how to pay, "Place order".
+- Order status (refreshes every 10 s): "Order sent · pay at the counter" with the number (take-away) or "Order sent to the staff" (table), Received → Preparing → Ready (take-away) or Served (table) with times, the bill, "Order more". Ready for take-away shows the big pickup number; served shows "Served to Table N". The pickup number is the order's number for the day.
+- Rejected: an order the shop voided (or auto-rejected) shows "The shop couldn't take this order" with the reason staff typed.
+- Closed: outside opening hours, or with QR ordering switched off, the page says so with the next opening time and the week's hours; the menu can still be browsed but not ordered from.
+- A code that is unknown, switched off or replaced shows "This QR code no longer works" (still a 404); a suspended shop or one without the QR menu shows "This menu isn't available right now".
+- No internet: Livewire's offline state shows "No internet. Your cart is saved on this phone." (the cart lives in the page, so it survives the drop).
+- Languages: Khmer and English, plus Chinese when the shop turns it on. Dishes without a Chinese name show the English one; the interface has its own Chinese text. ⚠️ **Chinese and Khmer copy need a native speaker's review.**
+- Branding: the shop's logo and accent colour (darkened when needed for AA contrast); everything else uses the design tokens.
+- ⚠️ **Not built: paying by KHQR on the phone (QR-Journey-2 · 5, KHQR expired)**, because KHQR isn't live; orders are paid at the counter or table, and the page says how. "Refunded by KHQR" is replaced by "Nothing was charged" / "Ask the staff about your refund".
+- ⚠️ **Not built: "Call staff", "Request bill" and "Get e-receipt".** Call staff and request bill need a new alert on the POS (pos-web) and a way to stop abuse; e-receipts were left out earlier. Say if you want them.
