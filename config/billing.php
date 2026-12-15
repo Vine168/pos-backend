@@ -12,6 +12,9 @@ return [
     // Past due for more than this many days: the shop is suspended until it pays.
     'grace_days' => (int) env('BILLING_GRACE_DAYS', 7),
 
+    // Unpaid invoices are reminded on Telegram this many days after their due date.
+    'reminder_days' => array_values(array_filter(array_map('intval', explode(',', (string) env('BILLING_REMINDER_DAYS', '1,3,7'))))),
+
     // Shown to shop owners on their subscription page (bank account, ABA number…).
     'payment_instructions' => env('BILLING_PAYMENT_INSTRUCTIONS'),
 ];

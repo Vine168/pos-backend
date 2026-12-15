@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Resources\Tenants;
 
 use App\Actions\Billing\ChangePlan;
+use App\Actions\Billing\ExtendTrial;
 use App\Actions\Billing\StartSubscription;
 use App\Enums\BusinessType;
 use App\Enums\Module;
@@ -18,6 +19,7 @@ use App\Filament\Support\Fields;
 use App\Filament\Support\TranslatedLabels;
 use App\Models\Plan;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Services\Admin\ClientHealth;
 use App\Services\Money\MoneyFormatter;
 use BackedEnum;
@@ -27,6 +29,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -175,10 +178,33 @@ class TenantResource extends Resource
                 ->schema([self::planSelect()])
                 ->fillForm(fn (Tenant $record): array => ['plan_id' => $record->subscription?->plan_id])
                 ->action(fn (Tenant $record, array $data) => app(ChangePlan::class)->handle($record->subscription, Plan::query()->findOrFail($data['plan_id']))),
+            Action::make('extendTrial')->label(__('admin.extend.trial'))->icon(Heroicon::OutlinedGift)->color('gray')
+                ->visible(fn (Tenant $record): bool => $record->subscription?->status === SubscriptionStatus::Trialing)
+                ->modalDescription(fn (Tenant $record): string => __('admin.extend.trial_help', ['date' => $record->subscription?->trial_ends_at?->translatedFormat('j M Y') ?? '—']))
+                ->schema(self::extendFields())
+                ->action(function (Tenant $record, array $data): void {
+                    /** @var User $admin */
+                    $admin = auth()->user();
+                    $subscription = app(ExtendTrial::class)->handle($record->subscription, (int) $data['days'], (string) $data['reason'], $admin);
+                    Notification::make()->success()->title(__('admin.extend.trial_done', ['date' => $subscription->trial_ends_at?->translatedFormat('j M Y')]))->send();
+                }),
             Action::make('cancelAtPeriodEnd')->label(fn (Tenant $record): string => $record->subscription?->cancel_at_period_end ? __('office.tenants.keep') : __('office.tenants.cancel_at_period_end'))
                 ->icon(Heroicon::OutlinedCalendarDays)->color('gray')->requiresConfirmation()
                 ->visible(fn (Tenant $record): bool => $record->subscription !== null && $record->subscription->status !== SubscriptionStatus::Cancelled)
                 ->action(fn (Tenant $record) => $record->subscription?->update(['cancel_at_period_end' => ! $record->subscription->cancel_at_period_end])),
+        ];
+    }
+
+    /**
+     * Days (1–30) and a reason, for Extend trial and Extend due date.
+     *
+     * @return list<Select|TextInput>
+     */
+    public static function extendFields(): array
+    {
+        return [
+            Select::make('days')->label(__('admin.extend.days'))->options(collect([3, 7, 14, 30])->mapWithKeys(fn (int $d): array => [$d => trans_choice('admin.extend.n_days', $d, ['n' => $d])])->all())->default(7)->required(),
+            TextInput::make('reason')->label(__('admin.extend.reason'))->helperText(__('admin.extend.reason_help'))->required()->maxLength(255),
         ];
     }
 

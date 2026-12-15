@@ -67,6 +67,7 @@ class ViewTenant extends ViewRecord
             $actions['activate'],
             ActionGroup::make([
                 EditAction::make(),
+                $actions['extendTrial'],
                 $actions['cancelAtPeriodEnd'],
                 $this->resetOwnerAction(),
             ]),

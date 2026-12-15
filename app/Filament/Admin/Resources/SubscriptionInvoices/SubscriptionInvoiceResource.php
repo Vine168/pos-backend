@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Resources\SubscriptionInvoices;
 
+use App\Actions\Billing\ExtendInvoiceDue;
 use App\Actions\Billing\MarkInvoicePaid;
 use App\Actions\Billing\SendInvoiceReminder;
 use App\Actions\Billing\VoidInvoice;
@@ -122,6 +123,19 @@ class SubscriptionInvoiceResource extends Resource
                             $admin = auth()->user();
                             app(MarkInvoicePaid::class)->handle($record, $admin, (string) $data['method'], $data['reference'] ?? null, CarbonImmutable::parse($data['paid_on'], 'Asia/Phnom_Penh')->setTime(12, 0));
                             Notification::make()->success()->title(__('office.invoices.marked'))->send();
+                        }),
+                    Action::make('extendDue')
+                        ->label(__('admin.extend.due'))
+                        ->icon(Heroicon::OutlinedCalendarDays)
+                        ->color('gray')
+                        ->visible(fn (SubscriptionInvoice $record): bool => $record->status === SubscriptionInvoiceStatus::Open)
+                        ->modalDescription(fn (SubscriptionInvoice $record): string => __('admin.extend.due_help', ['date' => $record->due_on->translatedFormat('j M Y')]))
+                        ->schema(TenantResource::extendFields())
+                        ->action(function (SubscriptionInvoice $record, array $data): void {
+                            /** @var User $admin */
+                            $admin = auth()->user();
+                            $invoice = app(ExtendInvoiceDue::class)->handle($record, (int) $data['days'], (string) $data['reason'], $admin);
+                            Notification::make()->success()->title(__('admin.extend.due_done', ['date' => $invoice->due_on->translatedFormat('j M Y')]))->send();
                         }),
                     Action::make('void')
                         ->label(__('office.invoices.void'))

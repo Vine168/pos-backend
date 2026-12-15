@@ -341,7 +341,7 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - ⚠️ **No sync error log**: devices only report when they last synced, so the client page and Support tools show the last sync, not errors.
 - Plans & modules: plans with price, branch and device limits, what they include, how many clients use them, and whether they're offered. ⚠️ **Modules have no prices of their own**: the board shows module add-on prices, but modules come with the plan. Say if add-ons should be sold separately.
 - Subscriptions & invoices: billed this month, collected, outstanding, cancelled this month; tabs All, Unpaid, Overdue, Paid. Mark paid and void as before.
-- ⚠️ **Reminders are sent by hand**: "Remind" (one invoice) and "Send all reminders" (every overdue one) send a message on the shop's Telegram chats in the shop's language, with BILLING_PAYMENT_INSTRUCTIONS. There are no automatic day 1, 3 and 7 reminders yet. A shop with no Telegram chat can't be reminded from here.
+- ~~Reminders are sent by hand~~ (automatic reminders added, see Follow-ups): "Remind" (one invoice) and "Send all reminders" (every overdue one) send a message on the shop's Telegram chats in the shop's language, with BILLING_PAYMENT_INSTRUCTIONS. There are no automatic day 1, 3 and 7 reminders yet. A shop with no Telegram chat can't be reminded from here.
 - ⚠️ **The board says selling never stops without a manual suspend, but billing still suspends a shop automatically BILLING_GRACE_DAYS (7) days after an invoice is overdue**, as decided for billing. The page says so. Say if suspending should only be manual.
 - Usage: sales processed in the last 30 days, devices active today, how fast KHQR payments are confirmed (under 10 s, expired, failed), sales per day, feature use as a share of clients, top 10 clients.
 - Support tools: an inbox of tickets from the back office (open first), the ticket with the client's health and devices, status buttons (open, waiting, solved), private notes, and for a plan change request "Change plan to …", which changes the plan and solves the ticket. Every tool use is written to the audit log. ⚠️ **No reply from here**: answering the shop by Telegram or SMS isn't built.
@@ -363,3 +363,13 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Branding: the shop's logo and accent colour (darkened when needed for AA contrast); everything else uses the design tokens.
 - ⚠️ **Not built: paying by KHQR on the phone (QR-Journey-2 · 5, KHQR expired)**, because KHQR isn't live; orders are paid at the counter or table, and the page says how. "Refunded by KHQR" is replaced by "Nothing was charged" / "Ask the staff about your refund".
 - ⚠️ **Not built: "Call staff", "Request bill" and "Get e-receipt".** Call staff and request bill need a new alert on the POS (pos-web) and a way to stop abuse; e-receipts were left out earlier. Say if you want them.
+
+## Follow-ups to the ⚠️ items (2026-12-15)
+
+The owner accepted the decisions above and asked for the open items to be built.
+
+### Billing
+- **Automatic reminders**: every day at 09:00 (billing time zone) an unpaid invoice is reminded on the shop's Telegram chats 1, 3 and 7 days after its due date (`BILLING_REMINDER_DAYS`), at most once a day. Shops without a Telegram chat are skipped; Remind by hand still works.
+- **Extend trial** (Admin › client, while the trial runs): 3, 7, 14 or 30 more days with a reason. The first invoice moves with the trial end.
+- **Extend due date** (Admin › Subscriptions & invoices, unpaid invoices): 3, 7, 14 or 30 days with a reason, counted from today when the invoice is already overdue. The standing is worked out again at once, so a shop suspended for that invoice sells again. This is the board's "extend grace"; the automatic suspension after BILLING_GRACE_DAYS stays as decided.
+- Both are written to the audit log with the admin, the days, the old and new date and the reason.
