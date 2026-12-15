@@ -437,7 +437,7 @@ Built from developer.payway.com.kh (QR API, Check transaction, Close transaction
   - Checked live with an invalid number, so no SMS was sent: a refusal answers 400 `{"message":{"to":"Invalid phone number"}}`.
   - The text follows the app language. The Khmer text fits in one SMS: 69 of the 70 characters a Unicode SMS allows.
   - Keys go in `PLASGATE_PRIVATE_KEY` / `PLASGATE_SECRET` (single-quoted: it contains `$`). SMS is offered only once `PLASGATE_SENDER` is set to the sender ID PlasGate registered.
-  - ⚠️ Not yet confirmed: the registered sender ID (`PLASGATE_SENDER`) and a first real send with your keys.
+  - Sender ID: PlasGate gave the testing sender `PlasGateUAT` (11 characters, the maximum), set in the local `.env`. ⚠️ For launch, ask PlasGate to register a branded sender ID (e.g. the product name), set it in `PLASGATE_SENDER` in production, and confirm a first real send with your keys.
 
 ### E-invoicing: CamInvoice research
 - **What it is:** CamInvoice is run by GDDE (MEF) and was launched by Prakas 075 (22 Jan 2025). It is a clearance system: invoices are submitted as structured documents, validated, and returned with a verification QR.
