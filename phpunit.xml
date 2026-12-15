@@ -29,6 +29,10 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="PAYMENTS_FAKE_ENABLED" value="true"/>
+        <env name="PAYMENTS_KHQR_GATEWAY" value="fake"/>
+        <env name="PAYWAY_USE_PLATFORM_ACCOUNT" value="false"/>
+        <env name="PAYWAY_MERCHANT_ID" value=""/>
+        <env name="PAYWAY_API_KEY" value=""/>
         <env name="TELEGRAM_BOT_TOKEN" value=""/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

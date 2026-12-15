@@ -76,8 +76,9 @@ Other choices:
 1. **No real provider yet.** `PaymentGateway` (`createKhqr`, `checkStatus`, `handleWebhook`) has
    one implementation, `FakeGateway`, for development and tests. Its QR payload is a readable
    `FAKE-KHQR|…` string, not EMV/KHQR, and nothing in it copies a real provider's API.
-   ⚠️ **Needed from the owner before Bakong/KHQR or ABA PayWay:** the official API documentation,
-   sandbox credentials, the webhook signature scheme, and the merchant account details.
+   ~~⚠️ Needed from the owner before Bakong/KHQR or ABA PayWay: the official API documentation,
+   sandbox credentials, the webhook signature scheme, and the merchant account details.~~
+   Done: ABA PayWay, see "ABA PayWay KHQR" below.
 2. **Only the server confirms provider payments**, from a verified webhook or by asking the
    provider (`CheckKhqrPayment` polls every 5 s until the QR expires, plus `POST /payments/{id}/check`).
    The POS is never trusted to say a KHQR was paid.
@@ -397,4 +398,21 @@ The owner accepted the decisions above and asked for the open items to be built.
 ### Products import: Excel
 - Products › Import also takes `.xlsx` (the first sheet; other sheets are ignored), with the same 1,000-row and 2 MB limits and the same column matching and review. Whole numbers read as typed (a barcode stays 8850000000001, not 8.85E+12), decimals without trailing zeros, dates as YYYY-MM-DD. Old `.xls` files aren't read: save them as .xlsx or CSV.
 - Package: `openspout/openspout` (^4.28), the usual PHP library for reading Excel files; it streams the sheet row by row and needs no extra PHP extensions. Filament already installs it for its own exports, so nothing new is downloaded; it's now required directly so the import doesn't depend on Filament's internals.
+
+### ABA PayWay KHQR
+Built from developer.payway.com.kh (QR API, Check transaction, Close transaction), with every request format checked against the sandbox.
+- **Whose money:** each shop connects its **own** ABA PayWay merchant account in Settings › Payments (merchant ID + API key). Customers pay straight into it; the platform never holds shop money. The details are stored encrypted with APP_KEY (`tenants.payway_credentials`, hidden from serialisation) and are only saved after PayWay accepts them: a $0.01 test QR that is closed at once.
+- **The platform's `.env` account** is the sandbox account for testing. It is used for shops without their own account only when `PAYWAY_USE_PLATFORM_ACCOUNT=true`, and never in production.
+- **QR:** `POST generate-qr` with `payment_option=abapay_khqr`, `currency` USD ("3.50") or KHR (whole riel), `lifetime` = the QR expiry (3 minutes minimum), `qr_image_template` from `PAYWAY_QR_TEMPLATE` (default `template3_color`). The QR string (real KHQR) is shown by the POS; `tran_id` is the payment UUID without dashes, first 20 characters.
+- **Paid only when PayWay says so:** `check-transaction-2` returning APPROVED (or PAID/COMPLETED) for the right amount confirms; DECLINED/CANCELLED fails; anything else stays pending. Polling (`CheckKhqrPayment`) and the callback both use this check.
+- **Callback:** PayWay posts to `/webhooks/payments/payway` (sent only when APP_URL is https). The body is **never trusted**: only its `tran_id` is read, then Check transaction gives the answer. PayWay doesn't document a signature for QR callbacks, so a forged callback can only trigger a status check. Bad `tran_id` → 401; unknown → 200, logged.
+- **Not offered** (PAYMENT_METHOD_NOT_SUPPORTED) to a shop that hasn't connected PayWay when `PAYMENTS_KHQR_GATEWAY=payway`.
+- **Currencies:** which currencies an account takes is set by ABA. The sandbox account refuses KHR ("Payment currency is not allowed"); such a refusal fails the payment with PAYMENT_GATEWAY_ERROR and the cashier can pick USD or another method.
+- **Going live:**
+  1. Set `PAYWAY_BASE_URL=https://checkout.payway.com.kh`.
+  2. Ask ABA to whitelist the server's domain/IP.
+  3. Set an https `APP_URL` so callbacks arrive.
+- ⚠️ **Not built:**
+  - refunds through PayWay (needs ABA's RSA public key for `merchant_auth`); refunds stay manual in the PayWay portal
+  - over-payments flagged `payment.received_needs_review` are still refunded by a person
 

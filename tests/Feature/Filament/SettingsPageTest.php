@@ -6,6 +6,7 @@ use App\Filament\Office\Pages\BusinessSettings;
 use App\Models\ExchangeRate;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -74,6 +75,32 @@ it('saves KHQR details and can disconnect them', function () {
     Livewire::test(BusinessSettings::class)->callAction('khqrDisconnect');
 
     expect($this->world->tenant->fresh()->khqr)->toBeNull();
+});
+
+it('connects the shop’s ABA PayWay account after PayWay accepts it', function () {
+    config(['payments.khqr_gateway' => 'payway']);
+    Http::fakeSequence('https://checkout-sandbox.payway.com.kh/*')
+        ->push(['status' => ['code' => '1', 'message' => 'Wrong hash.']], 400)
+        ->push(['qrString' => '0002', 'status' => ['code' => '0', 'message' => 'Success.']])
+        ->push(['status' => ['code' => '00', 'message' => 'Success!']]);
+
+    $this->get(BusinessSettings::getUrl())->assertOk()->assertSee(__('settings.khqr.connect'));
+
+    Livewire::test(BusinessSettings::class)
+        ->callAction('payway', ['merchant_id' => 'shopmid', 'api_key' => 'wrong'])
+        ->assertNotified(__('settings.khqr.test_failed'));
+    expect($this->world->tenant->fresh()->payway_credentials)->toBeNull();
+
+    Livewire::test(BusinessSettings::class)
+        ->callAction('payway', ['merchant_id' => 'shopmid', 'api_key' => 'shop-secret'])
+        ->assertHasNoActionErrors()
+        ->assertNotified(__('settings.khqr.connected_toast'));
+    expect($this->world->tenant->fresh()->payway_credentials['merchant_id'])->toBe('shopmid');
+
+    $this->get(BusinessSettings::getUrl())->assertSee(__('settings.khqr.payway_connected'))->assertDontSee('shop-secret');
+
+    Livewire::test(BusinessSettings::class)->callAction('paywayDisconnect');
+    expect($this->world->tenant->fresh()->payway_credentials)->toBeNull();
 });
 
 it('adds a Telegram chat with what the summary should contain', function () {

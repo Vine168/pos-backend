@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Office\Pages;
 
 use App\Actions\Onboarding\SaveKhqrSettings;
+use App\Actions\Payments\ConnectPayWay;
 use App\Enums\BusinessType;
 use App\Enums\Currency;
 use App\Enums\KhqrMethod;
@@ -400,7 +401,7 @@ class BusinessSettings extends Page
             ->label($khqr === null ? __('settings.khqr.set_up') : __('settings.khqr.change'))
             ->color('gray')->size('sm')
             ->modalHeading(__('settings.khqr.title'))
-            ->modalDescription(__('onboarding.khqr.not_live'))
+            ->modalDescription(config('payments.khqr_gateway') === 'payway' ? __('settings.khqr.connect_hint') : __('onboarding.khqr.not_live'))
             ->fillForm(fn (): array => [
                 'method' => $khqr['method'] ?? KhqrMethod::Bakong->value,
                 'account_id' => $khqr['account_id'] ?? '',
@@ -430,6 +431,52 @@ class BusinessSettings extends Page
             });
     }
 
+    /** The shop's own ABA PayWay account: what makes KHQR live. */
+    public function paywayAction(): Action
+    {
+        $connected = $this->tenant()->payway_credentials !== null;
+
+        return Action::make('payway')
+            ->label($connected ? __('settings.khqr.payway_change') : __('settings.khqr.connect'))
+            ->color($connected ? 'gray' : 'primary')->size('sm')
+            ->modalHeading(__('settings.khqr.payway_title'))
+            ->modalDescription(__('settings.khqr.connect_body'))
+            ->modalSubmitActionLabel(__('settings.khqr.connect_submit'))
+            ->fillForm(fn (): array => ['merchant_id' => $this->tenant()->payway_credentials['merchant_id'] ?? '', 'api_key' => ''])
+            ->schema([
+                TextInput::make('merchant_id')->label(__('settings.khqr.merchant_id'))->helperText(__('settings.khqr.merchant_id_help'))
+                    ->required()->maxLength(32)->regex('/^[A-Za-z0-9_.-]+$/'),
+                TextInput::make('api_key')->label(__('settings.khqr.api_key'))
+                    ->helperText($connected ? __('settings.khqr.api_key_keep') : __('settings.khqr.api_key_help'))
+                    ->password()->revealable()->required(! $connected)->maxLength(255),
+            ])
+            ->action(function (array $data, Action $action): void {
+                $error = app(ConnectPayWay::class)->handle($this->tenant(), (string) $data['merchant_id'], (string) ($data['api_key'] ?? ''));
+
+                if ($error !== null) {
+                    Notification::make()->title(__('settings.khqr.test_failed'))->body($error)->danger()->send();
+                    $action->halt();
+                }
+
+                Notification::make()->title(__('settings.khqr.connected_toast'))->success()->send();
+            });
+    }
+
+    public function paywayDisconnectAction(): Action
+    {
+        return Action::make('paywayDisconnect')
+            ->label(__('settings.khqr.payway_disconnect'))
+            ->color('danger')->link()
+            ->requiresConfirmation()
+            ->modalHeading(__('settings.khqr.payway_disconnect'))
+            ->modalDescription(__('settings.khqr.payway_disconnect_body'))
+            ->visible(fn (): bool => $this->tenant()->payway_credentials !== null)
+            ->action(function (): void {
+                app(ConnectPayWay::class)->disconnect($this->tenant());
+                Notification::make()->title(__('settings.khqr.payway_disconnected'))->success()->send();
+            });
+    }
+
     public function khqrDisconnectAction(): Action
     {
         return Action::make('khqrDisconnect')
@@ -441,7 +488,7 @@ class BusinessSettings extends Page
             ->visible(fn (): bool => $this->tenant()->khqr !== null)
             ->action(function (): void {
                 $tenant = $this->tenant();
-                $tenant->update(['khqr' => null]);
+                $tenant->update(['khqr' => null, 'payway_credentials' => null]);
                 app(AuditLogger::class)->log('khqr.disconnected', $tenant, auth()->user());
                 Notification::make()->title(__('settings.khqr.disconnected'))->success()->send();
             });
@@ -449,6 +496,10 @@ class BusinessSettings extends Page
 
     private function khqrBadge(): Text
     {
+        if ($this->tenant()->payway_credentials !== null) {
+            return Text::make(__('settings.khqr.payway_connected'))->badge()->color('success')->icon(Heroicon::CheckCircle);
+        }
+
         $set = $this->tenant()->khqr !== null;
 
         return Text::make($set ? __('settings.khqr.saved') : __('settings.khqr.not_set'))
@@ -464,7 +515,12 @@ class BusinessSettings extends Page
             ->where('status', 'confirmed')
             ->max('confirmed_at');
 
-        return ['khqr' => $this->tenant()->khqr, 'last' => $last !== null ? Date::parse($last)->setTimezone($this->tenant()->timezone) : null];
+        return [
+            'khqr' => $this->tenant()->khqr,
+            'last' => $last !== null ? Date::parse($last)->setTimezone($this->tenant()->timezone) : null,
+            'payway' => $this->tenant()->payway_credentials['merchant_id'] ?? null,
+            'paywayOffered' => config('payments.khqr_gateway') === 'payway',
+        ];
     }
 
     /** @param  array<string, mixed>|null  $state */

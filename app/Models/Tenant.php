@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property \Illuminate\Support\Carbon|null $onboarded_at
  * @property array<string, mixed>|null $preferences
  * @property array<string, mixed>|null $receipt
+ * @property array{merchant_id?: string, api_key?: string}|null $payway_credentials the shop's ABA PayWay account (encrypted)
  */
 class Tenant extends Model
 {
@@ -48,8 +49,10 @@ class Tenant extends Model
         'modules', 'addon_modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
         'vat_tin', 'legal_name', 'tax_address',
         'name_km', 'logo_path', 'vat_registered', 'change_khr_first', 'khqr', 'qr_settings', 'onboarding', 'onboarded_at',
-        'preferences', 'receipt',
+        'preferences', 'receipt', 'payway_credentials',
     ];
+
+    protected $hidden = ['payway_credentials'];
 
     protected $attributes = [
         'modules' => '["core"]',
@@ -76,6 +79,7 @@ class Tenant extends Model
             'vat_registered' => 'boolean',
             'change_khr_first' => 'boolean',
             'khqr' => 'array',
+            'payway_credentials' => 'encrypted:array',
             'qr_settings' => 'array',
             'onboarding' => 'array',
             'onboarded_at' => 'datetime',

@@ -46,5 +46,5 @@
 </div>
 <div class="banner banner-info" role="note">
     <x-filament::icon :icon="\Filament\Support\Icons\Heroicon::OutlinedInformationCircle" />
-    <span>{{ __('onboarding.khqr.not_live') }}</span>
+    <span>{{ config('payments.khqr_gateway') === 'payway' ? __('settings.khqr.connect_hint') : __('onboarding.khqr.not_live') }}</span>
 </div>

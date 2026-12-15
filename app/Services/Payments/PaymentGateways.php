@@ -27,10 +27,15 @@ final readonly class PaymentGateways
         return $this->container->make($config['class']);
     }
 
-    /** The gateway for KHQR, or PAYMENT_METHOD_NOT_SUPPORTED when none is set up. */
+    /** The gateway for KHQR, or PAYMENT_METHOD_NOT_SUPPORTED when none is set up for this shop. */
     public function khqr(): PaymentGateway
     {
-        return $this->get((string) config('payments.khqr_gateway'))
-            ?? throw new ApiException(ErrorCode::PaymentMethodNotSupported);
+        $gateway = $this->get((string) config('payments.khqr_gateway'));
+
+        if ($gateway === null || ($gateway instanceof ChecksReadiness && ! $gateway->isReady())) {
+            throw new ApiException(ErrorCode::PaymentMethodNotSupported);
+        }
+
+        return $gateway;
     }
 }
