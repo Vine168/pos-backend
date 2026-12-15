@@ -334,6 +334,22 @@
                         </div>
                     </div>
 
+                    @if ($o['receipt'])
+                        <a class="qr-btn ghost" style="margin-top:12px" href="{{ $o['receipt'] }}" target="_blank" rel="noopener"><x-filament::icon :icon="H::DocumentText" />{{ __('qr.receipt.get') }}</a>
+                    @endif
+
+                    @if ($isTable && $open)
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+                            <button type="button" class="qr-btn ghost" wire:click="callStaff" wire:loading.attr="disabled" wire:target="callStaff"><x-filament::icon :icon="H::BellAlert" />{{ __('qr.call.staff') }}</button>
+                            @unless ($o['paid'])
+                                <button type="button" class="qr-btn ghost" wire:click="requestBill" wire:loading.attr="disabled" wire:target="requestBill"><x-filament::icon :icon="H::Banknotes" />{{ __('qr.call.bill') }}</button>
+                            @endunless
+                        </div>
+                        @if ($called)
+                            <div class="qr-banner info" role="status" style="margin:8px 0 0"><x-filament::icon :icon="H::CheckCircle" /><div>{{ $called }}</div></div>
+                        @endif
+                    @endif
+
                     <button type="button" class="qr-link" style="margin-top:12px" wire:click="show('menu')"><x-filament::icon :icon="H::Plus" />{{ __('qr.order.order_more') }}</button>
                     <p class="caption muted" style="text-align:center">{{ __('qr.order.keep_open') }}</p>
                 @endif

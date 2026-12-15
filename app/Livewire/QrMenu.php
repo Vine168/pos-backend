@@ -6,12 +6,15 @@ namespace App\Livewire;
 
 use App\Actions\Orders\LinePricer;
 use App\Actions\Orders\PricedLine;
+use App\Actions\QrMenu\CallTable;
 use App\Actions\QrMenu\PlaceQrOrder;
 use App\Data\Pos\OrderItemInput;
 use App\Enums\KitchenStatus;
 use App\Enums\Module;
 use App\Enums\OrderStatus;
+use App\Events\TableCalled;
 use App\Exceptions\ApiException;
+use App\Http\Controllers\ReceiptController;
 use App\Models\Branch;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -29,6 +32,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -87,6 +91,9 @@ final class QrMenu extends Component
     public ?string $error = null;
 
     public ?string $flash = null;
+
+    /** What happened when the table called staff or asked for the bill. */
+    public ?string $called = null;
 
     /** QR-Edge-1 "… just sold out": the product taken out of the cart. */
     public ?string $soldOut = null;
@@ -316,6 +323,31 @@ final class QrMenu extends Component
         $this->orderId = (string) Str::uuid();
         $this->viewing = $order->id;
         $this->screen = 'order';
+    }
+
+    /** QR-Journey-3 "Call staff" (table codes). */
+    public function callStaff(CallTable $call): void
+    {
+        $this->callTable($call, TableCalled::STAFF);
+    }
+
+    /** QR-Journey-3 "Request bill" (table codes). */
+    public function requestBill(CallTable $call): void
+    {
+        $this->callTable($call, TableCalled::BILL);
+    }
+
+    private function callTable(CallTable $call, string $kind): void
+    {
+        try {
+            $now = $call->handle($this->qr(), $kind, (string) request()->ip());
+        } catch (InvalidArgumentException) {
+            $this->called = __('qr.call.unavailable');
+
+            return;
+        }
+
+        $this->called = __($now ? "qr.call.{$kind}_sent" : "qr.call.{$kind}_already");
     }
 
     public function showOrder(string $id): void
@@ -608,6 +640,7 @@ final class QrMenu extends Component
                     'paid' => in_array($order->status, [OrderStatus::Paid, OrderStatus::Refunded], true),
                     'method' => $order->payments->first()?->method?->label(),
                     'reason' => $order->void_reason,
+                    'receipt' => in_array($order->status, [OrderStatus::Paid, OrderStatus::Refunded], true) ? ReceiptController::url($order, $this->locale) : null,
                     'at' => $time($order->opened_at),
                     'steps' => $steps,
                     'total_usd_cents' => $order->total_usd_cents,

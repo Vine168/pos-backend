@@ -14,6 +14,12 @@ Route::get('/m/{code}', App\Http\Controllers\QrMenuController::class)
     ->middleware('throttle:qr-menu')
     ->name('qr-menu');
 
+// E-receipt of a paid order (signed link from the QR menu).
+Route::get('/r/{order}', App\Http\Controllers\ReceiptController::class)
+    ->whereUuid('order')
+    ->middleware(['signed', 'throttle:qr-menu'])
+    ->name('receipt');
+
 // Printable tax documents (office users of the shop only).
 Route::get('/print/tax-documents/{taxDocument}', App\Http\Controllers\PrintTaxDocumentController::class)
     ->whereNumber('taxDocument')

@@ -362,7 +362,7 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Languages: Khmer and English, plus Chinese when the shop turns it on. Dishes without a Chinese name show the English one; the interface has its own Chinese text. ⚠️ **Chinese and Khmer copy need a native speaker's review.**
 - Branding: the shop's logo and accent colour (darkened when needed for AA contrast); everything else uses the design tokens.
 - ⚠️ **Not built: paying by KHQR on the phone (QR-Journey-2 · 5, KHQR expired)**, because KHQR isn't live; orders are paid at the counter or table, and the page says how. "Refunded by KHQR" is replaced by "Nothing was charged" / "Ask the staff about your refund".
-- ⚠️ **Not built: "Call staff", "Request bill" and "Get e-receipt".** Call staff and request bill need a new alert on the POS (pos-web) and a way to stop abuse; e-receipts were left out earlier. Say if you want them.
+- ~~⚠️ **Not built: "Call staff", "Request bill" and "Get e-receipt".**~~ (built, see Follow-ups) Call staff and request bill need a new alert on the POS (pos-web) and a way to stop abuse; e-receipts were left out earlier. Say if you want them.
 
 ## Follow-ups to the ⚠️ items (2026-12-15)
 
@@ -388,3 +388,9 @@ The owner accepted the decisions above and asked for the open items to be built.
 - **On**: works at once, billed from the next invoice, nothing for the rest of the current period (no proration). **Off**: stops at once and isn't on the next invoice; what was paid for the current period is not refunded (the confirmation says so). Data is kept.
 - Price on the invoice = the price on the day the invoice is issued; a yearly plan bills an add-on 12×. Not offered any more = no new shops; shops that have it keep paying its price. Invoices now carry lines (plan, then each add-on); older invoices have none and show the plan name.
 - MRR counts add-ons. Add-on switches are in the shop's audit log; price changes go to the application log (there's no platform-level audit log yet).
+
+### QR menu: calls and e-receipt
+- **Call staff / Request bill** (table QR codes, while the shop takes QR orders; Request bill hides once the order is paid): a `table.called` event to the branch. Registers and waiter phones chime and show "T5 is calling staff" / "T5 asks for the bill" with a button to the tables; kitchen screens don't. Not stored: a device offline at that moment misses it.
+- Against abuse: one call of each kind per table every 2 minutes (the customer sees "Staff were called a moment ago"), and at most 10 calls an hour from one network address. Counter codes can't call.
+- **E-receipt**: once an order is paid, the order screen shows "Get e-receipt", a signed link (`/r/{order}`) to a public receipt page in the customer's language: shop, branch, VAT TIN when registered, items with options, discount, service, VAT, total in $ and ៛, payments and change, refunds, the rate and the branch's receipt footer. It says it isn't a tax invoice (those stay with the shop). The link doesn't expire; it can't be guessed because it's signed.
+
