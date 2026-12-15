@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Log;
  * Metfone, qb and CooTel. PlasGate REST API (cloud.plasgate.com › Support ›
  * REST): POST /rest/send?private_key=…, header X-Secret, JSON {sender
  * (registered sender ID, max 11), to (digits, no "+"), content}; 200 requests
- * a minute. A refusal answers 4xx with {"message": {field: reason}}.
+ * a minute. Accepted: 200 {"queue_id": "…", "message_count": 1}; refused:
+ * 4xx {"message": {field: reason}}.
  *
  * The code is wrapped in PlasGate's #ma# mask: the phone shows it, PlasGate's
  * transaction report shows ****** instead.

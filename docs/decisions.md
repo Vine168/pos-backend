@@ -434,10 +434,10 @@ Built from developer.payway.com.kh (QR API, Check transaction, Close transaction
   - Request format from PlasGate's REST API docs (cloud.plasgate.com › Support › REST, also matching its own client library): `POST https://cloudapi.plasgate.com/rest/send?private_key=…`, header `X-Secret`, JSON `{sender, to, content}`, 200 requests a minute. `to` is digits without "+", e.g. 85512345678.
   - The code is wrapped in PlasGate's `#ma#…#ma#` mask: the phone shows it, PlasGate's transaction report shows `******`, so nobody with portal access can read live codes.
   - Not used: the HTTP API (it takes the account password), SMPP (a stateful connection we don't need), and "IP Verification". That last one is PlasGate's network-based phone check, which needs mobile data; it could replace SMS codes later but is a separate paid subscription.
-  - Checked live with an invalid number, so no SMS was sent: a refusal answers 400 `{"message":{"to":"Invalid phone number"}}`.
+  - Checked live: a refusal answers 400 `{"message":{"to":"Invalid phone number"}}`; a real send (2026-12-15, to the owner's own phone, sender PlasGateUAT) answered 200 `{"queue_id": "…", "message_count": 1}`.
   - The text follows the app language. The Khmer text fits in one SMS: 69 of the 70 characters a Unicode SMS allows.
   - Keys go in `PLASGATE_PRIVATE_KEY` / `PLASGATE_SECRET` (single-quoted: it contains `$`). SMS is offered only once `PLASGATE_SENDER` is set to the sender ID PlasGate registered.
-  - Sender ID: PlasGate gave the testing sender `PlasGateUAT` (11 characters, the maximum), set in the local `.env`. ⚠️ For launch, ask PlasGate to register a branded sender ID (e.g. the product name), set it in `PLASGATE_SENDER` in production, and confirm a first real send with your keys.
+  - Sender ID: PlasGate gave the testing sender `PlasGateUAT` (11 characters, the maximum), set in the local `.env`; the keys are confirmed by that first send. ⚠️ For launch, ask PlasGate to register a branded sender ID (e.g. the product name) and set it in `PLASGATE_SENDER` in production.
 
 ### E-invoicing: CamInvoice research
 - **What it is:** CamInvoice is run by GDDE (MEF) and was launched by Prakas 075 (22 Jan 2025). It is a clearance system: invoices are submitted as structured documents, validated, and returned with a verification QR.
