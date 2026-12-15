@@ -9,6 +9,7 @@ return [
     'Currency' => ['usd' => 'US dollar ($)', 'khr' => 'Riel (៛)'],
     'UserRole' => ['super_admin' => 'Super admin', 'owner' => 'Owner', 'manager' => 'Manager'],
     'StaffRole' => ['manager' => 'Manager', 'cashier' => 'Cashier', 'waiter' => 'Waiter', 'kitchen' => 'Kitchen'],
+    'SupportTicketStatus' => ['open' => 'Open', 'waiting' => 'Waiting on client', 'solved' => 'Solved'],
     'DeviceType' => ['pos' => 'POS', 'kitchen' => 'Kitchen display', 'customer_display' => 'Customer display', 'waiter' => 'Waiter device'],
     'RoundingMode' => ['half_up' => 'Nearest (halves up)', 'up' => 'Always up', 'down' => 'Always down'],
     'OrderStatus' => ['open' => 'Open', 'sent' => 'Sent to kitchen', 'paid' => 'Paid', 'voided' => 'Voided', 'refunded' => 'Refunded'],

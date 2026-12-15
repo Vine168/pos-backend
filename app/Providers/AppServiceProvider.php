@@ -36,6 +36,7 @@ use App\Models\StockMovement;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
 use App\Models\Supplier;
+use App\Models\SupportTicket;
 use App\Models\TaxDocument;
 use App\Models\TelegramSetting;
 use App\Models\Tenant;
@@ -121,6 +122,7 @@ class AppServiceProvider extends ServiceProvider
             'purchase_order' => PurchaseOrder::class,
             'purchase_order_line' => PurchaseOrderLine::class,
             'recipe_line' => RecipeLine::class,
+            'support_ticket' => SupportTicket::class,
         ]);
 
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);

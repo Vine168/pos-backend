@@ -294,3 +294,11 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - "Khmer + English" and "Khmer" both use the Khmer receipt words (which already say "TOTAL សរុប"); "Khmer + English" also prints the second product name.
 - The board's "Feedback QR at the bottom" is left out: there is no feedback page to link to. "Print test" prints the preview through the browser.
 - The board's "sent as e-receipt" is left out: receipts are only printed.
+
+## Subscription & billing (BO-Billing, 2026-12-15)
+
+- Plan cards, next payment, invoices and cancelling, as on the board.
+- ⚠️ **Upgrade / Downgrade sends a request to the platform team instead of switching at once.** A plan change changes the bill (no proration yet) and a smaller plan may be below what the shop uses, so a person does it (Admin › Clients › Change plan). The request is a new support ticket (`support_tickets`, also the start of the Admin-Support inbox). The plan shows "Change requested" until the ticket is solved. Say if owners should switch plans themselves.
+- "Cancel subscription" sets cancel at period end (the shop keeps selling until then) and can be undone with "Keep subscription". The board's "keeps your data for 90 days" is not stated: there is no data deletion schedule yet.
+- There is no online "Pay now" or "Change payment method": shops pay as in BILLING_PAYMENT_INSTRUCTIONS with the invoice number. That note is shown in Next payment while an invoice is open. "Billing details & VAT invoice" opens Settings › Tax & VAT.
+- Local test data: plans Starter $15, Growth $29, Pro $49 (the board's placeholder prices) were created in the local database, and Mlob Test Cafe was put on Growth.

@@ -248,3 +248,8 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
   .pos .pos-receipt, .pos .pos-receipt * { visibility: visible; }
   .pos .pos-receipt { position: fixed; inset: 0 auto auto 0; box-shadow: none; }
 }
+
+/* BO-Billing */
+.pos .pos-plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.pos .pos-plan-current { border: 2px solid var(--color-brand-600); }
+.pos .pos-plan-price { font-size: 26px; font-weight: 700; }

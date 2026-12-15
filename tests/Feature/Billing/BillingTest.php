@@ -221,3 +221,28 @@ it('lets the platform admin bill shops', function () {
 
     expect(invoices()->sole()->status->value)->toBe('paid')->and(invoices()->sole()->paid_reference)->toBe('ACLEDA 99');
 });
+
+it('lets the owner ask for another plan and cancel at the period end', function () {
+    $subscription = app(StartSubscription::class)->handle($this->tenant, $this->starter);
+    $owner = User::factory()->forTenant($this->tenant)->create();
+    Filament::setCurrentPanel(Filament::getPanel('office'));
+    $this->actingAs($owner);
+    tenancy()->set($this->tenant->id);
+    $bigger = Plan::factory()->create(['price_usd_cents' => $this->starter->price_usd_cents + 1000, 'active' => true]);
+
+    Livewire::test(App\Filament\Office\Pages\Subscription::class)
+        ->callAction(TestAction::make('requestPlan')->arguments(['plan' => $bigger->id]))
+        ->assertNotified(__('billing.request_sent'))
+        ->assertSee(__('billing.requested'));
+
+    $ticket = App\Models\SupportTicket::query()->sole();
+    expect($ticket->kind)->toBe('plan_change')
+        ->and($ticket->meta['to_plan_id'])->toBe($bigger->id)
+        ->and($subscription->fresh()->plan_id)->toBe($this->starter->id);
+
+    Livewire::test(App\Filament\Office\Pages\Subscription::class)->callAction('cancel');
+    expect($subscription->fresh()->cancel_at_period_end)->toBeTrue();
+
+    Livewire::test(App\Filament\Office\Pages\Subscription::class)->callAction('keep');
+    expect($subscription->fresh()->cancel_at_period_end)->toBeFalse();
+});

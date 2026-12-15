@@ -10,6 +10,7 @@ return [
     'Currency' => ['usd' => 'ដុល្លារ ($)', 'khr' => 'រៀល (៛)'],
     'UserRole' => ['super_admin' => 'អ្នកគ្រប់គ្រងប្រព័ន្ធ', 'owner' => 'ម្ចាស់ហាង', 'manager' => 'អ្នកគ្រប់គ្រង'],
     'StaffRole' => ['manager' => 'អ្នកគ្រប់គ្រង', 'cashier' => 'អ្នកគិតលុយ', 'waiter' => 'អ្នករត់តុ', 'kitchen' => 'ផ្ទះបាយ'],
+    'SupportTicketStatus' => ['open' => 'បើក', 'waiting' => 'រង់ចាំអតិថិជន', 'solved' => 'បានដោះស្រាយ'],
     'DeviceType' => ['pos' => 'POS', 'kitchen' => 'អេក្រង់ផ្ទះបាយ', 'customer_display' => 'អេក្រង់អតិថិជន', 'waiter' => 'ឧបករណ៍អ្នករត់តុ'],
     'RoundingMode' => ['half_up' => 'ជិតបំផុត (ពាក់កណ្តាលឡើង)', 'up' => 'ឡើងជានិច្ច', 'down' => 'ចុះជានិច្ច'],
     'OrderStatus' => ['open' => 'បើក', 'sent' => 'បានផ្ញើទៅផ្ទះបាយ', 'paid' => 'បានបង់', 'voided' => 'បានលុបចោល', 'refunded' => 'បានសងប្រាក់វិញ'],
