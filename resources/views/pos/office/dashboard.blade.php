@@ -101,7 +101,7 @@
                 @endif
                 @if ($alerts['offline'])
                     @php $o = $alerts['offline']; @endphp
-                    <a href="{{ \App\Filament\Office\Resources\Devices\DeviceResource::getUrl() }}" class="card pos-alert">
+                    <a href="{{ \App\Filament\Office\Resources\Branches\BranchResource::getUrl() }}" class="card pos-alert">
                         <span class="badge b-warning"><x-filament::icon :icon="H::OutlinedSignalSlash" />{{ __('dashboard.alerts.offline') }}</span>
                         <span class="grow" style="font-size:14px">{{ $o['branch'] }} {{ $o['device'] }} · {{ $o['since'] ? __('dashboard.alerts.last_seen', ['ago' => $o['since']->diffForHumans(short: true, syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE)]) : __('dashboard.alerts.never_seen') }}@if ($o['more'] > 0) · {{ trans_choice('dashboard.alerts.more_devices', $o['more'], ['n' => $o['more']]) }}@endif</span>
                         <x-filament::icon :icon="H::ChevronRight" class="pos-ic16 muted" />

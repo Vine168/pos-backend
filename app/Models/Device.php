@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Date;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -66,6 +67,41 @@ class Device extends Model implements AuthenticatableContract
     public function isPaired(): bool
     {
         return $this->paired_at !== null && ! $this->isRevoked();
+    }
+
+    /** Minutes without a request after which a device counts as offline (dashboard, BO-Branches). */
+    public const int OFFLINE_AFTER_MINUTES = 10;
+
+    public function isOnline(): bool
+    {
+        return $this->isPaired() && $this->last_seen_at !== null
+            && $this->last_seen_at->greaterThanOrEqualTo(Date::now()->subMinutes(self::OFFLINE_AFTER_MINUTES));
+    }
+
+    /**
+     * What it runs on, from what the app sent when it was paired: the system
+     * read from the browser ("Android 13", "iPad", "Windows") and the app version.
+     */
+    public function hardware(): ?string
+    {
+        $platform = is_string($this->meta['platform'] ?? null) ? $this->meta['platform'] : '';
+        $version = is_string($this->meta['app_version'] ?? null) ? $this->meta['app_version'] : '';
+
+        $system = match (true) {
+            (bool) preg_match('/Android (\d+)/', $platform, $m) => 'Android '.$m[1],
+            str_contains($platform, 'Android') => 'Android',
+            str_contains($platform, 'iPad') => 'iPad',
+            str_contains($platform, 'iPhone') => 'iPhone',
+            str_contains($platform, 'CrOS') => 'ChromeOS',
+            str_contains($platform, 'Windows') => 'Windows',
+            str_contains($platform, 'Macintosh') || str_contains($platform, 'Mac OS') => 'Mac',
+            str_contains($platform, 'Linux') => 'Linux',
+            default => '',
+        };
+
+        $parts = array_filter([$system, $version !== '' ? 'v'.ltrim($version, 'v') : '']);
+
+        return $parts === [] ? null : implode(' · ', $parts);
     }
 
     /** @return BelongsTo<Branch, $this> */

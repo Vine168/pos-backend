@@ -164,6 +164,7 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
 .pos .pos-kpi-value { font-size: 28px; font-weight: 700; line-height: 1.15; }
 .pos .pos-delta { font-size: 13px; font-weight: 600; display: flex; gap: 4px; align-items: center; }
 .pos .pos-split { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.pos .pos-branch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
 .pos .pos-chart-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .pos .pos-bars { display: flex; gap: 4px; align-items: flex-end; }
 .pos .pos-bar-slot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }

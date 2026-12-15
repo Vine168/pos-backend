@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use App\Filament\Office\Pages\BusinessSettings;
 use App\Filament\Office\Resources\Categories\Pages\ManageCategories;
-use App\Filament\Office\Resources\Devices\Pages\ManageDevices;
 use App\Filament\Office\Resources\ExchangeRates\Pages\ManageExchangeRates;
 use App\Filament\Office\Resources\Products\Pages\CreateProduct;
 use App\Filament\Office\Resources\Products\Pages\EditProduct;
 use App\Filament\Office\Resources\Products\Pages\ListProducts;
 use App\Filament\Office\Resources\Staff\Pages\ManageStaff;
+use App\Filament\Office\Widgets\BranchDevices;
 use App\Models\Category;
 use App\Models\Device;
 use App\Models\ExchangeRate;
@@ -86,7 +86,7 @@ describe('tenant isolation', function () {
         $response = $this->actingAs($this->owner)->get($url)->assertOk();
 
         expect($response->getContent())->not->toContain('B secret')->not->toContain('Shop B');
-    })->with(['/office', '/office/menu/products', '/office/menu/categories', '/office/menu/modifier-groups', '/office/branches/branches', '/office/staff', '/office/branches/devices', '/office/settings/exchange-rates', '/office/settings/business']);
+    })->with(['/office', '/office/menu/products', '/office/menu/categories', '/office/menu/modifier-groups', '/office/branches/branches', '/office/staff', '/office/settings/exchange-rates', '/office/settings/business']);
 });
 
 describe('catalog', function () {
@@ -151,7 +151,7 @@ describe('staff and devices', function () {
         actingAsOwner($this->owner);
         $device = Device::factory()->unpaired()->create(['branch_id' => $this->a->branch->id]);
 
-        Livewire::test(ManageDevices::class)
+        Livewire::test(BranchDevices::class)
             ->callTableAction('pairingCode', $device)
             ->assertNotified();
 
@@ -161,7 +161,7 @@ describe('staff and devices', function () {
     it('revokes a device', function () {
         actingAsOwner($this->owner);
 
-        Livewire::test(ManageDevices::class)->callTableAction('revoke', $this->a->device);
+        Livewire::test(BranchDevices::class)->callTableAction('revoke', $this->a->device);
 
         expect($this->a->device->fresh()?->revoked_at)->not->toBeNull();
     });

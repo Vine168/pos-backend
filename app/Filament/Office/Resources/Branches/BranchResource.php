@@ -45,7 +45,13 @@ class BranchResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->components(self::fields())->columns(2);
+    }
+
+    /** @return list<\Filament\Forms\Components\Field> */
+    public static function fields(): array
+    {
+        return [
             TextInput::make('name')->label(Fields::label('name'))->required()->maxLength(255),
             TextInput::make('phone')->label(Fields::label('phone'))->tel()->maxLength(32),
             TextInput::make('address')->label(Fields::label('address'))->maxLength(255)->columnSpanFull(),
@@ -57,7 +63,7 @@ class BranchResource extends Resource
             Textarea::make('receipt_header')->label(Fields::label('receipt_header'))->rows(2),
             Textarea::make('receipt_footer')->label(Fields::label('receipt_footer'))->rows(2),
             Toggle::make('active')->label(Fields::label('active'))->default(true),
-        ])->columns(2);
+        ];
     }
 
     public static function table(Table $table): Table

@@ -269,3 +269,11 @@ Built from the ONB-* boards of `pos-design-handoff`.
   - Staff & roles and Billing in the back office are owner-only. Managers no longer see them.
 - The board's "Open drawer without a sale" row is left out because there is no such action in the app. "Custom role" and an "Invited" status are not built: staff are added with a PIN, not invited by email.
 - "Last active" is the latest POS session activity for that person.
+
+## Branches & devices (BO-Branches, 2026-12-15)
+
+- One page, as on the board: a card per branch, then devices, then printers. The separate Devices tab is gone (old link /office/branches/devices); the dashboard's "device offline" alert now opens this page.
+- New `branches.opening_hours` (new migration): open / close per weekday, a day can be closed, and a close before the open time runs past midnight. No hours means the branch never closes. The card shows today's hours. The QR menu's "shop closed" state (QR-Edge-2) will use them.
+- Devices: "Hardware" is read from what the app sent when it was paired (system from the browser + app version), e.g. "Android 13 · v2.4.1"; the exact model ("Sunmi T2s") is not known to a web app. Online = a request in the last 10 minutes. Removed devices are no longer listed (they don't count on the plan). Adding a device shows its pairing code right away.
+- ⚠️ **Printers show "In use" / "Off", not "Ready" / "Out of paper", and there is no "Test all".** Devices print through their own print dialog, so the server can't see a printer or send it a test page. Printers can now be added, edited and removed here (before: only in the setup wizard).
+- The board's "4 sales queued" on an offline device is not shown: a device only reports when it is online.

@@ -8,7 +8,7 @@ use App\Actions\Billing\StartSubscription;
 use App\Enums\SuspensionReason;
 use App\Filament\Admin\Resources\SubscriptionInvoices\Pages\ListSubscriptionInvoices;
 use App\Filament\Admin\Resources\Tenants\Pages\ListTenants;
-use App\Filament\Office\Resources\Devices\Pages\ManageDevices;
+use App\Filament\Office\Widgets\BranchDevices;
 use App\Models\AuditLog;
 use App\Models\Device;
 use App\Models\Plan;
@@ -16,6 +16,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
@@ -162,10 +163,10 @@ it('keeps devices within the plan', function () {
     $this->actingAs($owner);
     tenancy()->set($this->tenant->id);
 
-    Livewire::test(ManageDevices::class)
-        ->callAction('create', ['branch_id' => $this->world->branch->id, 'name' => 'Bar tablet', 'type' => 'pos'])
+    Livewire::test(BranchDevices::class)
+        ->callAction(TestAction::make('addDevice')->table(), ['branch_id' => $this->world->branch->id, 'name' => 'Bar tablet', 'type' => 'pos'])
         ->assertHasNoActionErrors()
-        ->callAction('create', ['branch_id' => $this->world->branch->id, 'name' => 'One too many', 'type' => 'pos']);
+        ->callAction(TestAction::make('addDevice')->table(), ['branch_id' => $this->world->branch->id, 'name' => 'One too many', 'type' => 'pos']);
 
     expect(Device::query()->count())->toBe(2);
 

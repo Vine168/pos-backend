@@ -34,7 +34,7 @@ final readonly class DashboardSummary
     public const array PERIODS = ['today' => 1, '7d' => 7, '30d' => 30];
 
     /** A device not heard from for this long shows as offline. */
-    public const int OFFLINE_AFTER_MINUTES = 10;
+    public const int OFFLINE_AFTER_MINUTES = Device::OFFLINE_AFTER_MINUTES;
 
     public string $from;
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Services\Time\OpeningHours;
 use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property array<string, array{open: string, close: string}|null>|null $opening_hours
+ */
 class Branch extends Model
 {
     use BelongsToTenant;
@@ -22,12 +26,12 @@ class Branch extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'name', 'address', 'province', 'phone', 'business_day_cutoff', 'timezone', 'receipt_header', 'receipt_footer', 'active',
+        'name', 'address', 'province', 'phone', 'business_day_cutoff', 'opening_hours', 'timezone', 'receipt_header', 'receipt_footer', 'active',
     ];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'opening_hours' => 'array'];
     }
 
     /** @return BelongsTo<Tenant, $this> */
@@ -57,6 +61,11 @@ class Branch extends Model
     public function effectiveTimezone(): string
     {
         return $this->timezone ?? $this->tenant->timezone;
+    }
+
+    public function hours(): OpeningHours
+    {
+        return new OpeningHours($this->opening_hours);
     }
 
     /** Short label for tight spots, e.g. "Toul Kork" → "TK", "BKK1" stays "BKK1" (BO-Products). */
