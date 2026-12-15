@@ -6,6 +6,7 @@ namespace App\Filament\Office\Resources\Products;
 
 use App\Filament\Office\Resources\Products\Pages\CreateProduct;
 use App\Filament\Office\Resources\Products\Pages\EditProduct;
+use App\Filament\Office\Resources\Products\Pages\ImportProducts;
 use App\Filament\Office\Resources\Products\Pages\ListProducts;
 use App\Filament\Support\TranslatedLabels;
 use App\Models\Category;
@@ -71,6 +72,7 @@ class ProductResource extends Resource
         return [
             'index' => ListProducts::route('/'),
             'create' => CreateProduct::route('/create'),
+            'import' => ImportProducts::route('/import'),
             'edit' => EditProduct::route('/{record}/edit'),
         ];
     }

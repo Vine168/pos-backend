@@ -6,6 +6,7 @@ namespace App\Filament\Office\Resources\Products\Pages;
 
 use App\Filament\Office\Resources\Products\ProductResource;
 use App\Filament\Support\MenuSectionHeading;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
@@ -19,6 +20,10 @@ class ListProducts extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label(__('products.add'))->icon(Heroicon::Plus)];
+        return [
+            Action::make('import')->label(__('import.open'))->icon(Heroicon::OutlinedArrowUpTray)->color('gray')
+                ->url(ProductResource::getUrl('import')),
+            CreateAction::make()->label(__('products.add'))->icon(Heroicon::Plus),
+        ];
     }
 }

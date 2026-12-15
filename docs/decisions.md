@@ -324,3 +324,9 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Loading skeletons and "error · retry" are Filament's own loading and error handling; no new pattern was added.
 - Phone: every list now shows stacked rows on a phone. The first column is the title and the rest show as "label … value". Products hide category, sizes and modifier groups on a phone. The board's category chips above the phone product list are not added: the filters stay.
 - Reports: a list on the left (Sales summary, By item, By category, By staff, By payment method, By order source, Shifts & cash, Refunds & voids, Tax (VAT)), dates in the header, and the branch from the sidebar. Every report is compared with the same number of days just before; the board's compare picker has no other options. The summary has net sales with the change, orders with the average, the best day, sales by order source, a net-sales-by-day chart and the day table with Gross (before discounts), Discounts, Refunds, Net, KHQR, Cash and a total row. "By category" uses each product's category today. Ranges are at most a year. New CSV exports: by category, by order source.
+
+## Product import (BO-Import, 2026-12-15)
+
+- Products › Import: upload a file, match its columns (guessed from the header row), review every row, then import. Ready = imported; Check (no Khmer name) = imported, English shows; Fix (no name, no or bad price, same name as an earlier row, already on the menu) = skipped. Categories are matched by English name, or made. Up to 1,000 rows and 2 MB. The import is written to the audit log.
+- ⚠️ **CSV only, not .xlsx.** Reading Excel files needs a new package (`openspout/openspout`, the usual one for this). Excel and Google Sheets both save CSV, and the page says how. Say if you want .xlsx and I'll add the package.
+- Prices are read in dollars ("$1.75", "1.75" or "1,75"); riel prices, sizes, modifier groups and images are not imported and are set on each product afterwards.

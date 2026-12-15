@@ -256,6 +256,19 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
 .pos .pos-empty p { margin: 0 0 8px; max-width: 420px; }
 .pos .pos-empty-icon { width: 40px; height: 40px; color: var(--color-ink-400); }
 
+/* BO-Import */
+.pos .pos-wiz { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.pos .pos-wiz li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-ink-500); }
+.pos .pos-wiz-dot { width: 28px; height: 28px; border-radius: 14px; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--color-line-strong); background: var(--color-bg-surface); }
+.pos .pos-wiz .pos-wiz-now { color: var(--color-ink-900); font-weight: 600; }
+.pos .pos-wiz .pos-wiz-now .pos-wiz-dot { background: var(--color-brand-600); border-color: var(--color-brand-600); color: var(--color-bg-surface); }
+.pos .pos-wiz .pos-wiz-done .pos-wiz-dot { background: var(--color-success-fill); border-color: var(--color-success-fill); color: var(--color-bg-surface); }
+.pos .pos-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 24px; border: 2px dashed var(--color-line-strong); border-radius: var(--radius-card); text-align: center; cursor: pointer; }
+.pos .pos-drop:hover { border-color: var(--color-brand-600); background: var(--color-brand-25); }
+.pos .pos-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pos .pos-import-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pos .pos-import-error { margin: 6px 0 0; color: var(--color-danger-strong); font-size: 13px; }
+
 /* BO-PO status steps */
 .pos .pos-step { width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; border: 2px solid var(--color-line-strong); }
 .pos .pos-step-done { background: var(--color-success-fill); border-color: var(--color-success-fill); color: var(--color-bg-surface); }
