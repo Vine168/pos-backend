@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-// BO-Import: products from a CSV file.
+// BO-Import: products from a CSV or Excel file.
 return [
     'open' => 'នាំចូល',
     'title' => 'នាំចូលផលិតផល',
     'step' => 'ជំហាន :n នៃ 3 · :name',
     'steps' => [1 => 'ផ្ទុកឯកសារ', 2 => 'ផ្គូផ្គងជួរឈរ', 3 => 'ពិនិត្យ និងនាំចូល'],
     'file' => 'ឯកសារ',
-    'choose' => 'ជ្រើសឯកសារ CSV',
+    'choose' => 'ជ្រើសឯកសារ CSV ឬ Excel',
     'choose_help' => 'រហូតដល់ 1,000 ជួរ និង 2 MB',
     'reading' => 'កំពុងអានឯកសារ…',
-    'csv_help' => 'Excel៖ File › Save As › CSV UTF-8។ Google Sheets៖ File › Download › CSV។ ផលិតផលមួយក្នុងមួយជួរ ជាមួយជួរក្បាល។',
+    'csv_help' => 'Excel (.xlsx សន្លឹកទីមួយ) ឬ CSV។ ពី Google Sheets៖ File › Download › .xlsx ឬ CSV។ ផលិតផលមួយក្នុងមួយជួរ ជាមួយជួរក្បាល។',
     'template' => 'ទាញយកឯកសារគំរូ',
     'match_help' => ':file · :n ជួរ។ ប្រាប់យើងថាជួរឈរណាមានអ្វី។',
     'field' => 'ផលិតផល',
@@ -51,6 +51,7 @@ return [
     ],
     'errors' => [
         'empty' => 'ឯកសារទទេ។',
+        'unreadable' => 'មិនអាចអានឯកសារនេះបានទេ។ សូមរក្សាទុកម្ដងទៀតជា .xlsx ឬ “CSV UTF-8”។',
         'encoding' => 'សូមរក្សាឯកសារជា “CSV UTF-8” ដើម្បីឲ្យអក្សរខ្មែរអានបានត្រឹមត្រូវ។',
         'too_many' => 'ឯកសារមានលើស :max ជួរ។ សូមបំបែក ហើយនាំចូលម្ដងមួយផ្នែក។',
         'no_rows' => 'ឯកសារមានជួរក្បាល ប៉ុន្តែគ្មានផលិតផល។',

@@ -328,7 +328,7 @@ Built from the ONB-* boards of `pos-design-handoff`.
 ## Product import (BO-Import, 2026-12-15)
 
 - Products › Import: upload a file, match its columns (guessed from the header row), review every row, then import. Ready = imported; Check (no Khmer name) = imported, English shows; Fix (no name, no or bad price, same name as an earlier row, already on the menu) = skipped. Categories are matched by English name, or made. Up to 1,000 rows and 2 MB. The import is written to the audit log.
-- ⚠️ **CSV only, not .xlsx.** Reading Excel files needs a new package (`openspout/openspout`, the usual one for this). Excel and Google Sheets both save CSV, and the page says how. Say if you want .xlsx and I'll add the package.
+- ~~⚠️ **CSV only, not .xlsx.**~~ (.xlsx added, see Follow-ups) Reading Excel files needs a new package (`openspout/openspout`, the usual one for this). Excel and Google Sheets both save CSV, and the page says how. Say if you want .xlsx and I'll add the package.
 - Prices are read in dollars ("$1.75", "1.75" or "1,75"); riel prices, sizes, modifier groups and images are not imported and are set on each product afterwards.
 
 ## Platform admin (Admin-Clients, Admin-Client, Admin-Plans, Admin-Subscriptions, Admin-Usage, Admin-Support, Admin-Audit, 2026-12-15)
@@ -393,4 +393,8 @@ The owner accepted the decisions above and asked for the open items to be built.
 - **Call staff / Request bill** (table QR codes, while the shop takes QR orders; Request bill hides once the order is paid): a `table.called` event to the branch. Registers and waiter phones chime and show "T5 is calling staff" / "T5 asks for the bill" with a button to the tables; kitchen screens don't. Not stored: a device offline at that moment misses it.
 - Against abuse: one call of each kind per table every 2 minutes (the customer sees "Staff were called a moment ago"), and at most 10 calls an hour from one network address. Counter codes can't call.
 - **E-receipt**: once an order is paid, the order screen shows "Get e-receipt", a signed link (`/r/{order}`) to a public receipt page in the customer's language: shop, branch, VAT TIN when registered, items with options, discount, service, VAT, total in $ and ៛, payments and change, refunds, the rate and the branch's receipt footer. It says it isn't a tax invoice (those stay with the shop). The link doesn't expire; it can't be guessed because it's signed.
+
+### Products import: Excel
+- Products › Import also takes `.xlsx` (the first sheet; other sheets are ignored), with the same 1,000-row and 2 MB limits and the same column matching and review. Whole numbers read as typed (a barcode stays 8850000000001, not 8.85E+12), decimals without trailing zeros, dates as YYYY-MM-DD. Old `.xls` files aren't read: save them as .xlsx or CSV.
+- Package: `openspout/openspout` (^4.28), the usual PHP library for reading Excel files; it streams the sheet row by row and needs no extra PHP extensions. Filament already installs it for its own exports, so nothing new is downloaded; it's now required directly so the import doesn't depend on Filament's internals.
 

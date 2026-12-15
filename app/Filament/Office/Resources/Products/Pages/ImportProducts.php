@@ -18,7 +18,7 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * BO-Import: 1 upload a CSV, 2 match its columns, 3 review and import.
+ * BO-Import: 1 upload a CSV or .xlsx, 2 match its columns, 3 review and import.
  * Nothing is added until Import; rows with problems are skipped.
  */
 class ImportProducts extends Page
@@ -59,10 +59,10 @@ class ImportProducts extends Page
 
     public function updatedFile(): void
     {
-        $this->validate(['file' => ['required', 'file', 'max:2048', 'mimes:csv,txt']], [], ['file' => __('import.file')]);
+        $this->validate(['file' => ['required', 'file', 'max:2048', 'mimes:csv,txt,xlsx']], [], ['file' => __('import.file')]);
 
         try {
-            $read = ProductImport::read($this->file->getRealPath());
+            $read = ProductImport::read($this->file->getRealPath(), $this->file->getClientOriginalExtension());
         } catch (RuntimeException $e) {
             $this->addError('file', $e->getMessage());
 

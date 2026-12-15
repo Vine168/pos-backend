@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-// BO-Import: products from a CSV file.
+// BO-Import: products from a CSV or Excel file.
 return [
     'open' => 'Import',
     'title' => 'Import products',
     'step' => 'Step :n of 3 · :name',
     'steps' => [1 => 'Upload file', 2 => 'Match columns', 3 => 'Review & import'],
     'file' => 'file',
-    'choose' => 'Choose a CSV file',
+    'choose' => 'Choose a CSV or Excel file',
     'choose_help' => 'Up to 1,000 rows and 2 MB',
     'reading' => 'Reading the file…',
-    'csv_help' => 'Excel: File › Save As › CSV UTF-8. Google Sheets: File › Download › CSV. One product per row, with a header row.',
+    'csv_help' => 'Excel (.xlsx, first sheet) or CSV. From Google Sheets: File › Download › .xlsx or CSV. One product per row, with a header row.',
     'template' => 'Download a sample file',
     'match_help' => ':file · :n rows. Tell us which column holds what.',
     'field' => 'Product',
@@ -51,6 +51,7 @@ return [
     ],
     'errors' => [
         'empty' => 'The file is empty.',
+        'unreadable' => 'This file can’t be read. Save it again as .xlsx or “CSV UTF-8”.',
         'encoding' => 'Save the file as “CSV UTF-8” so Khmer reads correctly.',
         'too_many' => 'The file has more than :max rows. Split it and import each part.',
         'no_rows' => 'The file has a header row but no products.',

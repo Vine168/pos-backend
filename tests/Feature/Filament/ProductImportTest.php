@@ -84,3 +84,61 @@ it('says why a file cannot be read', function () {
         ->assertHasErrors('file')
         ->assertSet('step', 1);
 });
+
+function menuXlsx(): UploadedFile
+{
+    $path = tempnam(sys_get_temp_dir(), 'menu').'.xlsx';
+    $writer = new OpenSpout\Writer\XLSX\Writer;
+    $writer->openToFile($path);
+    foreach ([
+        ['Name', 'Khmer name', 'Category', 'Price', 'Barcode'],
+        ['Iced Milk Coffee', 'កាហ្វេទឹកដោះគោទឹកកក', 'Coffee', 1.75, 8850000000001],
+        ['Matcha Latte', '', 'Milk tea', 2.5, null],
+        [],
+        ['Lime Juice', 'ទឹកក្រូចឆ្មា', 'Juice', 2, 8850000000002.0],
+    ] as $cells) {
+        $writer->addRow(OpenSpout\Common\Entity\Row::fromValues($cells));
+    }
+    $writer->addNewSheetAndMakeItCurrent();
+    $writer->addRow(OpenSpout\Common\Entity\Row::fromValues(['Ignored', 'sheet']));
+    $writer->close();
+
+    $file = UploadedFile::fake()->createWithContent('menu.xlsx', (string) file_get_contents($path));
+    @unlink($path);
+
+    return $file;
+}
+
+it('reads an Excel workbook: the first sheet, numbers as people typed them', function () {
+    $file = menuXlsx(); // keep it: the fake file goes when the object does
+    $read = ProductImport::read($file->getRealPath(), 'xlsx');
+
+    expect($read['headers'])->toBe(['Name', 'Khmer name', 'Category', 'Price', 'Barcode'])
+        ->and($read['rows'])->toHaveCount(3)
+        ->and($read['rows'][0])->toBe(['Iced Milk Coffee', 'កាហ្វេទឹកដោះគោទឹកកក', 'Coffee', '1.75', '8850000000001'])
+        ->and($read['rows'][1][3])->toBe('2.5')
+        ->and($read['rows'][2][3])->toBe('2')
+        ->and($read['rows'][2][4])->toBe('8850000000002');
+});
+
+it('imports from an .xlsx upload', function () {
+    $before = Product::query()->count();
+
+    $page = Livewire::test(ImportProducts::class)
+        ->set('file', menuXlsx())
+        ->assertHasNoErrors()
+        ->assertSet('step', 2)
+        ->assertSet('mapping', ['name_en' => 0, 'name_km' => 1, 'category' => 2, 'price' => 3, 'barcode' => 4])
+        ->call('review')
+        ->assertSet('step', 3);
+
+    $page->call('import');
+    expect(Product::query()->count())->toBe($before + 3)
+        ->and(Product::query()->where('barcode', '8850000000001')->value('price_usd_cents'))->toBe(175);
+});
+
+it('says so when an .xlsx cannot be read', function () {
+    $broken = UploadedFile::fake()->createWithContent('broken.xlsx', "PK\x03\x04 not really a workbook");
+    expect(fn () => ProductImport::read($broken->getRealPath(), 'xlsx'))
+        ->toThrow(RuntimeException::class, __('import.errors.unreadable'));
+});

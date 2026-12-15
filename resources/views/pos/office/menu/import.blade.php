@@ -29,7 +29,7 @@
                         <x-filament::icon :icon="H::OutlinedArrowUpTray" class="pos-empty-icon" />
                         <strong>{{ __('import.choose') }}</strong>
                         <span class="muted">{{ __('import.choose_help') }}</span>
-                        <input type="file" wire:model="file" accept=".csv,text/csv,text/plain">
+                        <input type="file" wire:model="file" accept=".csv,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                     </label>
                     <div wire:loading wire:target="file" class="muted">{{ __('import.reading') }}</div>
                     @error('file')<p class="pos-import-error" role="alert">{{ $message }}</p>@enderror

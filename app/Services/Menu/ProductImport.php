@@ -6,11 +6,14 @@ namespace App\Services\Menu;
 
 use App\Models\Category;
 use App\Models\Product;
+use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use RuntimeException;
+use Throwable;
 
 /**
- * BO-Import: products from a CSV file (Excel and Google Sheets save one).
+ * BO-Import: products from a CSV file or an Excel workbook (.xlsx).
  * read → match columns → review each row → import the rows without problems.
  * Runs in the tenant in context.
  */
@@ -39,10 +42,17 @@ final class ProductImport
     ];
 
     /**
+     * Reads a CSV or an Excel workbook (.xlsx: its first sheet).
+     *
      * @return array{headers: list<string>, rows: list<list<string>>}
      */
-    public static function read(string $path): array
+    public static function read(string $path, ?string $extension = null): array
     {
+        $head = (string) @file_get_contents($path, length: 4);
+        if (strtolower((string) $extension) === 'xlsx' || $head === "PK\x03\x04") {
+            return self::finish(self::xlsxLines($path));
+        }
+
         $raw = file_get_contents($path);
 
         if ($raw === false || trim($raw) === '') {
@@ -78,6 +88,15 @@ final class ProductImport
         }
         fclose($handle);
 
+        return self::finish($lines);
+    }
+
+    /**
+     * @param  list<list<string>>  $lines
+     * @return array{headers: list<string>, rows: list<list<string>>}
+     */
+    private static function finish(array $lines): array
+    {
         if (count($lines) < 2) {
             throw new RuntimeException(__('import.errors.no_rows'));
         }
@@ -85,6 +104,64 @@ final class ProductImport
         $headers = array_shift($lines);
 
         return ['headers' => array_values($headers), 'rows' => $lines];
+    }
+
+    /**
+     * The first sheet of a workbook, row by row (openspout streams it).
+     *
+     * @return list<list<string>>
+     */
+    private static function xlsxLines(string $path): array
+    {
+        $reader = new XlsxReader;
+
+        try {
+            $reader->open($path);
+        } catch (Throwable) {
+            throw new RuntimeException(__('import.errors.unreadable'));
+        }
+
+        $lines = [];
+        try {
+            foreach ($reader->getSheetIterator() as $sheet) {
+                foreach ($sheet->getRowIterator() as $row) {
+                    $line = array_map(fn ($cell): string => self::cellText($cell->getValue()), $row->getCells());
+                    if (implode('', $line) === '') {
+                        continue;
+                    }
+                    $lines[] = $line;
+                    if (count($lines) > self::MAX_ROWS + 1) {
+                        throw new RuntimeException(__('import.errors.too_many', ['max' => self::MAX_ROWS]));
+                    }
+                }
+                break; // the first sheet only
+            }
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (Throwable) {
+            throw new RuntimeException(__('import.errors.unreadable'));
+        } finally {
+            $reader->close();
+        }
+
+        if ($lines === []) {
+            throw new RuntimeException(__('import.errors.empty'));
+        }
+
+        return $lines;
+    }
+
+    /** A cell as the text a person sees: whole numbers without ".0" or "E+12" (barcodes), dates as Y-m-d. */
+    private static function cellText(mixed $value): string
+    {
+        return trim(match (true) {
+            $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+            is_float($value) && floor($value) === $value && abs($value) < 1e15 => sprintf('%.0f', $value),
+            is_float($value) => rtrim(rtrim(sprintf('%.6F', $value), '0'), '.'),
+            is_bool($value) => $value ? '1' : '0',
+            is_scalar($value) => (string) $value,
+            default => '',
+        });
     }
 
     /**
