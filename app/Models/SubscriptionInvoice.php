@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property SubscriptionInvoiceStatus $status
  * @property array<string, string> $plan_name
+ * @property list<array{kind: string, module: string|null, name: array<string, string>, amount_usd_cents: int}>|null $lines plan, then add-ons (null before add-ons existed)
  * @property \Illuminate\Support\Carbon $period_start
  * @property \Illuminate\Support\Carbon $period_end
  * @property \Illuminate\Support\Carbon $issued_on
@@ -49,6 +50,7 @@ class SubscriptionInvoice extends Model
             'voided_at' => 'datetime',
             'reminded_at' => 'datetime',
             'reminders_sent' => 'integer',
+            'lines' => 'array',
         ];
     }
 
@@ -68,5 +70,14 @@ class SubscriptionInvoice extends Model
     public function markedPaidBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'marked_paid_by');
+    }
+
+    /** "Growth + QR menu ordering": the plan and the add-ons billed. */
+    public function summary(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $name = fn (array $n): string => $n[$locale] ?? $n['en'] ?? '';
+
+        return collect($this->lines ?? [['name' => $this->plan_name]])->map(fn (array $line): string => $name($line['name']))->filter()->join(' + ');
     }
 }

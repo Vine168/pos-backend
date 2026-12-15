@@ -80,7 +80,7 @@ final class SetupWizard
 
         $plan = $tenant->subscription?->plan;
         if ($plan !== null) {
-            $wanted = array_values(array_intersect($wanted, $plan->moduleValues()));
+            $wanted = array_values(array_intersect($wanted, [...$plan->moduleValues(), ...$tenant->addon_modules]));
         }
 
         return array_values(array_unique([Module::Core->value, ...$wanted]));
@@ -90,7 +90,7 @@ final class SetupWizard
     {
         $plan = $tenant->subscription?->plan;
 
-        return $plan === null || in_array($module->value, $plan->moduleValues(), true);
+        return $plan === null || in_array($module->value, [...$plan->moduleValues(), ...$tenant->addon_modules], true);
     }
 
     private static function record(Tenant $tenant, string $step, string $as): void

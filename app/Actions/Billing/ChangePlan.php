@@ -7,6 +7,7 @@ namespace App\Actions\Billing;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Services\Audit\AuditLogger;
+use App\Services\Billing\ModuleAddons;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 
@@ -25,7 +26,10 @@ final readonly class ChangePlan
 
             $subscription->update(['plan_id' => $plan->id]);
             $subscription->setRelation('plan', $plan);
-            $subscription->tenant->update(['modules' => $plan->moduleValues()]);
+            // Add-ons the new plan includes stop being add-ons (and stop being billed).
+            $tenant = $subscription->tenant;
+            $addons = app(ModuleAddons::class)->of($tenant, $plan);
+            $tenant->update(['modules' => ModuleAddons::modulesFor($plan, $addons), 'addon_modules' => $addons]);
 
             $this->audit->log('subscription.plan_changed', $subscription, auth()->user(), ['from' => $from, 'to' => $plan->code]);
 

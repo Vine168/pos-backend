@@ -61,4 +61,17 @@ return [
         'cash' => 'Cash',
         'other' => 'Other',
     ],
+    'addons' => [
+        'title' => 'Add-ons',
+        'desc' => 'Modules your plan doesn\'t include, for a monthly price. On at once, billed from your next invoice; no part-month charges.',
+        'add' => 'Add',
+        'remove' => 'Remove',
+        'add_title' => 'Add :module?',
+        'add_body' => 'It works at once and costs :price, from your next invoice. Nothing is charged for the rest of this month.',
+        'remove_title' => 'Remove :module?',
+        'remove_body' => 'It stops at once and is not on your next invoice. What you paid for this month is not refunded. Your data is kept.',
+        'added' => ':module added',
+        'removed' => ':module removed',
+        'failed' => 'This add-on can\'t be changed right now. Contact support.',
+    ],
 ];

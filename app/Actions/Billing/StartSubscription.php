@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Services\Audit\AuditLogger;
 use App\Services\Billing\BillingClock;
 use App\Services\Billing\InvoiceIssuer;
+use App\Services\Billing\ModuleAddons;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -43,7 +44,8 @@ final readonly class StartSubscription
             ]);
             $subscription->setRelation('plan', $plan);
 
-            $tenant->update(['modules' => $plan->moduleValues()]);
+            $addons = app(ModuleAddons::class)->of($tenant, $plan);
+            $tenant->update(['modules' => ModuleAddons::modulesFor($plan, $addons), 'addon_modules' => $addons]);
 
             if (! $trial) {
                 InvoiceIssuer::issue($subscription, $today, $end, $today);

@@ -12,6 +12,7 @@ use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
 use App\Models\Tenant;
 use App\Services\Billing\BillingClock;
+use App\Services\Billing\ModuleAddons;
 use App\Services\Onboarding\SetupWizard;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
@@ -137,16 +138,23 @@ final class ClientHealth
         };
     }
 
-    /** Monthly recurring revenue of one client in cents: the plan price per month while it pays (not on trial). */
-    public static function mrr(?Subscription $subscription): int
+    /**
+     * Monthly recurring revenue of one client in cents while it pays (not on trial):
+     * the plan price per month plus its add-ons.
+     *
+     * @param  list<string>  $addons  the client's add-on modules (Tenant::$addon_modules)
+     */
+    public static function mrr(?Subscription $subscription, array $addons = []): int
     {
         if ($subscription === null || ! in_array($subscription->status, [SubscriptionStatus::Active, SubscriptionStatus::PastDue], true)) {
             return 0;
         }
 
         $plan = $subscription->plan;
+        $planMonthly = $plan->interval === BillingInterval::Year ? intdiv($plan->price_usd_cents, 12) : $plan->price_usd_cents;
+        $addons = array_diff($addons, $plan->moduleValues());
 
-        return $plan->interval === BillingInterval::Year ? intdiv($plan->price_usd_cents, 12) : $plan->price_usd_cents;
+        return $planMonthly + app(ModuleAddons::class)->monthlyCents(array_values($addons));
     }
 
     public static function trialDaysLeft(Subscription $subscription): int
@@ -161,9 +169,9 @@ final class ClientHealth
      */
     public static function totals(): array
     {
-        $subscriptions = Subscription::query()->with('plan')->get();
+        $subscriptions = Subscription::query()->with(['plan', 'tenant:id,addon_modules'])->get();
         $paying = $subscriptions->filter(fn (Subscription $s): bool => in_array($s->status, [SubscriptionStatus::Active, SubscriptionStatus::PastDue], true));
-        $mrr = $paying->sum(fn (Subscription $s): int => self::mrr($s));
+        $mrr = $paying->sum(fn (Subscription $s): int => self::mrr($s, $s->tenant->addon_modules ?? []));
         $trials = $subscriptions->filter(fn (Subscription $s): bool => $s->status === SubscriptionStatus::Trialing);
         $today = BillingClock::today();
 

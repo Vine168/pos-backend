@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * by panels/policies; every model that belongs to a tenant uses BelongsToTenant.
  *
  * @property list<string> $modules
+ * @property list<string> $addon_modules modules bought on top of the plan (ModuleAddons)
  * @property BusinessType $business_type
  * @property Currency $default_currency
  * @property RoundingMode $khr_rounding_mode
@@ -44,7 +45,7 @@ class Tenant extends Model
     protected $fillable = [
         'name', 'slug', 'business_type', 'default_currency', 'khr_rounding_unit', 'khr_rounding_mode',
         'tax_rate_bp', 'tax_inclusive', 'service_charge_bp', 'cashier_discount_limit_bp',
-        'modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
+        'modules', 'addon_modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
         'vat_tin', 'legal_name', 'tax_address',
         'name_km', 'logo_path', 'vat_registered', 'change_khr_first', 'khqr', 'qr_settings', 'onboarding', 'onboarded_at',
         'preferences', 'receipt',
@@ -52,6 +53,7 @@ class Tenant extends Model
 
     protected $attributes = [
         'modules' => '["core"]',
+        'addon_modules' => '[]',
     ];
 
     protected function casts(): array
@@ -66,6 +68,7 @@ class Tenant extends Model
             'service_charge_bp' => 'integer',
             'cashier_discount_limit_bp' => 'integer',
             'modules' => 'array',
+            'addon_modules' => 'array',
             'status' => TenantStatus::class,
             'suspended_at' => 'datetime',
             'suspension_reason' => SuspensionReason::class,

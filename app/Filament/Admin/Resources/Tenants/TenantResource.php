@@ -119,7 +119,7 @@ class TenantResource extends Resource
                 TextColumn::make('branches_devices')->label(__('admin.clients.branches_devices'))
                     ->state(fn (Tenant $record, ListTenants $livewire): string => $livewire->health()->branches($record).' · '.$livewire->health()->devices($record)),
                 TextColumn::make('mrr')->label('MRR')
-                    ->state(fn (Tenant $record): string => MoneyFormatter::usdShort(ClientHealth::mrr($record->subscription)))
+                    ->state(fn (Tenant $record): string => MoneyFormatter::usdShort(ClientHealth::mrr($record->subscription, $record->addon_modules)))
                     ->alignEnd(),
                 TextColumn::make('last_sync')->label(__('admin.clients.last_sync'))
                     ->state(fn (Tenant $record, ListTenants $livewire): string => self::ago($livewire->health()->lastSync($record)))

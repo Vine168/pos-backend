@@ -162,7 +162,12 @@ class BusinessSettings extends Page
                     ])->columns(['default' => 1, 'md' => 2, 'xl' => 4]),
                 Section::make(__('settings.modules.title'))->id('modules')
                     ->description(__('settings.modules.desc'))
-                    ->schema([View::make('pos.office.settings.modules')->viewData(fn (): array => ['modules' => $this->tenant()->modules])]),
+                    ->schema([View::make('pos.office.settings.modules')->viewData(fn (): array => [
+                        'modules' => $this->tenant()->modules,
+                        'addons' => $this->tenant()->addon_modules,
+                        'prices' => app(\App\Services\Billing\ModuleAddons::class)->prices(),
+                        'owner' => auth()->user()?->isOwner() ?? false,
+                    ])]),
             ]);
     }
 

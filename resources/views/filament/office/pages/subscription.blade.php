@@ -73,7 +73,7 @@
                 <dl class="pos-facts">
                     <div>
                         <dt>{{ __('billing.amount') }}</dt>
-                        <dd class="num" style="font-weight:600;font-size:16px">{{ M::usd($next?->amount_usd_cents ?? $subscription->plan->price_usd_cents) }}</dd>
+                        <dd class="num" style="font-weight:600;font-size:16px">{{ M::usd($next?->amount_usd_cents ?? $this->nextAmount()) }}</dd>
                     </div>
                     <div>
                         <dt>{{ $next ? __('billing.due') : __('billing.date') }}</dt>
@@ -108,6 +108,32 @@
             </section>
         @endif
 
+        @if (($addons = $this->addons()) !== [])
+            <section class="card" aria-labelledby="addons-title">
+                <div class="card-pad stack" style="gap:2px;padding-bottom:8px">
+                    <h2 id="addons-title" class="pos-card-title" style="margin:0">{{ __('billing.addons.title') }}</h2>
+                    <p class="muted" style="margin:0;font-size:13px">{{ __('billing.addons.desc') }}</p>
+                </div>
+                <ul class="pos-modules" role="list" style="padding:0 20px 16px">
+                    @foreach ($addons as $addon)
+                        <li class="row between wrap" style="gap:12px">
+                            <span class="stack" style="gap:2px">
+                                <strong>{{ $addon['module']->label() }}</strong>
+                                <span class="muted" style="font-size:13px">{{ __('settings.modules.desc_'.$addon['module']->value) }}</span>
+                            </span>
+                            <span class="row" style="gap:12px">
+                                <span class="num">{{ M::usd($addon['cents']) }} {{ __('billing.per_month') }}</span>
+                                @if ($addon['on'])
+                                    <span class="badge badge-sm b-success"><x-filament::icon :icon="H::Check" />{{ __('settings.modules.on') }}</span>
+                                @endif
+                                {{ ($this->addonAction)(['module' => $addon['module']->value, 'on' => ! $addon['on']]) }}
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <section class="card" style="overflow-x:auto" aria-labelledby="inv-title">
             <div style="padding:16px 20px">
                 <h2 id="inv-title" class="pos-card-title" style="margin:0">{{ __('billing.invoices') }}</h2>
@@ -139,7 +165,7 @@
                             <tr>
                                 <td style="font-weight:600">{{ $invoice->number }}</td>
                                 <td>{{ $date($invoice->issued_on) }}</td>
-                                <td>{{ $invoice->plan_name[app()->getLocale()] ?? $invoice->plan_name['en'] ?? '' }}</td>
+                                <td>{{ $invoice->summary() }}</td>
                                 <td class="r num">{{ M::usd($invoice->amount_usd_cents) }}</td>
                                 <td>
                                     <span class="badge badge-sm {{ $class }}">@if ($icon)<x-filament::icon :icon="$icon" />@endif{{ $invoice->status->label() }}</span>

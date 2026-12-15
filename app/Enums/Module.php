@@ -21,9 +21,9 @@ enum Module: string implements HasLabel
         return array_map(fn (self $case): string => $case->value, self::cases());
     }
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
-        return __('enums.'.class_basename(self::class).'.'.$this->value);
+        return __('enums.'.class_basename(self::class).'.'.$this->value, [], $locale);
     }
 
     public function getLabel(): string

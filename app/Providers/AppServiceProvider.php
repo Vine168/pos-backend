@@ -41,6 +41,7 @@ use App\Models\TaxDocument;
 use App\Models\TelegramSetting;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Billing\ModuleAddons;
 use App\Services\EInvoicing\EInvoiceSubmitter;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\OtpSender;
@@ -61,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // One tenant context per request / job lifecycle.
         $this->app->scoped(TenantContext::class);
+        $this->app->scoped(ModuleAddons::class);
 
         // E-invoicing (CamInvoice) driver: "none" until the official integration exists.
         $this->app->singleton(EInvoiceSubmitter::class, function ($app): EInvoiceSubmitter {

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Filament\Office\Pages;
 
+use App\Actions\Billing\SwitchAddon;
+use App\Enums\Module;
 use App\Enums\SupportTicketStatus;
 use App\Filament\Office\Clusters\SettingsCluster;
 use App\Models\Plan;
 use App\Models\Subscription as SubscriptionModel;
 use App\Models\SubscriptionInvoice;
 use App\Models\SupportTicket;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Billing\ModuleAddons;
 use App\Services\Billing\PlanLimits;
 use App\Services\Money\MoneyFormatter;
 use BackedEnum;
@@ -21,6 +25,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Collection;
+use InvalidArgumentException;
 
 /**
  * BO-Billing: plans, the next payment, invoices and cancelling. Reachable by
@@ -170,6 +175,82 @@ class Subscription extends Page
             });
     }
 
+    /**
+     * Modules the plan doesn't include that are sold as add-ons, and the ones the shop has.
+     *
+     * @return list<array{module: Module, cents: int, on: bool, offered: bool}>
+     */
+    public function addons(): array
+    {
+        $subscription = $this->subscription();
+        $plan = $subscription?->plan;
+        if ($plan === null) {
+            return [];
+        }
+
+        $addons = app(ModuleAddons::class);
+        $mine = $addons->of($this->freshTenant(), $plan);
+        $rows = [];
+        foreach (Module::cases() as $module) {
+            $price = $addons->prices()->get($module->value);
+            $on = in_array($module->value, $mine, true);
+            if ($module === Module::Core || in_array($module->value, $plan->moduleValues(), true) || $price === null || (! $on && ! $price->active)) {
+                continue;
+            }
+            $rows[] = ['module' => $module, 'cents' => $price->price_usd_cents, 'on' => $on, 'offered' => $price->active];
+        }
+
+        return $rows;
+    }
+
+    /** What the next period costs: the plan and the add-ons at today's prices. */
+    public function nextAmount(): int
+    {
+        $subscription = $this->subscription();
+        if ($subscription === null) {
+            return 0;
+        }
+
+        $addons = app(ModuleAddons::class);
+
+        return (int) array_sum(array_column($addons->lines($subscription->plan, $addons->of($this->freshTenant(), $subscription->plan)), 'amount_usd_cents'));
+    }
+
+    /** Add or remove one add-on (arguments: module, on). */
+    public function addonAction(): Action
+    {
+        return Action::make('addon')
+            ->label(fn (array $arguments): string => ($arguments['on'] ?? false) ? __('billing.addons.add') : __('billing.addons.remove'))
+            ->color(fn (array $arguments): string => ($arguments['on'] ?? false) ? 'primary' : 'gray')
+            ->outlined(fn (array $arguments): bool => ! ($arguments['on'] ?? false))
+            ->requiresConfirmation()
+            ->modalHeading(fn (array $arguments): string => __(($arguments['on'] ?? false) ? 'billing.addons.add_title' : 'billing.addons.remove_title', ['module' => Module::tryFrom($arguments['module'] ?? '')?->label() ?? '']))
+            ->modalDescription(function (array $arguments): string {
+                $price = app(ModuleAddons::class)->prices()->get($arguments['module'] ?? '');
+                $per = __('billing.per_month');
+
+                return ($arguments['on'] ?? false)
+                    ? __('billing.addons.add_body', ['price' => MoneyFormatter::usd($price->price_usd_cents ?? 0).' '.$per])
+                    : __('billing.addons.remove_body');
+            })
+            ->action(function (array $arguments, SwitchAddon $switch): void {
+                $module = Module::tryFrom($arguments['module'] ?? '');
+                if ($module === null) {
+                    return;
+                }
+
+                try {
+                    $switch->handle($this->freshTenant(), $module, (bool) ($arguments['on'] ?? false), $this->user());
+                } catch (InvalidArgumentException) {
+                    Notification::make()->danger()->title(__('billing.addons.failed'))->send();
+
+                    return;
+                }
+
+                Notification::make()->success()->title(__(($arguments['on'] ?? false) ? 'billing.addons.added' : 'billing.addons.removed', ['module' => $module->label()]))->send();
+            });
+    }
+
     /** @param  array<string, mixed>  $arguments */
     private function planOf(array $arguments): ?Plan
     {
@@ -179,6 +260,12 @@ class Subscription extends Page
     private function isUpgrade(?Plan $plan): bool
     {
         return ($plan->price_usd_cents ?? 0) > ($this->subscription()->plan->price_usd_cents ?? 0);
+    }
+
+    /** The shop as it is now (add-ons change within the request). */
+    private function freshTenant(): Tenant
+    {
+        return Tenant::query()->findOrFail($this->user()->tenant_id);
     }
 
     private function user(): User

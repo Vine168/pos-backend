@@ -153,7 +153,7 @@ class ListTenants extends ListRecords
             foreach ($tenants as $tenant) {
                 fputcsv($out, [
                     $tenant->id, $tenant->name, $tenant->business_type->getLabel(), $tenant->subscription?->plan->code ?? '',
-                    $health->branches($tenant), $health->devices($tenant), MoneyFormatter::usd(ClientHealth::mrr($tenant->subscription)),
+                    $health->branches($tenant), $health->devices($tenant), MoneyFormatter::usd(ClientHealth::mrr($tenant->subscription, $tenant->addon_modules)),
                     $health->lastSync($tenant)?->toIso8601String() ?? '', $health->health($tenant)['label'],
                 ], escape: '');
             }

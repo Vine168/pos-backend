@@ -10,16 +10,20 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Issues the invoice of a billing period at the plan's current price. Once per
- * period (unique subscription + period start); free plans get no invoice.
+ * Issues the invoice of a billing period at the plan's current price plus the
+ * shop's add-ons at theirs (one line each). Once per period (unique subscription
+ * + period start); nothing to pay = no invoice.
  */
 final class InvoiceIssuer
 {
     public static function issue(Subscription $subscription, CarbonImmutable $periodStart, CarbonImmutable $periodEnd, CarbonImmutable $today): ?SubscriptionInvoice
     {
         $plan = $subscription->plan;
+        $addons = app(ModuleAddons::class);
+        $lines = $addons->lines($plan, $addons->of($subscription->tenant, $plan));
+        $amount = (int) array_sum(array_column($lines, 'amount_usd_cents'));
 
-        if ($plan->price_usd_cents <= 0) {
+        if ($amount <= 0) {
             return null;
         }
 
@@ -41,7 +45,8 @@ final class InvoiceIssuer
             'plan_name' => $plan->name,
             'period_start' => $periodStart->toDateString(),
             'period_end' => $periodEnd->toDateString(),
-            'amount_usd_cents' => $plan->price_usd_cents,
+            'amount_usd_cents' => $amount,
+            'lines' => $lines,
             'issued_on' => $today->toDateString(),
             'due_on' => $today->addDays(max(0, (int) config('billing.invoice_due_days')))->toDateString(),
         ]);
