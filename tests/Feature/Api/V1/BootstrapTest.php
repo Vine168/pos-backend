@@ -135,3 +135,14 @@ it('sends which option is the shop default', function () {
         ->assertJsonPath('modifier_groups.0.modifiers.0.is_default', true)
         ->assertJsonPath('modifier_groups.0.modifiers.1.is_default', false);
 });
+
+it('sends the receipt template and which name comes first', function () {
+    $this->world->tenant->update(['receipt' => ['paper_width' => 80, 'footer' => 'See you'], 'preferences' => ['names_first' => 'en']]);
+
+    $this->getJson('/api/v1/bootstrap', $this->headers)
+        ->assertOk()
+        ->assertJsonPath('tenant.receipt.paper_width', 80)
+        ->assertJsonPath('tenant.receipt.footer', 'See you')
+        ->assertJsonPath('tenant.receipt.show_riel', true)
+        ->assertJsonPath('tenant.names_first', 'en');
+});

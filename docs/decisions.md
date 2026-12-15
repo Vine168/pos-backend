@@ -287,3 +287,10 @@ Built from the ONB-* boards of `pos-design-handoff`.
 - Telegram: each chat can include or leave out the comparison with the same day last week (new), low stock (now ingredients too), shift cash differences over $1, and refunds & voids. New: a message goes out the moment a shift closes more than $1 off, if that chat has it on. All parts are on by default; the board shows refunds off.
 - Language: new back office default (a person's own choice still wins), receipt language and which product name shows first. They are saved now; receipts use them with BO-Receipt.
 - ⚠️ **Modules are shown read-only** (On / Off). The board has switches with monthly prices, but plans have no per-module prices and changing modules changes the bill, so it stays with support. Say if owners should switch modules themselves.
+
+## Receipt template (BO-Receipt, 2026-12-15)
+
+- Settings › Receipt template sets paper width (58 / 80 mm), language, logo, exchange rate, riel total, VAT line, modifiers and a 2-line footer, with a live preview. The POS receipt follows it: paper width (and the print page size), words in the receipt language, both product names on "Khmer + English", the shop footer unless a branch has its own.
+- "Khmer + English" and "Khmer" both use the Khmer receipt words (which already say "TOTAL សរុប"); "Khmer + English" also prints the second product name.
+- The board's "Feedback QR at the bottom" is left out: there is no feedback page to link to. "Print test" prints the preview through the browser.
+- The board's "sent as e-receipt" is left out: receipts are only printed.

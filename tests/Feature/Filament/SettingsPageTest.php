@@ -90,3 +90,23 @@ it('adds a Telegram chat with what the summary should contain', function () {
         ->and($setting->includes('comparison'))->toBeTrue()
         ->and($setting->includes('refunds'))->toBeFalse();
 });
+
+it('saves the receipt template and keeps the footer to two lines', function () {
+    Livewire::test(App\Filament\Office\Pages\ReceiptTemplate::class)
+        ->assertSee(__('settings.receipt.preview', ['width' => 58]))
+        ->fillForm(['paper_width' => '80', 'language' => 'en', 'show_rate' => false, 'footer' => "Wi-Fi: mlob-guest\nSee you tomorrow\nThird line"])
+        ->call('save')
+        ->assertHasFormErrors(['footer']);
+
+    Livewire::test(App\Filament\Office\Pages\ReceiptTemplate::class)
+        ->fillForm(['paper_width' => '80', 'language' => 'en', 'show_rate' => false, 'footer' => "Wi-Fi: mlob-guest\nSee you tomorrow"])
+        ->assertSee('Wi-Fi: mlob-guest')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $receipt = $this->world->tenant->fresh()->receiptSettings();
+    expect($receipt['paper_width'])->toBe(80)
+        ->and($receipt['language'])->toBe('en')
+        ->and($receipt['show_rate'])->toBeFalse()
+        ->and($receipt['footer'])->toBe("Wi-Fi: mlob-guest\nSee you tomorrow");
+});

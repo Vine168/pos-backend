@@ -93,7 +93,6 @@ class Tenant extends Model
         'show_riel' => true,
         'show_vat' => true,
         'show_modifiers' => true,
-        'feedback_qr' => false,
         'footer' => null,
     ];
 

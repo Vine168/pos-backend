@@ -232,3 +232,19 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
 @media (min-width: 1024px) {
   .fi-body .fi-page-sub-navigation-sidebar-ctn { position: sticky; top: 16px; align-self: flex-start; }
 }
+
+/* BO-Receipt preview: the paper as it prints. */
+.pos .pos-receipt-wrap { display: flex; justify-content: center; padding: 16px; background: var(--color-bg-surface2); border-radius: var(--radius-card); }
+.pos .pos-receipt { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 18px 14px 22px; background: var(--color-bg-surface); color: var(--color-ink-900); font-size: 12px; line-height: 1.45; text-align: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.pos .pos-receipt .row { text-align: start; gap: 8px; }
+.pos .pos-receipt hr { border: 0; border-top: 1px dashed var(--color-line-strong); margin: 6px 0; width: 100%; }
+.pos .pos-receipt-name { font-size: 15px; }
+.pos .pos-receipt-total { font-weight: 700; font-size: 14px; }
+.pos .pos-receipt-sub { text-align: start; padding-inline-start: 12px; font-size: 11px; }
+.pos .pos-receipt-logo { width: 40px; height: 40px; object-fit: contain; margin: 0 auto 4px; }
+.pos .pos-receipt-mark { width: 40px; height: 40px; margin: 0 auto 4px; border-radius: 10px; background: var(--color-brand-600); color: var(--color-bg-surface); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+@media print {
+  body * { visibility: hidden; }
+  .pos .pos-receipt, .pos .pos-receipt * { visibility: visible; }
+  .pos .pos-receipt { position: fixed; inset: 0 auto auto 0; box-shadow: none; }
+}
