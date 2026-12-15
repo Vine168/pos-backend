@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\Plans\Pages\ManagePlans;
 use App\Filament\Support\Fields;
 use App\Filament\Support\TranslatedLabels;
 use App\Models\Plan;
+use App\Services\Money\MoneyFormatter;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
@@ -31,7 +32,12 @@ class PlanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 30;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.nav.plans');
+    }
 
     protected static function labelKey(): string
     {
@@ -66,17 +72,21 @@ class PlanResource extends Resource
     {
         return $table
             ->defaultSort('sort')
+            ->heading(__('admin.plans.plans'))
             ->columns([
-                TextColumn::make('code')->label(__('office.plans.code'))->searchable(),
-                Fields::nameColumn(),
-                Fields::usdColumn('price_usd_cents')->label(__('office.plans.price')),
-                TextColumn::make('interval')->label(__('office.plans.interval'))->badge(),
-                TextColumn::make('max_branches')->label(__('office.plans.max_branches'))->placeholder('∞'),
-                TextColumn::make('max_devices')->label(__('office.plans.max_devices'))->placeholder('∞'),
-                TextColumn::make('subscriptions_count')->counts('subscriptions')->label(__('office.plans.shops')),
-                IconColumn::make('active')->label(Fields::label('active'))->boolean(),
+                Fields::nameColumn()->label(__('admin.plans.plan'))->weight('semibold')
+                    ->description(fn (Plan $record): string => $record->code),
+                TextColumn::make('price_usd_cents')->label(__('admin.plans.price'))
+                    ->formatStateUsing(fn (int $state, Plan $record): string => MoneyFormatter::usdShort($state).' / '.__('admin.interval.'.$record->interval->value)),
+                TextColumn::make('max_branches')->label(__('admin.plans.branches'))->placeholder(__('admin.plans.unlimited')),
+                TextColumn::make('max_devices')->label(__('admin.plans.devices'))->placeholder(__('admin.plans.unlimited')),
+                TextColumn::make('modules')->label(__('admin.plans.includes'))
+                    ->state(fn (Plan $record): string => collect($record->moduleValues())->map(fn (string $m): string => Module::from($m)->label())->join(', '))
+                    ->wrap(),
+                TextColumn::make('subscriptions_count')->counts('subscriptions')->label(__('admin.plans.clients'))->alignEnd(),
+                IconColumn::make('active')->label(__('admin.plans.offered'))->boolean(),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([EditAction::make()->modalDescription(__('admin.plans.edit_help'))]);
     }
 
     public static function getPages(): array

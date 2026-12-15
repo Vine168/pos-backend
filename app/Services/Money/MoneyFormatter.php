@@ -22,6 +22,12 @@ final class MoneyFormatter
         return sprintf('%s$%s.%02d', $sign, number_format(intdiv($absolute, 100)), $absolute % 100);
     }
 
+    /** "$29" for whole dollars, "$29.50" otherwise (prices and totals in the admin). */
+    public static function usdShort(int $cents): string
+    {
+        return $cents % 100 === 0 ? str_replace('.00', '', self::usd($cents)) : self::usd($cents);
+    }
+
     public static function khr(int $riel): string
     {
         $sign = $riel < 0 ? self::MINUS : '';

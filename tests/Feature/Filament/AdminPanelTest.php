@@ -20,7 +20,7 @@ it('is only for super admins', function () {
     $owner = User::factory()->create();
 
     $this->actingAs($owner)->get('/admin')->assertForbidden();
-    $this->actingAs($this->admin)->get('/admin')->assertOk();
+    $this->actingAs($this->admin)->get('/admin')->assertRedirect('/admin/tenants');
     $this->actingAs($this->admin)->get('/admin/tenants')->assertOk();
     $this->actingAs($this->admin)->get('/admin/users')->assertOk();
 });

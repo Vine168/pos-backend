@@ -84,7 +84,7 @@ final class ProductImport
 
         $headers = array_shift($lines);
 
-        return ['headers' => array_values($headers), 'rows' => array_values($lines)];
+        return ['headers' => array_values($headers), 'rows' => $lines];
     }
 
     /**

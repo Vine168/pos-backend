@@ -30,6 +30,12 @@ class AuditLog extends Model
         return ['data' => 'array'];
     }
 
+    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Tenant, $this> */
+    public function tenant(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
     /** @return MorphTo<Model, $this> */
     public function actor(): MorphTo
     {

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property \Illuminate\Support\Carbon $issued_on
  * @property \Illuminate\Support\Carbon $due_on
  * @property \Illuminate\Support\Carbon|null $paid_at
+ * @property \Illuminate\Support\Carbon|null $reminded_at
  */
 class SubscriptionInvoice extends Model
 {
@@ -46,6 +47,8 @@ class SubscriptionInvoice extends Model
             'due_on' => 'date',
             'paid_at' => 'datetime',
             'voided_at' => 'datetime',
+            'reminded_at' => 'datetime',
+            'reminders_sent' => 'integer',
         ];
     }
 

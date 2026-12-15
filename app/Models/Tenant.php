@@ -150,6 +150,12 @@ class Tenant extends Model
         return $this->hasMany(TelegramSetting::class);
     }
 
+    /** @return HasMany<Device, $this> */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
     /** @return HasMany<User, $this> */
     public function users(): HasMany
     {

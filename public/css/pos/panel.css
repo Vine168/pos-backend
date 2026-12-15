@@ -231,6 +231,17 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
   .fi-ta-table-stacked-on-mobile > tbody > tr > :is(td:first-child:not(.fi-ta-selection-cell):not(:has(.fi-ta-image)), td.fi-ta-selection-cell + td:not(:has(.fi-ta-image)), td:has(.fi-ta-image) + td) .fi-ta-text-item { font-size: 16px; }
 }
 
+/* Admin */
+.pos .pos-admin-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; align-items: start; }
+.pos .pos-support { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1000px) { .pos .pos-support { grid-template-columns: 1fr; } }
+.pos .pos-inbox { display: flex; flex-direction: column; overflow: hidden; }
+.pos .pos-inbox-item { display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 12px 16px; border: 0; border-top: 1px solid var(--color-line-default); background: none; font: inherit; color: inherit; cursor: pointer; min-height: 48px; }
+.pos .pos-inbox-item:hover { background: var(--color-bg-surface2); }
+.pos .pos-inbox-item.is-current { background: var(--color-brand-50); box-shadow: inset 3px 0 0 var(--color-brand-600); }
+.pos .pos-quote { margin: 0; padding: 12px 16px; border-inline-start: 3px solid var(--color-line-strong); background: var(--color-bg-surface2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: pre-line; }
+.pos .pos-admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
+
 /* BO-Reports */
 .pos .pos-report-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
 .pos .pos-report-nav { display: flex; flex-direction: column; padding: 8px; position: sticky; top: 16px; }

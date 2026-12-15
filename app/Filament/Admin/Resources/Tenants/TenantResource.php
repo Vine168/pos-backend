@@ -10,16 +10,19 @@ use App\Enums\BusinessType;
 use App\Enums\Module;
 use App\Enums\SubscriptionStatus;
 use App\Enums\SuspensionReason;
-use App\Enums\TenantStatus;
 use App\Filament\Admin\Resources\Tenants\Pages\CreateTenant;
 use App\Filament\Admin\Resources\Tenants\Pages\EditTenant;
 use App\Filament\Admin\Resources\Tenants\Pages\ListTenants;
+use App\Filament\Admin\Resources\Tenants\Pages\ViewTenant;
 use App\Filament\Support\Fields;
 use App\Filament\Support\TranslatedLabels;
 use App\Models\Plan;
 use App\Models\Tenant;
+use App\Services\Admin\ClientHealth;
+use App\Services\Money\MoneyFormatter;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
@@ -29,7 +32,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
@@ -40,6 +42,23 @@ class TenantResource extends Resource
     protected static ?string $model = Tenant::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.nav.clients');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.clients.client');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.clients.title');
+    }
+
+    protected static ?int $navigationSort = 10;
 
     protected static function labelKey(): string
     {
@@ -75,43 +94,92 @@ class TenantResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('created_at', 'desc')
+            ->modifyQueryUsing(fn ($query) => $query->with('subscription.plan'))
+            ->defaultSort('name')
+            ->searchPlaceholder(__('admin.clients.search'))
+            ->recordUrl(fn (Tenant $record): string => self::getUrl('view', ['record' => $record]))
             ->columns([
-                TextColumn::make('name')->label(Fields::label('name'))->searchable()->sortable(),
-                TextColumn::make('slug')->label(Fields::label('slug'))->searchable(),
-                TextColumn::make('business_type')->label(Fields::label('business_type'))->badge(),
-                TextColumn::make('status')->label(Fields::label('status'))->badge()
-                    ->color(fn (TenantStatus $state): string => $state === TenantStatus::Active ? 'success' : 'danger'),
-                TextColumn::make('subscription.plan.code')->label(__('billing.plan'))->placeholder('—'),
-                TextColumn::make('subscription.status')->label(__('office.tenants.subscription'))->badge()->placeholder('—'),
-                TextColumn::make('branches_count')->counts('branches')->label(Fields::label('branches_count')),
-                TextColumn::make('created_at')->label(Fields::label('created_at'))->date()->sortable(),
+                TextColumn::make('name')->label(__('admin.clients.client'))
+                    ->description(fn (Tenant $record): string => $record->business_type->getLabel())
+                    ->weight('semibold')
+                    ->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q
+                        ->where('name', 'ilike', '%'.$search.'%')
+                        ->orWhere('slug', 'ilike', '%'.$search.'%')
+                        ->orWhereHas('users', fn ($u) => $u->where('phone', 'like', '%'.preg_replace('/\D+/', '', $search).'%')->whereRaw("? <> ''", [preg_replace('/\D+/', '', $search)]))))
+                    ->sortable(),
+                TextColumn::make('plan')->label(__('admin.clients.plan'))
+                    ->state(fn (Tenant $record): string => match (true) {
+                        $record->subscription === null => '—',
+                        $record->subscription->status === SubscriptionStatus::Trialing => __('admin.clients.trial'),
+                        default => (string) $record->subscription->plan->translate('name'),
+                    }),
+                TextColumn::make('branches_devices')->label(__('admin.clients.branches_devices'))
+                    ->state(fn (Tenant $record, ListTenants $livewire): string => $livewire->health()->branches($record).' · '.$livewire->health()->devices($record)),
+                TextColumn::make('mrr')->label('MRR')
+                    ->state(fn (Tenant $record): string => MoneyFormatter::usdShort(ClientHealth::mrr($record->subscription)))
+                    ->alignEnd(),
+                TextColumn::make('last_sync')->label(__('admin.clients.last_sync'))
+                    ->state(fn (Tenant $record, ListTenants $livewire): string => self::ago($livewire->health()->lastSync($record)))
+                    ->color('gray'),
+                TextColumn::make('health')->label(__('admin.clients.health'))
+                    ->state(fn (Tenant $record, ListTenants $livewire): string => $livewire->health()->health($record)['label'])
+                    ->badge()
+                    ->color(fn (Tenant $record, ListTenants $livewire): string => $livewire->health()->health($record)['color'])
+                    ->icon(fn (Tenant $record, ListTenants $livewire): Heroicon => ClientHealth::icon($livewire->health()->health($record)['key'])),
             ])
-            ->filters([SelectFilter::make('status')->options(TenantStatus::class)])
             ->recordActions([
-                EditAction::make(),
-                Action::make('suspend')->label(__('office.tenants.suspend'))->color('danger')->icon(Heroicon::OutlinedPauseCircle)
-                    ->requiresConfirmation()
-                    ->visible(fn (Tenant $record): bool => $record->isActive())
-                    ->action(fn (Tenant $record) => $record->suspend(SuspensionReason::Manual)),
-                Action::make('activate')->label(__('office.tenants.activate'))->color('success')->icon(Heroicon::OutlinedPlayCircle)
-                    ->visible(fn (Tenant $record): bool => ! $record->isActive())
-                    ->action(fn (Tenant $record) => $record->reactivate()),
-                Action::make('subscribe')->label(__('office.tenants.subscribe'))->icon(Heroicon::OutlinedCreditCard)
-                    ->visible(fn (Tenant $record): bool => $record->subscription === null)
-                    ->schema([self::planSelect()])
-                    ->action(fn (Tenant $record, array $data) => app(StartSubscription::class)->handle($record, Plan::query()->findOrFail($data['plan_id']))),
-                Action::make('changePlan')->label(__('office.tenants.change_plan'))->icon(Heroicon::OutlinedArrowsUpDown)
-                    ->visible(fn (Tenant $record): bool => $record->subscription !== null && $record->subscription->status !== SubscriptionStatus::Cancelled)
-                    ->modalDescription(__('office.tenants.change_plan_help'))
-                    ->schema([self::planSelect()])
-                    ->fillForm(fn (Tenant $record): array => ['plan_id' => $record->subscription?->plan_id])
-                    ->action(fn (Tenant $record, array $data) => app(ChangePlan::class)->handle($record->subscription, Plan::query()->findOrFail($data['plan_id']))),
-                Action::make('cancelAtPeriodEnd')->label(fn (Tenant $record): string => $record->subscription?->cancel_at_period_end ? __('office.tenants.keep') : __('office.tenants.cancel_at_period_end'))
-                    ->icon(Heroicon::OutlinedCalendarDays)->color('gray')->requiresConfirmation()
-                    ->visible(fn (Tenant $record): bool => $record->subscription !== null && $record->subscription->status !== SubscriptionStatus::Cancelled)
-                    ->action(fn (Tenant $record) => $record->subscription?->update(['cancel_at_period_end' => ! $record->subscription->cancel_at_period_end])),
+                ActionGroup::make([
+                    Action::make('open')->label(__('admin.clients.open'))->icon(Heroicon::OutlinedEye)
+                        ->url(fn (Tenant $record): string => self::getUrl('view', ['record' => $record])),
+                    EditAction::make(),
+                    ...self::accountActions(),
+                ]),
             ]);
+    }
+
+    /** "Just now", "2 min ago", "26 h ago", "3 Dec". */
+    public static function ago(?\Carbon\CarbonInterface $at): string
+    {
+        if ($at === null) {
+            return '—';
+        }
+
+        $minutes = (int) $at->diffInMinutes(now());
+
+        return match (true) {
+            $minutes < 1 => __('admin.ago.now'),
+            $minutes < 60 => __('admin.ago.minutes', ['n' => $minutes]),
+            $minutes < 48 * 60 => __('admin.ago.hours', ['n' => intdiv($minutes, 60)]),
+            default => $at->copy()->setTimezone('Asia/Phnom_Penh')->translatedFormat('j M'),
+        };
+    }
+
+    /** @return list<Action> */
+    public static function accountActions(): array
+    {
+        return [
+            Action::make('suspend')->label(__('office.tenants.suspend'))->color('danger')->icon(Heroicon::OutlinedPauseCircle)
+                ->requiresConfirmation()
+                ->visible(fn (Tenant $record): bool => $record->isActive())
+                ->action(fn (Tenant $record) => $record->suspend(SuspensionReason::Manual)),
+            Action::make('activate')->label(__('office.tenants.activate'))->color('success')->icon(Heroicon::OutlinedPlayCircle)
+                ->visible(fn (Tenant $record): bool => ! $record->isActive())
+                ->action(fn (Tenant $record) => $record->reactivate()),
+            Action::make('subscribe')->label(__('office.tenants.subscribe'))->icon(Heroicon::OutlinedCreditCard)
+                ->visible(fn (Tenant $record): bool => $record->subscription === null)
+                ->schema([self::planSelect()])
+                ->action(fn (Tenant $record, array $data) => app(StartSubscription::class)->handle($record, Plan::query()->findOrFail($data['plan_id']))),
+            Action::make('changePlan')->label(__('office.tenants.change_plan'))->icon(Heroicon::OutlinedArrowsUpDown)
+                ->visible(fn (Tenant $record): bool => $record->subscription !== null && $record->subscription->status !== SubscriptionStatus::Cancelled)
+                ->modalDescription(__('office.tenants.change_plan_help'))
+                ->schema([self::planSelect()])
+                ->fillForm(fn (Tenant $record): array => ['plan_id' => $record->subscription?->plan_id])
+                ->action(fn (Tenant $record, array $data) => app(ChangePlan::class)->handle($record->subscription, Plan::query()->findOrFail($data['plan_id']))),
+            Action::make('cancelAtPeriodEnd')->label(fn (Tenant $record): string => $record->subscription?->cancel_at_period_end ? __('office.tenants.keep') : __('office.tenants.cancel_at_period_end'))
+                ->icon(Heroicon::OutlinedCalendarDays)->color('gray')->requiresConfirmation()
+                ->visible(fn (Tenant $record): bool => $record->subscription !== null && $record->subscription->status !== SubscriptionStatus::Cancelled)
+                ->action(fn (Tenant $record) => $record->subscription?->update(['cancel_at_period_end' => ! $record->subscription->cancel_at_period_end])),
+        ];
     }
 
     private static function planSelect(): Select
@@ -126,6 +194,7 @@ class TenantResource extends Resource
         return [
             'index' => ListTenants::route('/'),
             'create' => CreateTenant::route('/create'),
+            'view' => ViewTenant::route('/{record}'),
             'edit' => EditTenant::route('/{record}/edit'),
         ];
     }
