@@ -23,6 +23,7 @@ use App\Services\Money\ExchangeRate as Rate;
 use App\Services\Money\OrderCalculator;
 use App\Services\Pos\ClientIds;
 use App\Services\Pos\OrderNumbers;
+use App\Services\QrMenu\QrOrdering;
 use App\Services\Time\BusinessDay;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,11 @@ final readonly class PlaceQrOrder
 
         if (! $qr->active || ! $tenant->isActive() || ! $tenant->hasModule(Module::QrMenu)) {
             throw new ApiException(ErrorCode::QrMenuUnavailable);
+        }
+
+        // BO-QR-Settings: branch switched off, closed, or about to close.
+        if (! QrOrdering::isTakingOrders($branch)) {
+            throw new ApiException(ErrorCode::QrOrderingClosed);
         }
 
         if ($items === [] || count($items) > self::MAX_LINES) {

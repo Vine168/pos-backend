@@ -197,17 +197,24 @@ it('lets the office make QR codes for its tables, only with the module', functio
     tenancy()->set($this->world->tenant->id);
     $oldCode = $this->counter->code;
 
+    $patio = asTenant($this->world->tenant, fn () => DiningTable::factory()->create(['branch_id' => $this->world->branch->id, 'name' => 'Table 2']));
+
     Livewire::test(ManageQrCodes::class)
         ->assertCanSeeTableRecords([$this->qr, $this->counter])
-        ->callAction('create', ['branch_id' => $this->world->branch->id, 'table_id' => $this->table->id, 'label' => 'Patio'])
+        ->callAction('addTables', ['branch_id' => $this->world->branch->id, 'from' => 1, 'to' => 3])
         ->assertHasNoActionErrors()
+        ->callAction('addTables', ['branch_id' => $this->world->branch->id, 'from' => 2, 'to' => 4])
+        ->callAction('addCounter', ['branch_id' => $this->world->branch->id, 'label' => 'Terrace'])
         ->callTableAction('regenerate', $this->counter)
         ->callTableAction('show', $this->qr)
         ->assertSee('<svg', false);
 
-    $made = QrCode::query()->where('label', 'Patio')->sole();
+    $made = QrCode::query()->where('label', 'Table 2')->sole();
     expect($made->code)->toMatch('/^[a-z0-9]{20}$/')
-        ->and($made->table_id)->toBe($this->table->id)
+        ->and($made->table_id)->toBe($patio->id)
+        ->and($made->kind)->toBe(QrCode::KIND_TABLE)
+        ->and(QrCode::query()->where('label', 'like', 'Table %')->count())->toBe(4)
+        ->and(QrCode::query()->where('label', 'Terrace')->value('kind'))->toBe(QrCode::KIND_COUNTER)
         ->and($this->counter->fresh()->code)->not->toBe($oldCode);
 
     $this->get("/m/{$oldCode}")->assertNotFound();

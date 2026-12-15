@@ -13,8 +13,11 @@ use Illuminate\Support\Str;
 
 /**
  * A printed QR code of the QR menu, for a branch or one of its tables.
+ * `kind` is table (dine in) or counter (take away); `label` names it ("Table 5").
  *
  * @property string $code
+ * @property string $kind
+ * @property \Illuminate\Support\Carbon|null $last_scanned_at
  */
 class QrCode extends Model
 {
@@ -23,10 +26,14 @@ class QrCode extends Model
     /** @use HasFactory<QrCodeFactory> */
     use HasFactory;
 
-    protected $fillable = ['branch_id', 'table_id', 'label', 'active'];
+    public const string KIND_TABLE = 'table';
+
+    public const string KIND_COUNTER = 'counter';
+
+    protected $fillable = ['branch_id', 'table_id', 'label', 'kind', 'active'];
 
     /** @var array<string, mixed> */
-    protected $attributes = ['active' => true];
+    protected $attributes = ['active' => true, 'kind' => 'table'];
 
     protected static function booted(): void
     {
@@ -43,7 +50,13 @@ class QrCode extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'last_scanned_at' => 'datetime'];
+    }
+
+    /** What the code says on the table tent and in the list. */
+    public function name(): string
+    {
+        return $this->label ?? $this->diningTable->name ?? $this->branch->name;
     }
 
     public function url(): string

@@ -244,9 +244,49 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
 .pos .pos-receipt-logo { width: 40px; height: 40px; object-fit: contain; margin: 0 auto 4px; }
 .pos .pos-receipt-mark { width: 40px; height: 40px; margin: 0 auto 4px; border-radius: 10px; background: var(--color-brand-600); color: var(--color-bg-surface); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
 @media print {
-  body * { visibility: hidden; }
+  body:has(.pos-receipt) * { visibility: hidden; }
   .pos .pos-receipt, .pos .pos-receipt * { visibility: visible; }
   .pos .pos-receipt { position: fixed; inset: 0 auto auto 0; box-shadow: none; }
+}
+
+/* BO-QR-Settings */
+.pos .pos-qr-preview { width: 100%; aspect-ratio: 9 / 16; max-height: 640px; border: 1px solid var(--color-line-default); border-radius: var(--radius-card); background: var(--color-bg-surface2); }
+.pos .pos-qr-logo { width: 48px; height: 48px; border-radius: 12px; object-fit: contain; border: 1px solid var(--color-line-default); }
+
+/* QR-Tent-Print: an A4 sheet folded in half; the top half reads upside down so both faces stand upright. */
+.pos .pos-tent-layout { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .pos .pos-tent-layout { grid-template-columns: 1fr; } }
+.pos .pos-tent-options { gap: 16px; }
+.pos .pos-tent-options label.row { gap: 10px; min-height: 40px; cursor: pointer; }
+.pos .pos-tent-options input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-brand-600); }
+.pos .pos-tent-group { display: flex; flex-direction: column; gap: 4px; border: 0; padding: 0; margin: 0; }
+.pos .pos-tent-sheets { display: flex; flex-direction: column; gap: 24px; align-items: center; overflow-x: auto; }
+.pos .pos-tent { --tent-accent: var(--color-brand-600); position: relative; width: 794px; height: 1123px; flex: none; display: flex; flex-direction: column; background: var(--color-bg-surface); color: var(--color-ink-900); box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+.pos .pos-tent-half { height: 561px; box-sizing: border-box; padding: 48px 64px; display: flex; align-items: center; gap: 48px; }
+.pos .pos-tent-flip { transform: rotate(180deg); }
+.pos .pos-tent-text { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.pos .pos-tent-text > .row { gap: 12px; margin-bottom: 12px; }
+.pos .pos-tent-names { display: flex; flex-direction: column; font-size: 16px; color: var(--color-ink-700); }
+.pos .pos-tent-shop { font-size: 22px; color: var(--color-ink-900); }
+.pos .pos-tent-logo { width: 56px; height: 56px; border-radius: 14px; object-fit: contain; }
+.pos .pos-tent-mark { width: 56px; height: 56px; border-radius: 14px; background: var(--tent-accent); color: var(--color-bg-surface); display: grid; place-items: center; font-weight: 700; font-size: 26px; }
+.pos .pos-tent-head { font-size: 44px; font-weight: 700; line-height: 1.1; }
+.pos .pos-tent-sub { font-size: 24px; font-weight: 600; }
+.pos .pos-tent-code { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pos .pos-tent-qr { width: 250px; height: 250px; }
+.pos .pos-tent-qr svg { width: 100%; height: 100%; display: block; }
+.pos .pos-tent-name { font-size: 40px; font-weight: 700; }
+.pos .pos-tent-fold { height: 1px; border-top: 1px dashed var(--color-ink-500); position: relative; }
+.pos .pos-tent-fold span { position: absolute; right: 48px; top: -10px; background: var(--color-bg-surface); padding: 0 8px; font-size: 12px; color: var(--color-ink-500); }
+.pos .pos-tent-off { position: absolute; top: 12px; left: 12px; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body:has(.pos-tent) * { visibility: hidden; }
+  body:has(.pos-tent) .pos-tent-sheets { position: absolute; inset: 0 auto auto 0; display: block; gap: 0; overflow: visible; }
+  .pos .pos-tent, .pos .pos-tent * { visibility: visible; }
+  .pos .pos-tent { width: 210mm; height: 297mm; box-shadow: none; break-after: page; }
+  .pos .pos-tent-half { height: calc(148.5mm - 0.5px); }
+  .pos .pos-tent-off { display: none; }
 }
 
 /* BO-Billing */

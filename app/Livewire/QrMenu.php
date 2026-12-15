@@ -22,6 +22,7 @@ use App\Services\QrMenu\QrMenuCatalog;
 use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -74,6 +75,12 @@ final class QrMenu extends Component
     {
         $this->code = $code;
         $qr = $this->qr();
+
+        // BO-QR-Codes "Last scan" (at most one write a minute per code).
+        // The back office preview (BO-QR-Settings) is not a customer scan.
+        if (! request()->boolean('preview') && ($qr->last_scanned_at === null || $qr->last_scanned_at->lt(Date::now()->subMinute()))) {
+            $qr->forceFill(['last_scanned_at' => Date::now()])->saveQuietly();
+        }
 
         $saved = $lang ?? session('qr.locale');
         $this->locale = in_array($saved, self::LOCALES, true) ? $saved : (in_array($qr->branch->tenant->locale, self::LOCALES, true) ? $qr->branch->tenant->locale : 'km');

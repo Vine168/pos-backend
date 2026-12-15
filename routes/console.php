@@ -12,3 +12,6 @@ Schedule::command('pos:run-billing')->dailyAt('00:30')->timezone((string) config
 
 // "Sold out today" items go back on sale at the branch's next business day.
 Schedule::command('pos:clear-sold-out')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+
+// BO-QR-Settings: cancel QR orders nobody accepted in time.
+Schedule::command('pos:reject-waiting-qr-orders')->everyMinute()->withoutOverlapping()->onOneServer();

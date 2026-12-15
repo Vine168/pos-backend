@@ -26,12 +26,12 @@ class Branch extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'name', 'address', 'province', 'phone', 'business_day_cutoff', 'opening_hours', 'timezone', 'receipt_header', 'receipt_footer', 'active',
+        'name', 'address', 'province', 'phone', 'business_day_cutoff', 'opening_hours', 'timezone', 'receipt_header', 'receipt_footer', 'active', 'qr_ordering',
     ];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'opening_hours' => 'array'];
+        return ['active' => 'boolean', 'opening_hours' => 'array', 'qr_ordering' => 'boolean'];
     }
 
     /** @return BelongsTo<Tenant, $this> */

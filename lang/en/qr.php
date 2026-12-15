@@ -40,4 +40,5 @@ return [
         'paid' => 'Paid',
         'cancelled' => 'Cancelled',
     ],
+    'auto_rejected' => 'No one at the shop answered within :minutes minutes. Please ask the staff.',
 ];

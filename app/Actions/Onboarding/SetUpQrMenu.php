@@ -52,10 +52,10 @@ final readonly class SetUpQrMenu
                     $table = $restaurant
                         ? DiningTable::query()->firstOrCreate(['branch_id' => $branch->id, 'name' => $name], ['sort' => $n])
                         : null;
-                    QrCode::query()->create(['branch_id' => $branch->id, 'table_id' => $table?->id, 'label' => $name]);
+                    QrCode::query()->create(['branch_id' => $branch->id, 'kind' => QrCode::KIND_TABLE, 'table_id' => $table?->id, 'label' => $name]);
                 }
                 if ($counter) {
-                    QrCode::query()->create(['branch_id' => $branch->id, 'label' => __('onboarding.qr.counter_label', [], $tenant->locale)]);
+                    QrCode::query()->create(['branch_id' => $branch->id, 'kind' => QrCode::KIND_COUNTER, 'label' => __('onboarding.qr.counter_label', [], $tenant->locale)]);
                 }
             }
 

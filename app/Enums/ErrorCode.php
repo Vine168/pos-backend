@@ -71,6 +71,7 @@ enum ErrorCode: string
     case ItemAlreadySent = 'ITEM_ALREADY_SENT';
     case KitchenItemUnavailable = 'KITCHEN_ITEM_UNAVAILABLE';
     case QrMenuUnavailable = 'QR_MENU_UNAVAILABLE';
+    case QrOrderingClosed = 'QR_ORDERING_CLOSED';
     case PlanLimitReached = 'PLAN_LIMIT_REACHED';
     case TaxIdentityMissing = 'TAX_IDENTITY_MISSING';
     case TaxDocumentExists = 'TAX_DOCUMENT_EXISTS';
@@ -105,6 +106,7 @@ enum ErrorCode: string
             self::ItemAlreadySent => 422,
             self::KitchenItemUnavailable => 422,
             self::QrMenuUnavailable => 404,
+            self::QrOrderingClosed => 409,
             self::PlanLimitReached => 403,
             self::TaxIdentityMissing => 422,
             self::TaxDocumentExists => 409,

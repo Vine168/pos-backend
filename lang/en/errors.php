@@ -52,6 +52,7 @@ return [
     'table_not_found' => 'This table does not exist at this branch.',
     'item_already_sent' => 'This line is already with the kitchen: only a manager can remove or reduce it. Add a new line instead.',
     'kitchen_item_unavailable' => 'These lines are not on a kitchen ticket of this branch.',
+    'qr_ordering_closed' => 'The shop is not taking QR orders right now. You can still look at the menu.',
     'qr_menu_unavailable' => 'This menu is not available. Please ask the staff.',
     'plan_limit_reached' => 'Your plan does not allow more :what. Upgrade your plan in the office.',
     'tax_identity_missing' => 'Add the shop VAT TIN and registered name in Business settings before issuing tax invoices.',
