@@ -7,7 +7,7 @@ A checklist to try every feature on your own machine before hosting. Tick each b
 | What | How |
 |---|---|
 | Backend (API, back office, admin, QR menu) | `cd pos-backend && docker compose up -d` → http://localhost:8001 |
-| POS app | `cd pos-web && npm run dev` → the address Vite prints (usually http://localhost:5173) |
+| POS app | `cd pos-web && npm run dev -- --host` → http://localhost:5173 (and your computer's Wi-Fi IP, port 5173, from a tablet or phone) |
 | Emails (password resets, invoices) | Mailpit: http://localhost:8025 |
 | Queue dashboard | http://localhost:8001/horizon |
 
@@ -20,7 +20,7 @@ Already running: queue workers (Horizon), the scheduler (daily summaries, billin
 | Platform admin (`/admin`) | admin@pos.test / password |
 | Demo shop "Kafe Mekong", back office (`/office`) | owner@kafemekong.test / password |
 | Kafe Mekong staff PINs (POS app) | Sokha (manager) 1111 · Dara (cashier) 1234 · Bopha (waiter) 2222 · Vuthy (cashier, 2nd branch) 3333 |
-| Kafe Mekong QR menu | http://localhost:8001/m/kafemekongdemo |
+| QR menu codes | Back office › Settings › QR codes (each code opens `/m/{code}`). A fresh `migrate:fresh --seed` also adds Kafe Mekong's counter code `/m/kafemekongdemo`. |
 | Your shop "Mlob Test Cafe" | your phone +855 99 888 777 and your password |
 
 To test sign-up from scratch, use a new phone number at http://localhost:8001/office/register.
@@ -80,7 +80,7 @@ To test sign-up from scratch, use a new phone number at http://localhost:8001/of
 - [ ] Customer display (CFD) shows the order and the total
 
 ### QR menu (on your phone, same Wi-Fi: use your computer's IP instead of localhost)
-- [ ] Open http://localhost:8001/m/kafemekongdemo, change the language (ខ្មែរ / English / 中文)
+- [ ] Open a table code from Settings › QR codes on your phone, change the language (ខ្មែរ / English / 中文)
 - [ ] Order, see the order status move as the shop accepts and prepares it
 - [ ] Shop side: the order appears in the POS QR queue; accept and reject
 - [ ] Table code: "Call staff" and "Request bill" ring on the POS
