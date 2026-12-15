@@ -13,6 +13,7 @@ use App\Filament\Office\Clusters\SettingsCluster;
 use App\Filament\Office\Resources\ExchangeRates\ExchangeRateResource;
 use App\Filament\Support\Fields;
 use App\Models\Branch;
+use App\Models\Device;
 use App\Models\ExchangeRate;
 use App\Models\Product;
 use App\Models\TelegramSetting;
@@ -51,6 +52,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\On;
 use RuntimeException;
 
 /**
@@ -294,7 +296,8 @@ class BusinessSettings extends Page
         $data = $this->form->getState();
         $user = auth()->user();
 
-        DB::transaction(function () use ($tenant, $data, $user): void {
+        $rateChanged = null;
+        DB::transaction(function () use ($tenant, $data, $user, &$rateChanged): void {
             $vat = (bool) ($data['vat_registered'] ?? false);
             $logo = $data['logo'] ?? null;
 
@@ -329,15 +332,59 @@ class BusinessSettings extends Page
             ]);
 
             $rate = (int) $data['rate'];
-            if ($rate !== $this->currentRate()?->usd_to_khr) {
+            $before = $this->currentRate()?->usd_to_khr;
+            if ($rate !== $before) {
                 ExchangeRate::query()->create(['usd_to_khr' => $rate, 'effective_from' => Date::now(), 'created_by' => $user?->getAuthIdentifier()]);
+                $rateChanged = ['rate' => $rate, 'before' => $before];
             }
 
             $this->form->model($tenant)->saveRelationships();
             app(AuditLogger::class)->log('settings.changed', $tenant, $user);
         });
 
+        if ($rateChanged !== null) {
+            $this->rateSavedToast($rateChanged['rate'], $rateChanged['before']);
+
+            return;
+        }
+
         Notification::make()->title(__('settings.saved'))->success()->send();
+    }
+
+    /** BO-States "Saved · toast with undo": the new rate, how many registers have it, and Undo. */
+    private function rateSavedToast(int $rate, ?int $before): void
+    {
+        $devices = Device::query()->whereNull('revoked_at')->whereNotNull('paired_at')->get();
+        $online = $devices->filter(fn (Device $d): bool => $d->isOnline())->count();
+
+        Notification::make()
+            ->title(__('settings.currency.saved_title', ['rate' => number_format($rate)]))
+            ->body($devices->isEmpty() ? __('settings.currency.saved_no_devices') : __('settings.currency.saved_devices', [
+                'online' => $online, 'total' => $devices->count(), 'offline' => $devices->count() - $online,
+            ]))
+            ->success()
+            ->persistent()
+            ->actions($before === null ? [] : [
+                Action::make('undoRate')->label(__('settings.currency.undo'))->link()
+                    ->dispatch('undo-rate', ['rate' => $rate, 'before' => $before])
+                    ->close(),
+            ])
+            ->send();
+    }
+
+    /** Undo puts the previous rate back as a new rate, so the history stays complete. */
+    #[On('undo-rate')]
+    public function undoRate(int $rate, int $before): void
+    {
+        abort_unless(static::canAccess(), 403);
+
+        if ($this->currentRate()?->usd_to_khr !== $rate || $before < 1000) {
+            return;
+        }
+
+        ExchangeRate::query()->create(['usd_to_khr' => $before, 'effective_from' => Date::now(), 'created_by' => auth()->id()]);
+        $this->data['rate'] = $before;
+        Notification::make()->title(__('settings.currency.undone', ['rate' => number_format($before)]))->success()->send();
     }
 
     public function khqrAction(): Action

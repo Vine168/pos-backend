@@ -45,6 +45,7 @@ use App\Services\EInvoicing\EInvoiceSubmitter;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\OtpSender;
 use App\Services\Tenancy\TenantContext;
+use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -84,6 +85,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Fail loudly on lazy loading, silently discarded attributes and missing attributes.
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // BO-Phone-Set: on a phone every list reads as stacked rows, not a table to scroll sideways.
+        Table::configureUsing(fn (Table $table): Table => $table->stackedOnMobile());
 
         // Short, stable type names in polymorphic columns (audit logs, tokens).
         Relation::enforceMorphMap([

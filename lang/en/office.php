@@ -225,6 +225,13 @@ return [
     'shifts' => [
         'open' => 'Open',
     ],
+    'forbidden' => [
+        'title' => 'This page isn’t open to your role',
+        'signed_in' => 'You’re signed in as :name (:role).',
+        'ask' => 'Ask :owner to change your role if you need this.',
+        'home' => 'Back to Home',
+        'text' => 'You don’t have access to this page.',
+    ],
     'qr' => [
         'table_help' => 'Leave empty for a code at the counter or entrance (takeaway orders).',
         'label_hint' => 'e.g. Counter, Terrace',

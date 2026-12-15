@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class SalesReportCsv
 {
-    public const array TYPES = ['daily', 'items', 'staff', 'payments'];
+    public const array TYPES = ['daily', 'items', 'categories', 'staff', 'payments', 'sources'];
 
     public static function download(SalesReport $report, string $type): StreamedResponse
     {
@@ -55,6 +55,14 @@ final class SalesReportCsv
             'items' => [
                 [__('reports.item'), __('reports.qty'), __('reports.sales')],
                 array_map(fn (array $r): array => [$r['name'], $r['qty'], $usd($r['sales_usd_cents'])], $report->byItem()),
+            ],
+            'categories' => [
+                [__('reports.columns.categories'), __('reports.qty'), __('reports.sales')],
+                array_map(fn (array $r): array => [$r['category_id'] === null ? __('reports.no_category') : $r['name'], $r['qty'], $usd($r['sales_usd_cents'])], $report->byCategory()),
+            ],
+            'sources' => [
+                [__('reports.columns.sources'), __('reports.orders'), __('reports.net')],
+                array_map(fn (array $r): array => [__('enums.OrderSource.'.$r['source']), $r['orders'], $usd($r['net_usd_cents'])], $report->bySource()),
             ],
             'staff' => [
                 [__('reports.staff'), __('reports.orders'), __('reports.sales')],

@@ -17,6 +17,7 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -106,6 +107,21 @@ class StockItemResource extends Resource
                 ->with('supplier'))
             ->defaultSort('sort')
             ->searchPlaceholder(__('inventory.search'))
+            // BO-States "No search results": offer to add what was searched for.
+            ->emptyStateHeading(fn (ListStockItems $livewire): string => filled($livewire->getTableSearch())
+                ? __('inventory.no_match', ['name' => $livewire->getTableSearch()])
+                : __('inventory.empty'))
+            ->emptyStateDescription(__('inventory.no_match_help'))
+            ->emptyStateActions([
+                CreateAction::make('addSearched')
+                    ->label(fn (ListStockItems $livewire): string => filled($livewire->getTableSearch())
+                        ? __('inventory.add_named', ['name' => $livewire->getTableSearch()])
+                        : __('inventory.add_item'))
+                    ->fillForm(fn (ListStockItems $livewire): array => ['name' => ['en' => (string) $livewire->getTableSearch()]]),
+                Action::make('clearSearch')->label(__('inventory.clear_search'))->color('gray')
+                    ->visible(fn (ListStockItems $livewire): bool => filled($livewire->getTableSearch()))
+                    ->action(fn (ListStockItems $livewire) => $livewire->resetTableSearch()),
+            ])
             ->columns([
                 TextColumn::make('name')->label(__('products.item'))
                     ->state(fn (StockItem $record): string => (string) $record->translate('name', 'en'))

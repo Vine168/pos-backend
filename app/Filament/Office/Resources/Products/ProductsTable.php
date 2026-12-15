@@ -73,11 +73,13 @@ final class ProductsTable
                         ->orWhereHas('variants', fn (Builder $v) => $v->where('barcode', $search)))),
                 TextColumn::make('category.name')->label(Fields::label('category'))
                     ->state(fn (Product $record): ?string => $record->category?->translate('name'))
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->visibleFrom('sm'),
                 TextColumn::make('sizes')->label(__('products.sizes'))
                     ->state(fn (Product $record): string => $record->variants->isEmpty()
                         ? '—'
-                        : $record->variants->map(fn ($v): string => (string) $v->translate('name'))->join(' · ')),
+                        : $record->variants->map(fn ($v): string => (string) $v->translate('name'))->join(' · '))
+                    ->visibleFrom('sm'),
                 TextColumn::make('price_usd_cents')->label(__('products.price'))
                     ->formatStateUsing(fn (int $state): string => MoneyFormatter::usd($state))
                     ->description(fn (Product $record): ?string => self::riel($record, $rate, $rounding))
@@ -86,7 +88,8 @@ final class ProductsTable
                     ->state(fn (Product $record): string => $record->modifierGroups->isEmpty()
                         ? '—'
                         : $record->modifierGroups->map(fn ($g): string => (string) $g->translate('name'))->join(', '))
-                    ->wrap(),
+                    ->wrap()
+                    ->visibleFrom('sm'),
                 TextColumn::make('branches')->label(__('products.branches'))
                     ->state(fn (Product $record): array => $branches->map(fn (Branch $b): string => (self::onSaleIn($record, $b->id) ? '1:' : '0:').$b->shortName())->all())
                     ->formatStateUsing(fn (string $state): string => substr($state, 2))

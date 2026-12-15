@@ -163,6 +163,11 @@ return [
         'change_khr_first' => 'Give change in riel first',
         'preview' => ':item will show :price (was :before).',
         'preview_same' => ':item shows :price.',
+        'saved_title' => '$1 = ៛:rate',
+        'saved_devices' => 'Rate saved. :online of :total devices updated; :offline will update when online.',
+        'saved_no_devices' => 'Rate saved. Registers get it when they are paired.',
+        'undo' => 'Undo',
+        'undone' => 'Rate set back to ៛:rate',
         'preview_note' => 'Past sales keep the rate they were made at. Registers that are offline switch when they reconnect.',
     ],
     'khqr' => [

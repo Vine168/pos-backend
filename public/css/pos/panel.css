@@ -215,6 +215,47 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
   .pos-tabbar a[aria-current="page"] { color: var(--color-brand-700); font-weight: 600; }
 }
 
+/* BO-Phone-Set: stacked list rows read like the board's cards: the first column is the title,
+   the rest "label … value" on one line each. */
+@media (max-width: 639px) {
+  .fi-ta-table-stacked-on-mobile > tbody > tr { padding-inline: 16px; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > td:not(.fi-ta-selection-cell):not(:has(.fi-ta-actions)):not([class*='fi-visible']) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > td > .fi-ta-cell-label { padding-top: 0; font-weight: 500; font-size: 13px; color: var(--color-ink-500); }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > td:not(.fi-ta-selection-cell) > .fi-ta-cell-content { text-align: end; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > td:not(.fi-ta-selection-cell) > .fi-ta-cell-content .fi-ta-text { justify-content: flex-end; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > td.fi-ta-selection-cell { display: none; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > td:has(.fi-ta-image) { display: none !important; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > :is(td:first-child:not(.fi-ta-selection-cell):not(:has(.fi-ta-image)), td.fi-ta-selection-cell + td:not(:has(.fi-ta-image)), td:has(.fi-ta-image) + td) > .fi-ta-cell-label { display: none; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > :is(td:first-child:not(.fi-ta-selection-cell):not(:has(.fi-ta-image)), td.fi-ta-selection-cell + td:not(:has(.fi-ta-image)), td:has(.fi-ta-image) + td) > .fi-ta-cell-content { text-align: start; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > :is(td:first-child:not(.fi-ta-selection-cell):not(:has(.fi-ta-image)), td.fi-ta-selection-cell + td:not(:has(.fi-ta-image)), td:has(.fi-ta-image) + td) > .fi-ta-cell-content .fi-ta-text { justify-content: flex-start; }
+  .fi-ta-table-stacked-on-mobile > tbody > tr > :is(td:first-child:not(.fi-ta-selection-cell):not(:has(.fi-ta-image)), td.fi-ta-selection-cell + td:not(:has(.fi-ta-image)), td:has(.fi-ta-image) + td) .fi-ta-text-item { font-size: 16px; }
+}
+
+/* BO-Reports */
+.pos .pos-report-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.pos .pos-report-nav { display: flex; flex-direction: column; padding: 8px; position: sticky; top: 16px; }
+.pos .pos-report-nav button { text-align: start; min-height: 40px; padding: 8px 12px; border: 0; border-radius: var(--radius-sm); background: none; font: 500 14px/1.3 var(--font-sans); color: var(--color-ink-700); cursor: pointer; }
+.pos .pos-report-nav button:hover { background: var(--color-bg-surface2); }
+.pos .pos-report-nav button[aria-current="page"] { background: var(--color-brand-50); color: var(--color-brand-700); font-weight: 600; }
+.pos .pos-report-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 16px; }
+.pos .pos-report-kpis .pos-kpi-value { font-size: 24px; }
+.pos .pos-share { display: grid; grid-template-columns: 52px minmax(24px, 1fr) auto 32px; gap: 6px; align-items: center; font-size: 13px; line-height: 1.4; min-height: 22px; }
+.pos .pos-share-track { height: 6px; border-radius: 3px; background: var(--color-neutral-soft); overflow: hidden; }
+.pos .pos-share-track span { display: block; height: 100%; background: var(--color-brand-600); }
+.pos .pos-share .num { text-align: end; }
+.pos .t tfoot td { padding: 12px 14px; border-top: 1px solid var(--color-line-default); background: var(--color-bg-surface2); font-weight: 700; }
+@media (max-width: 900px) {
+  .pos .pos-report-layout { grid-template-columns: 1fr; }
+  .pos .pos-report-nav { position: static; flex-direction: row; overflow-x: auto; }
+  .pos .pos-report-nav button { white-space: nowrap; }
+}
+
+/* BO-States empty states */
+.pos .pos-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 24px; }
+.pos .pos-empty h2 { margin: 0; font-size: 20px; }
+.pos .pos-empty p { margin: 0 0 8px; max-width: 420px; }
+.pos .pos-empty-icon { width: 40px; height: 40px; color: var(--color-ink-400); }
+
 /* BO-PO status steps */
 .pos .pos-step { width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; border: 2px solid var(--color-line-strong); }
 .pos .pos-step-done { background: var(--color-success-fill); border-color: var(--color-success-fill); color: var(--color-bg-surface); }

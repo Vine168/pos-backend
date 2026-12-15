@@ -66,6 +66,12 @@ return [
     'sold' => 'Sold',
     'sales' => 'Sales',
     'sold_count' => ':n sold',
+    'empty' => [
+        'title' => 'No sales yet today',
+        'text' => 'Your first sale will show here within a minute. Haven’t set up a register yet?',
+        'set_up' => 'Set up a register',
+        'yesterday' => 'See yesterday',
+    ],
     'no_sales' => 'No sales in this period yet.',
     'by_source' => 'Sales by order source',
     'orders_count' => '{1} 1 order|[0,*] :n orders',

@@ -80,8 +80,20 @@ it('sums the day for the shop only', function () {
     ]);
 
     expect(asTenant($this->world->tenant, fn () => $report->daily()))->toBe([
-        ['business_date' => $this->today, 'orders' => 3, 'gross_usd_cents' => 1250, 'refunds_usd_cents' => 100, 'net_usd_cents' => 1150],
+        [
+            'business_date' => $this->today, 'orders' => 3, 'gross_usd_cents' => 1250, 'discount_usd_cents' => 0, 'tax_usd_cents' => 0,
+            'service_usd_cents' => 0, 'refunds_usd_cents' => 100, 'net_usd_cents' => 1150, 'khqr_usd_cents' => 0, 'cash_usd_cents' => 1050,
+        ],
     ]);
+
+    expect(asTenant($this->world->tenant, fn () => $report->bySource()))->toBe([
+        ['source' => 'pos', 'orders' => 3, 'net_usd_cents' => 1150],
+        ['source' => 'qr', 'orders' => 0, 'net_usd_cents' => 0],
+        ['source' => 'waiter', 'orders' => 0, 'net_usd_cents' => 0],
+    ])
+        ->and(asTenant($this->world->tenant, fn () => array_sum(array_column($report->byCategory('en'), 'sales_usd_cents'))))->toBe(1250)
+        ->and(asTenant($this->world->tenant, fn () => $report->voids()->count()))->toBe(1)
+        ->and(asTenant($this->world->tenant, fn () => $report->refunds()->sum('amount_usd_cents')))->toBe(100);
 });
 
 it('filters by branch and dates', function () {
@@ -115,12 +127,20 @@ it('shows the reports page and the dashboard to the office', function () {
     Livewire::test(Reports::class)
         ->assertOk()
         ->assertSee('$11.50')
+        ->assertSee('Sales summary')
+        ->call('show', 'refunds')
+        ->assertSee('Voided orders')
+        ->call('show', 'shifts')
+        ->call('show', 'tax')
+        ->call('show', 'items')
         ->assertSee('Iced latte')
-        ->set('filters.from', '2000-01-01')
-        ->set('filters.to', '2000-01-02')
+        ->call('show', 'nonsense')
+        ->assertSet('report', 'summary')
+        ->set('to', '2026-01-02')
+        ->set('from', '2026-01-01')
         ->assertSee(__('reports.empty'))
         ->callAction('export_payments')
-        ->assertFileDownloaded('sales-payments-2000-01-01-to-2000-01-02.csv');
+        ->assertFileDownloaded('sales-payments-2026-01-01-to-2026-01-02.csv');
 
     Livewire::test(Dashboard::class)
         ->assertOk()

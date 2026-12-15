@@ -148,6 +148,12 @@ class Order extends Model
         return $this->hasMany(Refund::class);
     }
 
+    /** @return BelongsTo<Staff, $this> */
+    public function voidedBy(): BelongsTo
+    {
+        return $this->belongsTo(Staff::class, 'voided_by')->withTrashed();
+    }
+
     /** @return BelongsTo<Branch, $this> */
     public function branch(): BelongsTo
     {

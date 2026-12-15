@@ -79,6 +79,19 @@
             @endif
         </div>
 
+        {{-- BO-States "Empty · first day": nothing sold yet today --}}
+        @if ($single && $summary->to === $today && $kpis['orders'] === 0)
+            <div class="card card-pad pos-empty">
+                <x-filament::icon :icon="H::OutlinedShoppingBag" class="pos-empty-icon" />
+                <h2>{{ __('dashboard.empty.title') }}</h2>
+                <p class="muted">{{ __('dashboard.empty.text') }}</p>
+                <div class="row wrap" style="gap:8px;justify-content:center">
+                    <a class="btn btn-primary" href="{{ \App\Filament\Office\Resources\Branches\BranchResource::getUrl() }}">{{ __('dashboard.empty.set_up') }}</a>
+                    <button type="button" class="btn btn-secondary" wire:click="$set('date', '{{ Carbon::parse($today)->subDay()->toDateString() }}')">{{ __('dashboard.empty.yesterday') }}</button>
+                </div>
+            </div>
+        @endif
+
         {{-- Things to act on --}}
         @if (array_filter($alerts))
             <span class="eyebrow pos-phone-only">{{ __('dashboard.attention', ['n' => count(array_filter($alerts))]) }}</span>
