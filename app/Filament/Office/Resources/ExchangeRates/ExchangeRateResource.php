@@ -32,6 +32,9 @@ class ExchangeRateResource extends Resource
 
     protected static ?int $navigationSort = 43;
 
+    /** Reached from Settings › Currency & rate ("History"). */
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static function labelKey(): string
     {
         return 'exchange_rate';

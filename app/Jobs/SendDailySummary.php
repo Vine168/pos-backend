@@ -36,7 +36,7 @@ final class SendDailySummary implements ShouldQueue
         }
 
         $locale = $setting->branch->tenant->locale ?? 'km';
-        $telegram->sendMessage($setting->chat_id, DailySummaryMessage::build($setting->branch, $this->businessDate, $locale));
+        $telegram->sendMessage($setting->chat_id, DailySummaryMessage::build($setting->branch, $this->businessDate, $locale, $setting));
     }
 
     public function failed(?Throwable $e): void

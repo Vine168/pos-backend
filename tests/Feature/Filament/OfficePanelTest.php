@@ -184,7 +184,7 @@ describe('exchange rates and settings', function () {
         actingAsOwner($this->owner);
 
         Livewire::test(BusinessSettings::class)
-            ->fillForm(['tax_rate_bp' => '10', 'service_charge_bp' => '2.5', 'khr_rounding_unit' => 500])
+            ->fillForm(['vat_registered' => true, 'tax_rate_bp' => '10', 'service_on' => true, 'service_charge_bp' => '2.5', 'khr_rounding_unit' => 500])
             ->call('save')
             ->assertHasNoFormErrors();
 

@@ -6,6 +6,7 @@ namespace App\Actions\Shifts;
 
 use App\Enums\ErrorCode;
 use App\Exceptions\ApiException;
+use App\Jobs\SendShiftVarianceAlert;
 use App\Models\ExchangeRate;
 use App\Models\Shift;
 use App\Services\Audit\AuditLogger;
@@ -13,6 +14,7 @@ use App\Services\Money\ExchangeRate as Rate;
 use App\Services\Money\Money;
 use App\Services\Pos\PosContext;
 use App\Services\Pos\ShiftCash;
+use App\Services\Telegram\DailySummaryMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
@@ -74,6 +76,10 @@ final readonly class CloseShift
                 'counted_khr' => $countedKhr,
                 'variance_total_usd_cents' => $varianceTotal,
             ], $context->branch->id);
+
+            if (abs($varianceTotal) >= DailySummaryMessage::VARIANCE_CENTS) {
+                SendShiftVarianceAlert::dispatch($shift->id)->afterCommit();
+            }
 
             return $shift;
         });

@@ -25,7 +25,7 @@ final readonly class SetOfficeTenant
         abort_unless($user instanceof User && $user->isTenantUser() && $user->tenant_id !== null, 403);
 
         $this->tenancy->set($user->tenant_id);
-        app()->setLocale($user->locale ?? $user->tenant->locale ?? config('app.locale'));
+        app()->setLocale($user->locale ?? $user->tenant?->preference('office_locale') ?? $user->tenant->locale ?? config('app.locale'));
 
         return $next($request);
     }

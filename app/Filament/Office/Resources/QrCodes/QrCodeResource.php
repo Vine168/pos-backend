@@ -41,9 +41,9 @@ class QrCodeResource extends Resource
 
     protected static ?string $model = QrCode::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQrCode;
+    protected static string|BackedEnum|null $navigationIcon = null;
 
-    protected static ?int $navigationSort = 42;
+    protected static ?int $navigationSort = 18;
 
     protected static function labelKey(): string
     {

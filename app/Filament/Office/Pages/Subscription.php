@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Services\Billing\PlanLimits;
 use BackedEnum;
 use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -20,9 +19,9 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class Subscription extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
+    protected static string|BackedEnum|null $navigationIcon = null;
 
-    protected static ?int $navigationSort = 100;
+    protected static ?int $navigationSort = 19;
 
     protected static ?string $slug = 'subscription';
 
@@ -32,7 +31,7 @@ class Subscription extends Page
 
     public static function getNavigationLabel(): string
     {
-        return __('billing.page_title');
+        return __('settings.nav.billing');
     }
 
     public function getTitle(): string

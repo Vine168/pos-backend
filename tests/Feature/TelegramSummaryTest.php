@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Filament\Office\Resources\TelegramSettings\Pages\ManageTelegramSettings;
+use App\Filament\Office\Pages\BusinessSettings;
 use App\Models\TelegramSetting;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -120,10 +121,42 @@ it('lets the owner set up the chat and send a test message', function () {
     $this->actingAs($owner);
     tenancy()->set($this->world->tenant->id);
 
-    Livewire::test(ManageTelegramSettings::class)
-        ->assertCanSeeTableRecords([$this->setting])
-        ->callTableAction('test', $this->setting)
+    Livewire::test(BusinessSettings::class)
+        ->assertSee($this->setting->chat_id)
+        ->callAction(TestAction::make('sendTest')->schemaComponent('telegramSettings', 'form')->arguments(['item' => 'record-'.$this->setting->id]))
         ->assertNotified(__('office.telegram.test_sent'));
 
     Http::assertSent(fn (Request $request): bool => str_contains($request['text'], 'Test message from Kafe Test'));
+});
+
+it('compares with the same day last week and leaves out what the owner turned off', function () {
+    $today = App\Services\Time\BusinessDay::for(now(), 'Asia/Phnom_Penh')->toDateString();
+    $nextWeek = Carbon\CarbonImmutable::parse($today)->addWeek()->toDateString();
+
+    $text = asTenant($this->world->tenant, fn () => App\Services\Telegram\DailySummaryMessage::build($this->world->branch, $nextWeek, 'en', $this->setting));
+    expect($text)->toContain('vs last ')->toContain('$7.00 (-100%)');
+
+    $this->setting->forceFill(['include' => ['low_stock', 'variances', 'refunds']])->save();
+    $text = asTenant($this->world->tenant, fn () => App\Services\Telegram\DailySummaryMessage::build($this->world->branch, $nextWeek, 'en', $this->setting->fresh()));
+    expect($text)->not->toContain('vs last ');
+});
+
+it('tells the chat at once when a shift closes more than $1 off', function () {
+    $headers = deviceHeaders($this->world->device, $this->world->manager);
+    $shift = openShift($headers, 500);
+
+    $this->postJson("/api/v1/shifts/{$shift}/close", ['counted_cash_usd_cents' => 300, 'counted_cash_khr' => 0, 'variance_note' => 'Change given twice'], $headers)->assertOk();
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request['text'], 'Shift closed by')
+        && str_contains($request['text'], 'Change given twice'));
+});
+
+it('does not send the shift alert when the owner turned it off', function () {
+    $this->setting->forceFill(['include' => ['comparison', 'low_stock', 'refunds']])->save();
+    $headers = deviceHeaders($this->world->device, $this->world->manager);
+    $shift = openShift($headers, 500);
+
+    $this->postJson("/api/v1/shifts/{$shift}/close", ['counted_cash_usd_cents' => 300, 'counted_cash_khr' => 0, 'variance_note' => 'Short'], $headers)->assertOk();
+
+    Http::assertNothingSent();
 });

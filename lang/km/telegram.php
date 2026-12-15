@@ -6,6 +6,8 @@ return [
     'title' => 'សង្ខេបប្រចាំថ្ងៃ — :date',
     'net' => 'ការលក់សុទ្ធ៖ :amount',
     'orders' => 'ការបញ្ជាទិញ៖ :count (មធ្យម :average)',
+    'comparison' => 'ធៀបនឹង:dayមុន៖ :amount (:change)',
+    'shift_closed' => 'វេនបានបិទដោយ :staff នៅលើ :device',
     'refunds' => 'ការសងប្រាក់វិញ៖ :amount',
     'discounts' => 'បញ្ចុះតម្លៃ៖ :amount',
     'voided' => 'ការបញ្ជាទិញដែលបានលុបចោល៖ :count',

@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Filament\Office\Pages\BusinessSettings;
+use App\Models\ExchangeRate;
+use App\Models\User;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    $this->world = world(['locale' => 'km']);
+    $this->owner = User::factory()->forTenant($this->world->tenant)->create(['locale' => null]);
+    $this->actingAs($this->owner);
+    Filament::setCurrentPanel(Filament::getPanel('office'));
+    tenancy()->set($this->world->tenant->id);
+});
+
+it('lists its sections in the settings menu', function () {
+    $labels = array_map(fn ($item) => $item->getLabel(), BusinessSettings::getNavigationItems());
+
+    expect($labels)->toBe(array_map(fn (string $s) => __('settings.nav.'.$s), array_keys(BusinessSettings::SECTIONS)));
+});
+
+it('stops charging VAT and service when they are turned off', function () {
+    $this->world->tenant->update(['vat_registered' => true, 'tax_rate_bp' => 1000, 'service_charge_bp' => 500]);
+
+    Livewire::test(BusinessSettings::class)
+        ->fillForm(['vat_registered' => false, 'service_on' => false])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $tenant = $this->world->tenant->fresh();
+    expect($tenant->tax_rate_bp)->toBe(0)->and($tenant->service_charge_bp)->toBe(0)->and($tenant->vat_registered)->toBeFalse();
+});
+
+it('adds a new rate only when the rate changed', function () {
+    menu($this->world);
+    $before = ExchangeRate::query()->count();
+
+    Livewire::test(BusinessSettings::class)->call('save')->assertHasNoFormErrors();
+    expect(ExchangeRate::query()->count())->toBe($before);
+
+    Livewire::test(BusinessSettings::class)
+        ->fillForm(['rate' => 4050])
+        ->assertSee('(was ៛', false)
+        ->call('save');
+
+    expect(ExchangeRate::current()?->usd_to_khr)->toBe(4050)
+        ->and(ExchangeRate::current()?->created_by)->toBe($this->owner->id);
+});
+
+it('saves the language defaults and opens the back office in the chosen one', function () {
+    Livewire::test(BusinessSettings::class)
+        ->fillForm(['locale' => 'km', 'office_locale' => 'en', 'receipt_language' => 'km', 'names_first' => 'en'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $tenant = $this->world->tenant->fresh();
+    expect($tenant->preference('office_locale'))->toBe('en')
+        ->and($tenant->preference('names_first'))->toBe('en')
+        ->and($tenant->receiptSettings()['language'])->toBe('km');
+
+    $this->get(BusinessSettings::getUrl())->assertOk()->assertSee('Business info');
+});
+
+it('saves KHQR details and can disconnect them', function () {
+    Livewire::test(BusinessSettings::class)
+        ->callAction('khqr', ['method' => 'bakong', 'account_id' => 'mlobcafe@aclb', 'merchant_name' => 'MLOB CAFE', 'currencies' => ['usd', 'khr'], 'expiry' => '5'])
+        ->assertHasNoActionErrors();
+
+    expect($this->world->tenant->fresh()->khqr['merchant_name'])->toBe('MLOB CAFE');
+
+    Livewire::test(BusinessSettings::class)->callAction('khqrDisconnect');
+
+    expect($this->world->tenant->fresh()->khqr)->toBeNull();
+});
+
+it('adds a Telegram chat with what the summary should contain', function () {
+    Livewire::test(BusinessSettings::class)
+        ->fillForm(['telegramSettings' => [[
+            'branch_id' => $this->world->branch->id, 'chat_id' => '-100555', 'daily_summary_time' => '21:00',
+            'include' => ['comparison', 'variances'], 'enabled' => true,
+        ]]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $setting = App\Models\TelegramSetting::query()->sole();
+    expect($setting->chat_id)->toBe('-100555')
+        ->and($setting->includes('comparison'))->toBeTrue()
+        ->and($setting->includes('refunds'))->toBeFalse();
+});

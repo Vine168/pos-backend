@@ -33,6 +33,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property array{pay_mode?: string, accept_mode?: string}|null $qr_settings
  * @property array{done?: list<string>, skipped?: list<string>}|null $onboarding
  * @property \Illuminate\Support\Carbon|null $onboarded_at
+ * @property array<string, mixed>|null $preferences
+ * @property array<string, mixed>|null $receipt
  */
 class Tenant extends Model
 {
@@ -45,6 +47,7 @@ class Tenant extends Model
         'modules', 'status', 'timezone', 'locale', 'suspended_at', 'suspension_reason',
         'vat_tin', 'legal_name', 'tax_address',
         'name_km', 'logo_path', 'vat_registered', 'change_khr_first', 'khqr', 'qr_settings', 'onboarding', 'onboarded_at',
+        'preferences', 'receipt',
     ];
 
     protected $attributes = [
@@ -73,7 +76,36 @@ class Tenant extends Model
             'qr_settings' => 'array',
             'onboarding' => 'array',
             'onboarded_at' => 'datetime',
+            'preferences' => 'array',
+            'receipt' => 'array',
         ];
+    }
+
+    /** Language defaults (BO-Settings › Language); null keeps the shop language. */
+    public const array PREFERENCE_DEFAULTS = ['office_locale' => null, 'names_first' => 'km'];
+
+    /** The receipt template (BO-Receipt). */
+    public const array RECEIPT_DEFAULTS = [
+        'paper_width' => 58,
+        'language' => 'km_en',
+        'show_logo' => true,
+        'show_rate' => true,
+        'show_riel' => true,
+        'show_vat' => true,
+        'show_modifiers' => true,
+        'feedback_qr' => false,
+        'footer' => null,
+    ];
+
+    public function preference(string $key): mixed
+    {
+        return ($this->preferences ?? [])[$key] ?? self::PREFERENCE_DEFAULTS[$key] ?? null;
+    }
+
+    /** @return array<string, mixed> */
+    public function receiptSettings(): array
+    {
+        return array_replace(self::RECEIPT_DEFAULTS, array_intersect_key($this->receipt ?? [], self::RECEIPT_DEFAULTS));
     }
 
     public function isActive(): bool
@@ -111,6 +143,12 @@ class Tenant extends Model
     public function branches(): HasMany
     {
         return $this->hasMany(Branch::class);
+    }
+
+    /** @return HasMany<TelegramSetting, $this> */
+    public function telegramSettings(): HasMany
+    {
+        return $this->hasMany(TelegramSetting::class);
     }
 
     /** @return HasMany<User, $this> */

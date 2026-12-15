@@ -6,6 +6,8 @@ return [
     'title' => 'Daily summary — :date',
     'net' => 'Net sales: :amount',
     'orders' => 'Orders: :count (average :average)',
+    'comparison' => 'vs last :day: :amount (:change)',
+    'shift_closed' => 'Shift closed by :staff on :device',
     'refunds' => 'Refunds: :amount',
     'discounts' => 'Discounts: :amount',
     'voided' => 'Voided orders: :count',

@@ -343,7 +343,7 @@
                     @else
                         <span class="muted" style="font-size:14px">{{ __('dashboard.telegram_off') }}</span>
                     @endif
-                    <a href="{{ \App\Filament\Office\Resources\TelegramSettings\TelegramSettingResource::getUrl() }}" style="font-size:13px">{{ $telegram ? __('dashboard.telegram_change') : __('dashboard.telegram_setup') }}</a>
+                    <a href="{{ \App\Filament\Office\Pages\BusinessSettings::getUrl() }}#telegram" style="font-size:13px">{{ $telegram ? __('dashboard.telegram_change') : __('dashboard.telegram_setup') }}</a>
                 </div>
             </div>
         </div>

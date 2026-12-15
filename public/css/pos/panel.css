@@ -220,3 +220,15 @@ body.fi-body :lang(km) { font-family: var(--font-khmer); }
 .pos .pos-step-done { background: var(--color-success-fill); border-color: var(--color-success-fill); color: var(--color-bg-surface); }
 .pos .pos-step-now { background: var(--color-brand-600); border-color: var(--color-brand-600); }
 .pos .pos-step-cancelled { background: var(--color-danger-fill); border-color: var(--color-danger-fill); color: var(--color-bg-surface); }
+
+/* BO-Settings */
+.pos .pos-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px; margin: 0; }
+.pos .pos-facts dt { font-size: 13px; color: var(--color-ink-500); margin-bottom: 4px; }
+.pos .pos-facts dd { margin: 0; font-size: 14px; color: var(--color-ink-900); }
+.pos .pos-modules { list-style: none; margin: 0; padding: 0; }
+.pos .pos-modules li { padding: 12px 0; border-bottom: 1px solid var(--color-line-default); }
+.pos .pos-modules li:last-child { border-bottom: none; }
+/* The settings menu stays in view on the long Settings page. */
+@media (min-width: 1024px) {
+  .fi-body .fi-page-sub-navigation-sidebar-ctn { position: sticky; top: 16px; align-self: flex-start; }
+}
