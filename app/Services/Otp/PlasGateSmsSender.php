@@ -12,10 +12,13 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * SMS through PlasGate, the Cambodian gateway licensed with Smart, Cellcard,
- * Metfone, qb and CooTel. Request format from PlasGate's own client
- * (github.com/plasgateCoLTD/python): POST /rest/send?private_key=…, header
- * X-Secret, JSON {sender (registered sender ID, max 11), to (digits, no "+"),
- * content (max 1500)}. A refusal answers 4xx with {"message": {field: reason}}.
+ * Metfone, qb and CooTel. PlasGate REST API (cloud.plasgate.com › Support ›
+ * REST): POST /rest/send?private_key=…, header X-Secret, JSON {sender
+ * (registered sender ID, max 11), to (digits, no "+"), content}; 200 requests
+ * a minute. A refusal answers 4xx with {"message": {field: reason}}.
+ *
+ * The code is wrapped in PlasGate's #ma# mask: the phone shows it, PlasGate's
+ * transaction report shows ****** instead.
  */
 final readonly class PlasGateSmsSender implements OtpSender
 {
@@ -41,7 +44,7 @@ final readonly class PlasGateSmsSender implements OtpSender
                 ->post($url, [
                     'sender' => (string) config('pos.otp.plasgate.sender'),
                     'to' => ltrim($phone, '+'),
-                    'content' => __('onboarding.otp.sms_text', ['code' => $code, 'minutes' => (int) config('pos.otp.ttl_minutes')]),
+                    'content' => __('onboarding.otp.sms_text', ['code' => '#ma#'.$code.'#ma#', 'minutes' => (int) config('pos.otp.ttl_minutes')]),
                 ]);
         } catch (ConnectionException $e) {
             throw new OtpDeliveryFailed('PlasGate could not be reached.', previous: $e);
